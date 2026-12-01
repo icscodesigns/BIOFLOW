@@ -1778,6 +1778,7 @@ h1.title.ag-anim-r,h1.title.ag-anim-l,h1.title.ag-anim-f{animation-duration:.2s}
 .ph-area .chip-dg .ic{color:var(--dg)}
 .ic-x{background:none;border:none;color:var(--tx3);border-radius:var(--r-xs);width:26px;height:26px;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:background .14s var(--ease),color .14s var(--ease)}
 .ic-x:hover{background:var(--dg-bg);color:var(--dg)}
+.ic-x.ic-dup:hover{background:var(--acl);color:var(--act)}
 
 /* Barra de detección */
 .auto-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px}
@@ -1963,6 +1964,37 @@ body.col-resizing .pop-resize::after{background:var(--ac)}
 .reo-item.drag{opacity:.45;cursor:grabbing;box-shadow:var(--shadow-pop)}
 .reo-list.locked .reo-item{cursor:default}
 .reo-note{font-size:11.5px;color:var(--tx3);padding:2px}
+
+/* ── Fenotipos duplicados: cada grupo con su color y su letra ── */
+.mtx tbody tr.dup .pop-th{background:color-mix(in srgb,var(--dup) 13%,var(--sf));box-shadow:inset 4px 0 0 var(--dup),1px 0 0 var(--bd2)}
+.mtx tbody tr.dup td.cell{background:color-mix(in srgb,var(--dup) 9%,transparent)}
+.mtx tbody tr.dup:hover .pop-th{background:color-mix(in srgb,var(--dup) 20%,var(--sf));box-shadow:inset 4px 0 0 var(--dup),1px 0 0 var(--bd2)}
+.mtx tbody tr.dup:hover td.cell{background:color-mix(in srgb,var(--dup) 15%,transparent)}
+.dup-badge{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;min-width:18px;height:18px;padding:0 4px;border-radius:5px;background:var(--dup);color:#fff;font-size:10.5px;font-weight:800;letter-spacing:0;line-height:1;margin-right:3px;cursor:help}
+.mtx.pop-narrow .dup-badge{margin:0 0 3px}
+.auto-pill.dup{background:color-mix(in srgb,var(--dup) 14%,var(--sf));color:var(--tx);border:1px solid color-mix(in srgb,var(--dup) 55%,var(--bd));max-width:100%;min-width:0}
+.auto-pill.dup .dup-badge{margin:0 2px 0 -6px;height:16px}
+.auto-pill.dup .dup-names{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.auto-lbl-dup{font-size:11px;color:var(--tx3);font-weight:550}
+
+/* ── Reorganizar arrastrando poblaciones y marcadores ── */
+.drag-grip{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--tx3);cursor:grab;touch-action:none;border-radius:4px;user-select:none;-webkit-user-select:none;opacity:.6;transition:opacity .12s var(--ease),background .12s var(--ease),color .12s var(--ease)}
+.drag-grip:hover,.mk-th:hover .drag-grip,.pop-th:hover .drag-grip{opacity:1}
+.drag-grip:hover{color:var(--tx);background:var(--sf3)}
+.drag-grip:focus-visible{outline:2px solid var(--ac);outline-offset:1px;opacity:1}
+.pop-grip{width:18px;height:26px;margin-left:-4px}
+.mk-grip{width:100%;height:12px;margin:-3px 0 1px}
+.mk-grip .ic{transform:rotate(90deg)}
+.mtx tr.dnd-src>*,.mtx .dnd-src{opacity:.38}
+.mtx-wrap{position:relative}
+.dnd-line{position:absolute;z-index:7;pointer-events:none;background:var(--ac);border-radius:2px;box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 28%,transparent)}
+.dnd-line.h{height:3px}
+.dnd-line.v{width:3px}
+.dnd-ghost{position:fixed;left:0;top:0;z-index:9999;pointer-events:none;padding:6px 12px;border-radius:var(--r-s);background:var(--sf);border:1.5px solid var(--ac);box-shadow:var(--shadow-pop);font-size:12.5px;font-weight:650;color:var(--tx);max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.dnd-active,body.dnd-active *{cursor:grabbing!important;user-select:none;-webkit-user-select:none}
+@keyframes dndDrop{from{background-color:color-mix(in srgb,var(--ac) 38%,var(--sf))}}
+.mtx th.dnd-dropped{animation:dndDrop .9s var(--ease-out)}
+@media(prefers-reduced-motion:reduce){.mtx th.dnd-dropped{animation:none}}
 
 /* Selector orbital de expresión */
 .dial-ov{position:fixed;inset:0;z-index:300;cursor:crosshair}
@@ -3735,7 +3767,7 @@ function ic(n,s,cls){s=s||20;cls=cls?' '+cls:'';return `<svg class="ic${cls}" wi
 /* ════════ STORAGE ════════ */
 /* Versión de la app: el único sitio donde vive. Sube 0.1 con cada commit, de
    vX.0 a vX.20; tras vX.20 viene v(X+1).0. */
-const APP_VERSION='3.6';
+const APP_VERSION='3.7';
 const SK='bioflow_merged1';
 const COLS=['#12A793','#2E86D4','#7C5CFC','#E0962B','#D0497E','#5E9920','#E5484D','#0EA5C9','#6B7682','#C0560E'];
 let S={projects:[],ph:{samples:[],options:[],presets:[]},reports:[],reportPresets:{header:[],info:[],celularidad:[],estudios:[],comentario:[]},notes:[],noteCats:[],agenda:{events:[],cals:[]},agClip:null,strategies:[],area:'dashboard',theme:'light',sideOff:false,lastPid:null,lastFsid:null,lastRid:null};
@@ -5055,6 +5087,209 @@ function phOrderedMarkers(s){const mode=s.markSort||'custom';const a=s.markers.s
 function phOrderedPops(s){const mode=s.popSort||'custom';const a=s.populations.slice();if(mode==='alpha')a.sort((x,y)=>(x.title||'').localeCompare(y.title||'','es',{numeric:true,sensitivity:'base'}));else if(mode==='created')a.sort((x,y)=>(x.seq||0)-(y.seq||0));return a;}
 function phSetPopSort(id,v){const s=phSample(id);if(s){s.popSort=v;save();phRefreshMatrix(s);}}
 function phSetMarkSort(id,v){const s=phSample(id);if(s){s.markSort=v;save();phRefreshMatrix(s);}}
+/* ════════ FENOTIPOS DUPLICADOS ════════
+   Dos poblaciones son duplicadas si coinciden en TODOS los marcadores y tienen
+   al menos PH_DUP_MIN marcadores con valor. Cada grupo recibe un color y una
+   letra (el color nunca es la única señal). */
+const PH_DUP_MIN=10;
+const PH_DUP_COLORS=['#2563eb','#c2410c','#7e22ce','#15803d','#be185d','#a16207','#0e7490','#b91c1c','#4338ca','#4d7c0f'];
+function phDupLetter(i){let n=i,s='';do{s=String.fromCharCode(65+n%26)+s;n=Math.floor(n/26)-1;}while(n>=0);return s;}
+function phDupInfo(s){
+  const buckets=new Map(),byPop={},groups=[];
+  const markers=s.markers;
+  s.populations.forEach((p,idx)=>{
+    let filled=0;
+    const sig=markers.map(m=>{const v=p.values&&p.values[m.id];if(v!=null&&v!=='')filled++;return (v==null?'':v);}).join('|');
+    if(filled<PH_DUP_MIN)return;
+    if(!buckets.has(sig))buckets.set(sig,[]);
+    buckets.get(sig).push({p,idx});
+  });
+  const list=[...buckets.values()].filter(a=>a.length>=2);
+  /* Orden estable por creación para que el color de un grupo no cambie al reordenar. */
+  list.sort((a,b)=>Math.min(...a.map(x=>x.p.seq||x.idx+1))-Math.min(...b.map(x=>x.p.seq||x.idx+1)));
+  list.forEach((a,gi)=>{
+    const g={i:gi,letter:phDupLetter(gi),color:PH_DUP_COLORS[gi%PH_DUP_COLORS.length],ids:a.map(x=>x.p.id),names:a.map(x=>x.p.title||'Sin título')};
+    groups.push(g);g.ids.forEach(id=>{byPop[id]=g;});
+  });
+  return {groups,byPop};
+}
+function phDupTitle(g){return 'Mismo fenotipo (grupo '+g.letter+') en '+g.names.length+' poblaciones: '+g.names.join(', ');}
+function phDupTrAttr(dup,pid){const g=dup.byPop[pid];return g?' class="dup" style="--dup:'+g.color+'"':'';}
+function phDupBadge(dup,pid){const g=dup.byPop[pid];return g?'<span class="dup-badge" style="--dup:'+g.color+'" title="'+esc(phDupTitle(g))+'">'+g.letter+'</span>':'';}
+
+/* ════════ DUPLICAR FENOTIPO ════════ */
+function phDuplicateSample(id,open){
+  const s=phSample(id);if(!s)return;
+  const c=JSON.parse(JSON.stringify(s));
+  c.id=uid();c.title=uniqueName((s.title||'Fenotipo')+' (copia)',phNames(),'Fenotipo');c.createdAt=new Date().toISOString();c.link=null;
+  const mmap={};
+  c.markers.forEach(m=>{const n=uid();mmap[m.id]=n;m.id=n;});
+  c.populations.forEach(p=>{p.id=uid();const nv={};Object.keys(p.values||{}).forEach(k=>{if(mmap[k])nv[mmap[k]]=p.values[k];});p.values=nv;});
+  const i=S.ph.samples.findIndex(x=>x.id===id);
+  S.ph.samples.splice(i<0?0:i+1,0,c);
+  save();
+  if(open){phOpenSample(c.id);}else renderAll();
+  toast('Fenotipo duplicado: «'+c.title+'»',{icon:'copy',duration:6000,actionLabel:open?undefined:'Abrir',onAction:open?undefined:()=>phOpenSample(c.id)});
+}
+
+/* ════════ REORGANIZAR ARRASTRANDO EN LA TABLA ════════
+   Se arrastra una población (fila) o un marcador (columna) desde su tirador
+   —o desde el fondo de su cabecera, con ratón— y se suelta donde se quiera.
+   También con teclado: Alt+flechas sobre el tirador. El orden pasa a
+   «Personalizado» automáticamente. Se usan eventos de puntero (no el arrastre
+   nativo de HTML5) para que funcione igual con ratón, lápiz y táctil. */
+let PD=null;
+function phOrderKey(kind){return kind==='pop'?'popSort':'markSort';}
+function phDispIds(s,kind){return (kind==='pop'?phOrderedPops(s):phOrderedMarkers(s)).map(x=>x.id);}
+function phApplyOrder(s,kind,ids,quiet){
+  const arr=kind==='pop'?s.populations:s.markers;
+  const wasCustom=(s[phOrderKey(kind)]||'custom')==='custom';
+  arr.sort((a,b)=>ids.indexOf(a.id)-ids.indexOf(b.id));
+  s[phOrderKey(kind)]='custom';
+  save();phRefreshMatrix(s);
+  if(!wasCustom&&!quiet)toast('Orden de '+(kind==='pop'?'poblaciones':'marcadores')+' cambiado a «Personalizado»',{icon:'arrow-up-down',duration:3500});
+}
+function phNudge(sid,kind,id,dir){
+  const s=phSample(sid);if(!s)return;
+  const ids=phDispIds(s,kind),i=ids.indexOf(id),j=i+dir;
+  if(i<0||j<0||j>=ids.length)return;
+  ids.splice(j,0,ids.splice(i,1)[0]);
+  phApplyOrder(s,kind,ids);
+  const g=document.querySelector('.drag-grip[data-id="'+id+'"][data-kind="'+kind+'"]');if(g)g.focus();
+}
+function phGripHtml(kind,id,label){
+  return '<span class="drag-grip '+(kind==='pop'?'pop-grip':'mk-grip')+'" role="button" tabindex="0" data-kind="'+kind+'" data-id="'+id+'" aria-label="Mover '+(kind==='pop'?'población':'marcador')+' «'+esc(label)+'»: arrastra, o usa Alt+flechas" title="Arrastra para reordenar (o Alt+'+(kind==='pop'?'↑/↓':'←/→')+')">'+ic('grip',kind==='pop'?15:13)+'</span>';
+}
+function phDndItems(){
+  const d=PD;
+  if(d.kind==='pop')return [...d.table.querySelectorAll('tbody tr[data-pid]')].map(tr=>({id:tr.dataset.pid,r:tr.getBoundingClientRect()}));
+  return [...d.table.querySelectorAll('thead th.mk-th[data-mid]')].map(th=>({id:th.dataset.mid,r:th.getBoundingClientRect()}));
+}
+function phDndUpdate(){
+  const d=PD;if(!d||!d.active)return;
+  const items=phDndItems();if(!items.length)return;
+  const wr=d.wrap.getBoundingClientRect();
+  let idx=items.length;
+  for(let i=0;i<items.length;i++){const r=items[i].r;const mid=d.kind==='pop'?r.top+r.height/2:r.left+r.width/2;if((d.kind==='pop'?d.y:d.x)<mid){idx=i;break;}}
+  d.idx=idx;
+  let line=d.line;
+  if(!line){line=d.line=document.createElement('div');d.wrap.appendChild(line);}
+  line.className='dnd-line '+(d.kind==='pop'?'h':'v');
+  if(d.kind==='pop'){
+    const pos=idx<items.length?items[idx].r.top:items[items.length-1].r.bottom;
+    line.style.left=d.wrap.scrollLeft+'px';line.style.width=d.wrap.clientWidth+'px';
+    line.style.top=(pos-wr.top-d.wrap.clientTop+d.wrap.scrollTop-1)+'px';line.style.height='';line.style.right='';
+  }else{
+    const corner=d.table.querySelector('thead th.corner');const minX=corner?corner.getBoundingClientRect().right:wr.left;
+    let pos=idx<items.length?items[idx].r.left:items[items.length-1].r.right;pos=Math.max(pos,minX);
+    line.style.top=d.wrap.scrollTop+'px';line.style.height=d.wrap.clientHeight+'px';line.style.width='';
+    line.style.left=(pos-wr.left-d.wrap.clientLeft+d.wrap.scrollLeft-1)+'px';
+  }
+}
+function phDndLoop(){
+  const d=PD;if(!d||!d.active)return;
+  const wr=d.wrap.getBoundingClientRect();let dx=0,dy=0;const Z=44;
+  if(d.kind==='pop'){
+    const head=d.table.querySelector('thead'),foot=d.table.querySelector('tfoot');
+    const top=wr.top+(head?head.getBoundingClientRect().height:0),bot=wr.bottom-(foot?foot.getBoundingClientRect().height:0);
+    if(d.y<top+Z)dy=-Math.min(1,(top+Z-d.y)/Z)*18;else if(d.y>bot-Z)dy=Math.min(1,(d.y-(bot-Z))/Z)*18;
+  }else{
+    const corner=d.table.querySelector('thead th.corner');const left=corner?corner.getBoundingClientRect().right:wr.left;
+    if(d.x<left+Z)dx=-Math.min(1,(left+Z-d.x)/Z)*18;else if(d.x>wr.right-Z)dx=Math.min(1,(d.x-(wr.right-Z))/Z)*18;
+  }
+  if(dx||dy){d.wrap.scrollLeft+=dx;d.wrap.scrollTop+=dy;}
+  phDndUpdate();
+  d.raf=requestAnimationFrame(phDndLoop);
+}
+function phDndStart(e,kind,id,label,srcEls){
+  const table=document.querySelector('.mtx-wrap table.mtx'),wrap=table&&table.parentNode;if(!table)return;
+  PD={kind,id,sid:V.fsid,table,wrap,x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,active:false,label,srcEls,idx:null,line:null,ghost:null,raf:0,pid:e.pointerId};
+  window.addEventListener('pointermove',phDndMove);
+  window.addEventListener('pointerup',phDndUp);
+  window.addEventListener('pointercancel',phDndCancel);
+  window.addEventListener('keydown',phDndKey,true);
+}
+function phDndMove(e){
+  const d=PD;if(!d||(d.pid!=null&&e.pointerId!==d.pid))return;
+  d.x=e.clientX;d.y=e.clientY;
+  if(!d.active){
+    if(Math.hypot(d.x-d.x0,d.y-d.y0)<5)return;
+    d.active=true;
+    document.body.classList.add('dnd-active');
+    d.sb=d.wrap.style.scrollBehavior;d.wrap.style.scrollBehavior='auto';
+    const g=d.ghost=document.createElement('div');g.className='dnd-ghost';g.textContent=d.label||'';document.body.appendChild(g);
+    d.srcEls().forEach(el=>el.classList.add('dnd-src'));
+    try{document.activeElement&&document.activeElement.blur&&document.activeElement.blur();}catch(_){}
+    d.raf=requestAnimationFrame(phDndLoop);
+  }
+  d.ghost.style.transform='translate('+(d.x+12)+'px,'+(d.y+12)+'px)';
+  e.preventDefault();
+  phDndUpdate();
+}
+function phDndEnd(){
+  const d=PD;if(!d)return null;
+  window.removeEventListener('pointermove',phDndMove);
+  window.removeEventListener('pointerup',phDndUp);
+  window.removeEventListener('pointercancel',phDndCancel);
+  window.removeEventListener('keydown',phDndKey,true);
+  cancelAnimationFrame(d.raf);
+  document.body.classList.remove('dnd-active');
+  if(d.ghost)d.ghost.remove();
+  if(d.line)d.line.remove();
+  if(d.sb!==undefined)d.wrap.style.scrollBehavior=d.sb;
+  d.srcEls().forEach(el=>el.classList.remove('dnd-src'));
+  PD=null;return d;
+}
+function phDndCancel(){phDndEnd();}
+function phDndKey(e){if(e.key==='Escape'&&PD){e.preventDefault();e.stopPropagation();phDndEnd();}}
+function phDndUp(e){
+  const d0=PD;if(!d0||(d0.pid!=null&&e.pointerId!==d0.pid))return;
+  const wasActive=d0.active;
+  phDndUpdate();
+  const d=phDndEnd();if(!d||!wasActive)return;
+  const s=phSample(d.sid);if(!s||d.idx==null)return;
+  const ids=phDispIds(s,d.kind),from=ids.indexOf(d.id);if(from<0)return;
+  ids.splice(from,1);const to=d.idx>from?d.idx-1:d.idx;
+  if(to===from)return;
+  ids.splice(to,0,d.id);
+  const sc=document.getElementById('scroll'),top=sc?sc.scrollTop:0,wl=d.wrap.scrollLeft,wt=d.wrap.scrollTop;
+  phApplyOrder(s,d.kind,ids);
+  const w2=document.querySelector('.mtx-wrap');if(w2){w2.scrollLeft=wl;w2.scrollTop=wt;}
+  if(sc)sc.scrollTop=top;
+  const moved=d.kind==='pop'?document.querySelector('.mtx tbody tr[data-pid="'+d.id+'"] .pop-th'):document.querySelector('.mtx thead th[data-mid="'+d.id+'"]');
+  if(moved){moved.classList.add('dnd-dropped');setTimeout(()=>moved.classList.remove('dnd-dropped'),1000);}
+}
+document.addEventListener('pointerdown',e=>{
+  if(PD||e.button>0)return;
+  const t=e.target;if(!t||!t.closest)return;
+  const tab=t.closest('table.mtx');if(!tab||V.area!=='phenotype')return;
+  const grip=t.closest('.drag-grip');
+  const popTh=t.closest('th.pop-th'),mkTh=t.closest('thead th.mk-th[data-mid]');
+  if(!grip){
+    if(e.pointerType!=='mouse')return;
+    if(t.closest('input,textarea,select,button,.pop-resize,.mk-del'))return;
+  }
+  let kind,id,label,srcEls;
+  if(popTh&&(!grip||grip.dataset.kind==='pop')){
+    const tr=popTh.closest('tr');kind='pop';id=tr.dataset.pid;if(!id)return;
+    const inp=popTh.querySelector('.pop-in');label=inp?inp.value:'Población';
+    srcEls=()=>{const r=tab.querySelector('tbody tr[data-pid="'+id+'"]');return r?[r]:[];};
+  }else if(mkTh&&(!grip||grip.dataset.kind==='mk')){
+    kind='mk';id=mkTh.dataset.mid;const inp=mkTh.querySelector('.mk-in');label=inp?inp.value:'Marcador';
+    srcEls=()=>[...tab.querySelectorAll('[data-mid="'+id+'"]')];
+  }else return;
+  if(grip)e.preventDefault();
+  phDndStart(e,kind,id,label,srcEls);
+},false);
+document.addEventListener('keydown',e=>{
+  const g=e.target&&e.target.closest&&e.target.closest('.drag-grip');
+  if(!g||!e.altKey)return;
+  const kind=g.dataset.kind;let dir=0;
+  if(kind==='pop'){if(e.key==='ArrowUp')dir=-1;else if(e.key==='ArrowDown')dir=1;}
+  else{if(e.key==='ArrowLeft')dir=-1;else if(e.key==='ArrowRight')dir=1;}
+  if(!dir)return;e.preventDefault();phNudge(V.fsid,kind,g.dataset.id,dir);
+});
+
 /* Ventana de reordenación con arrastre fluido */
 let reoDrag=null;
 function phSetSortCustom(sid,kind){const s=phSample(sid);if(!s)return;if(kind==='pop')s.popSort='custom';else s.markSort='custom';save();phRefreshMatrix(s);phOpenReorder(sid);}
@@ -5144,7 +5379,7 @@ function phViewHome(){
       const r=resolveLink(s.link);
       const linkChip=s.link?(r.missing?`<span class="chip chip-dg">${ic('alert',13)} vínculo roto</span>`:`<span class="chip chip-ac">${ic('tube',13)} ${esc(r.sample.code)}</span>`):'';
       return `<div class="scard ph-card" onclick="phOpenSample('${s.id}')">
-        <div class="phc-top"><span class="phc-avatar">${ic('flask',19)}</span><h3>${esc(s.title||'Sin título')}</h3><button class="ic-x" title="Eliminar" onclick="event.stopPropagation();phDeleteSample('${s.id}')">${ic('trash',16)}</button></div>
+        <div class="phc-top"><span class="phc-avatar">${ic('flask',19)}</span><h3>${esc(s.title||'Sin título')}</h3><button class="ic-x ic-dup" title="Duplicar fenotipo" onclick="event.stopPropagation();phDuplicateSample('${s.id}')">${ic('copy',16)}</button><button class="ic-x" title="Eliminar" onclick="event.stopPropagation();phDeleteSample('${s.id}')">${ic('trash',16)}</button></div>
         ${(s.desc||'').trim()?`<div class="desc">${esc(s.desc)}</div>`:''}
         <div class="meta">
           <span class="chip">${ic('tag',13)} ${nMk} marcadores</span>
@@ -5159,12 +5394,16 @@ function phViewHome(){
   const subtitle=nS?`<p class="sub">${nS} fenotipo(s) · ${totPop} poblaciones</p>`:'';
   return `<div class="page-head"><div><div class="eyebrow">Fenotipos</div><h1 class="title">Fenotipos</h1>${subtitle}</div><button class="btn btn-p" onclick="phCreateSample()">${ic('plus',16)} Nuevo fenotipo</button></div>${body}`;
 }
+function phDupPills(s){
+  const g=phDupInfo(s).groups;if(!g.length)return '';
+  return g.map(x=>'<span class="auto-pill dup" style="--dup:'+x.color+'" title="'+esc(phDupTitle(x))+'"><span class="dup-badge">'+x.letter+'</span>'+ic('copy',12)+' <span class="dup-names">Mismo fenotipo: '+x.names.slice(0,4).map(esc).join(' = ')+(x.names.length>4?' … (+'+(x.names.length-4)+')':'')+'</span></span>').join('');
+}
 function phAutobar(s){
   if(s.populations.length<2)return '<div id="phAutobar"></div>';
   const cls=phClassifySample(s);
   const nDiff=s.markers.filter(m=>cls[m.id]==='diff').length;
   const nCommon=s.markers.filter(m=>cls[m.id]==='common').length;
-  return `<div class="auto-bar" id="phAutobar"><span class="auto-lbl">TABLA DE FENOTIPOS</span><span class="auto-pill diff">${ic('arrow-up-down',12)} ${nDiff} distinguen</span><span class="auto-pill common">${ic('equal',12)} ${nCommon} comunes</span></div>`;
+  return `<div class="auto-bar" id="phAutobar"><span class="auto-lbl">TABLA DE FENOTIPOS</span><span class="auto-pill diff">${ic('arrow-up-down',12)} ${nDiff} distinguen</span><span class="auto-pill common">${ic('equal',12)} ${nCommon} comunes</span>${phDupPills(s)}</div>`;
 }
 /* La cabecera ya no lleva iconos de «distingue»/«misma polaridad»: el relleno del
    chip es suficiente y así se gana ancho en cada columna de marcador. */
@@ -5172,15 +5411,15 @@ function phMatrixHead(s){
   const cls=phClassifySample(s);
   return `<tr><th class="corner"><span class="corner-lbl">Población \\ Marcador</span><span class="pop-resize" title="Arrastra para ajustar el ancho de la columna" onmousedown="phPopResizeStart(event,'${s.id}')"></span></th>
     ${phOrderedMarkers(s).map(m=>{const c=cls[m.id];
-      return `<th class="mk-th" data-mid="${m.id}"><div class="mk-chip ${c}"><div class="mk-chip-row"><input class="mk-in" value="${esc(m.name)}" onchange="phRenameMarker('${s.id}','${m.id}',this.value)"><button class="mk-del" title="Quitar" onclick="phRemoveMarker('${s.id}','${m.id}')">${ic('x',11)}</button></div></div></th>`;}).join('')}
+      return `<th class="mk-th" data-mid="${m.id}"><div class="mk-chip ${c}">${phGripHtml('mk',m.id,m.name)}<div class="mk-chip-row"><input class="mk-in" value="${esc(m.name)}" onchange="phRenameMarker('${s.id}','${m.id}',this.value)"><button class="mk-del" title="Quitar" onclick="phRemoveMarker('${s.id}','${m.id}')">${ic('x',11)}</button></div></div></th>`;}).join('')}
     <th class="mk-th"><button class="add-col" title="Añadir marcador" onclick="phAddMarker('${s.id}')">${ic('plus',15)}</button></th></tr>`;
 }
 function phMatrixRows(s){
-  const cls=phClassifySample(s);const oms=phOrderedMarkers(s);
+  const cls=phClassifySample(s);const oms=phOrderedMarkers(s);const dup=phDupInfo(s);
   if(!s.populations.length)return `<tr><td class="empty-row" colspan="${s.markers.length+2}">No hay poblaciones todavía.</td></tr>`;
   return phOrderedPops(s).map(p=>{
     const cells=oms.map(m=>`<td class="cell ${cls[m.id]==='diff'?'diff':''}" data-mid="${m.id}">${phCellSelect(s.id,p.id,m.id,p.values[m.id])}</td>`).join('');
-    return `<tr data-pid="${p.id}"><th class="pop-th"><div class="pop-cell"><div class="pop-in-wrap"><input class="pop-in" size="${Math.max(5,Math.min(22,(p.title||'').length))}" value="${esc(p.title)}" title="${esc(p.title)}" onchange="phRenamePop('${s.id}','${p.id}',this.value)"><button class="pop-del" title="Quitar población" onclick="phRemovePop('${s.id}','${p.id}')">${ic('trash',13)}</button></div><div class="pop-meta"><input class="pop-id" value="${esc(p.ident||'')}" placeholder="ID" title="Identificador de la población" onchange="phSetPopIdent('${s.id}','${p.id}',this.value)"><input class="pop-num" type="text" inputmode="decimal" value="${esc(p.freq||'')}" placeholder="—" title="Frecuencia (%)" onchange="phSetPopFreq('${s.id}','${p.id}',this.value)"><span class="pop-unit">%</span><input class="pop-num" type="text" inputmode="decimal" value="${esc(p.count||'')}" placeholder="—" title="Valor absoluto (cél/µL)" onchange="phSetPopCount('${s.id}','${p.id}',this.value)"><span class="pop-unit">cél/µL</span></div><textarea class="pop-comment" rows="1" placeholder="Comentario…" title="Comentario" onchange="phSetPopComment('${s.id}','${p.id}',this.value)">${esc(p.comment||'')}</textarea></div><span class="pop-resize" title="Arrastra para ajustar el ancho de la columna" onmousedown="phPopResizeStart(event,'${s.id}')"></span></th>${cells}<td></td></tr>`;
+    return `<tr data-pid="${p.id}"${phDupTrAttr(dup,p.id)}><th class="pop-th"><div class="pop-cell"><div class="pop-in-wrap">${phGripHtml('pop',p.id,p.title)}${phDupBadge(dup,p.id)}<input class="pop-in" size="${Math.max(5,Math.min(22,(p.title||'').length))}" value="${esc(p.title)}" title="${esc(p.title)}" onchange="phRenamePop('${s.id}','${p.id}',this.value)"><button class="pop-del" title="Quitar población" onclick="phRemovePop('${s.id}','${p.id}')">${ic('trash',13)}</button></div><div class="pop-meta"><input class="pop-id" value="${esc(p.ident||'')}" placeholder="ID" title="Identificador de la población" onchange="phSetPopIdent('${s.id}','${p.id}',this.value)"><input class="pop-num" type="text" inputmode="decimal" value="${esc(p.freq||'')}" placeholder="—" title="Frecuencia (%)" onchange="phSetPopFreq('${s.id}','${p.id}',this.value)"><span class="pop-unit">%</span><input class="pop-num" type="text" inputmode="decimal" value="${esc(p.count||'')}" placeholder="—" title="Valor absoluto (cél/µL)" onchange="phSetPopCount('${s.id}','${p.id}',this.value)"><span class="pop-unit">cél/µL</span></div><textarea class="pop-comment" rows="1" placeholder="Comentario…" title="Comentario" onchange="phSetPopComment('${s.id}','${p.id}',this.value)">${esc(p.comment||'')}</textarea></div><span class="pop-resize" title="Arrastra para ajustar el ancho de la columna" onmousedown="phPopResizeStart(event,'${s.id}')"></span></th>${cells}<td></td></tr>`;
   }).join('');
 }
 // Categoría de un valor según la opción de expresión ('pos'|'neg'|'het'|'')
@@ -5282,6 +5521,7 @@ function phViewSample(s){
         </div>
         <div class="phh-acts">
           <button class="btn btn-p sm" onclick="phOpenExport('${s.id}')">${ic('download',15)} Exportar</button>
+          <button class="btn btn-g sm" onclick="phDuplicateSample('${s.id}',true)" title="Crear una copia independiente de este fenotipo">${ic('copy',14)} Duplicar</button>
           <button class="btn btn-g sm" onclick="phOpenApplyPreset('${s.id}')">${ic('layers',14)} Aplicar preset</button>
           <button class="btn btn-g sm" onclick="phSaveAsPreset('${s.id}')">${ic('tag',14)} Guardar preset</button>
         </div>
