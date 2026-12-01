@@ -1,8 +1,8 @@
 {
   "name": "bioflow",
-  "productName": "BioFlow",
-  "version": "3.9.0",
-  "description": "BioFlow — seguimiento de muestras de laboratorio y caracterización de fenotipos celulares (app de escritorio instalable)",
+  "productName": "SmartFlow",
+  "version": "3.10.0",
+  "description": "SmartFlow — seguimiento de muestras de laboratorio y caracterización de fenotipos celulares (app de escritorio instalable)",
   "main": "main.js",
   "author": "icscodesings",
   "license": "MIT",
@@ -37,7 +37,8 @@
   },
   "build": {
     "appId": "com.bioflow.lab",
-    "productName": "BioFlow",
+    "executableName": "BioFlow",
+    "productName": "SmartFlow",
     "copyright": "© icscodesings",
     "directories": {
       "output": "dist",
@@ -75,8 +76,8 @@
       "allowToChangeInstallationDirectory": false,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "BioFlow",
-      "artifactName": "BioFlow-Setup-${version}.${ext}",
+      "shortcutName": "SmartFlow",
+      "artifactName": "SmartFlow-Setup-${version}.${ext}",
       "deleteAppDataOnUninstall": false,
       "runAfterFinish": true,
       "differentialPackage": true

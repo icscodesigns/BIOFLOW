@@ -23,7 +23,7 @@ const dataFile = path.join(ud, 'bioflow-datos.json');
 writeFileSync(dataFile, JSON.stringify({ app: 'bioflow', kind: 'combined', version: 2, projects: [{ id: 'px', name: 'Proyecto del archivo', color: '#12A793', createdAt: new Date().toISOString(), steps: [], samples: [] }] }));
 writeFileSync(path.join(ud, 'bioflow-config.json'), JSON.stringify({ dataFile }));
 
-console.log('BioFlow · simulación de la app de escritorio');
+console.log('SmartFlow · simulación de la app de escritorio');
 const t0 = Date.now();
 const app = await _electron.launch({ executablePath: require('electron'), args: [ROOT, '--user-data-dir=' + ud, '--no-sandbox'], cwd: ROOT, env: { ...process.env, ELECTRON_ENABLE_LOGGING: '0' } });
 const win = await app.firstWindow();
@@ -35,7 +35,7 @@ const ready = Date.now() - t0;
 
 await step(`arranca y pinta la app (${ready} ms hasta estar lista)`, async () => {
   assert.ok(ready < 15000);
-  assert.equal(await win.title(), 'BioFlow');
+  assert.equal(await win.title(), 'SmartFlow');
 });
 await step('usa la carpeta de datos indicada y el puente seguro', async () => {
   const r = await win.evaluate(async () => ({
@@ -119,7 +119,7 @@ await step('modo invitado: empieza vacío y no toca el archivo de datos', async 
 });
 await step('modo invitado: al cerrar la ventana se sugiere exportar y no se cierra sola', async () => {
   await G.a.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].close());
-  await G.w.waitForSelector('.bfc-modal >> text=Vas a cerrar BioFlow en modo invitado', { timeout: 5000 });
+  await G.w.waitForSelector('.bfc-modal >> text=Vas a cerrar SmartFlow en modo invitado', { timeout: 5000 });
   await G.w.waitForTimeout(3500);
   assert.equal(G.a.windows().length, 1, 'la ventana debe seguir abierta mientras se decide');
   await G.w.screenshot({ path: path.join(ROOT, 'test-results', 'screens', 'electron-invitado-cerrar.png') });
