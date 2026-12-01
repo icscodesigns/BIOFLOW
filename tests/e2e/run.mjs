@@ -112,7 +112,7 @@ async function checkAllSizes(p, label) {
   await p.setViewportSize(orig);
 }
 
-console.log('BioFlow · simulación de la nube cifrada');
+console.log('SmartFlow · simulación de la nube cifrada');
 const A = await device('A');
 let recovery = '';
 

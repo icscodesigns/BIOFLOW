@@ -51,7 +51,7 @@ async function noOverflow(p, label, sel) {
   await p.setViewportSize({ width: 1366, height: 800 });
 }
 
-console.log('BioFlow · configuración de Firebase sólo en el equipo');
+console.log('SmartFlow · configuración de Firebase sólo en el equipo');
 /* Una configuración con la forma real, generada aquí para que ninguna clave
    quede escrita en el repositorio. */
 const KEY = 'AI' + 'za' + 'Sy' + 'T'.repeat(33);

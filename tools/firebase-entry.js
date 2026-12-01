@@ -1,4 +1,4 @@
-/* Sólo las piezas de Firebase que usa BioFlow. tools/build-firebase-sdk.mjs
+/* Sólo las piezas de Firebase que usa SmartFlow. tools/build-firebase-sdk.mjs
    lo empaqueta (esbuild, minificado), lo comprime y lo incrusta en
    bioflow.html. Se carga únicamente cuando el usuario usa la cuenta en la nube. */
 export { initializeApp } from 'firebase/app';

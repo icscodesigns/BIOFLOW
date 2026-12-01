@@ -1,5 +1,5 @@
 rules_version = '2';
-// Reglas de seguridad de BioFlow.
+// Reglas de seguridad de SmartFlow.
 // · Cada usuario sólo puede leer y escribir dentro de users/{su uid}, y sólo
 //   con el correo verificado.
 // · Todo lo que se guarda ya llega cifrado desde la app (AES-256-GCM): estas

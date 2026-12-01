@@ -1,4 +1,4 @@
-# BioFlow · instalable, nube cifrada y modo invitado
+# SmartFlow · instalable, nube cifrada y modo invitado
 
 Versión 3.9. Esta guía resume lo que tienes que hacer tú. La versión completa y comentada está en el documento compartido del proyecto.
 
@@ -37,8 +37,8 @@ En <https://console.firebase.google.com>, plan gratuito (Spark).
     - *Plantillas*: idioma de la plantilla en español.
 4. **Firestore Database → Crear base de datos**: edición *Standard*, ubicación `eur3 (europe-west)`, *modo de producción*.
 5. **Firestore → Reglas**: borrar lo que haya, pegar el contenido completo de `firestore.rules` (de esta carpeta) y pulsar *Publicar*.
-6. **Configuración del proyecto → Tus apps → `</>`**: apodo `BioFlow`, sin Hosting. Copiar el bloque `firebaseConfig`.
-7. **Limitar la clave de API (recomendado, unos 3 minutos).** La `apiKey` no da acceso a los datos, porque eso lo impiden las reglas y el cifrado. Aun así, conviene que sólo sirva para lo que usa BioFlow:
+6. **Configuración del proyecto → Tus apps → `</>`**: apodo `SmartFlow`, sin Hosting. Copiar el bloque `firebaseConfig`.
+7. **Limitar la clave de API (recomendado, unos 3 minutos).** La `apiKey` no da acceso a los datos, porque eso lo impiden las reglas y el cifrado. Aun así, conviene que sólo sirva para lo que usa SmartFlow:
     1. Abrir <https://console.cloud.google.com/apis/credentials> con la misma cuenta de Google.
     2. En el selector de proyecto (arriba a la izquierda), elegir el proyecto creado. Su ID debe coincidir con el `projectId`.
     3. En *Claves de API*, pulsar *Mostrar clave* en *Browser key (auto created by Firebase)* y comprobar que coincide con la `apiKey`. Pulsar su nombre para editarla.
@@ -60,7 +60,7 @@ Lo que nunca hay que compartir: tu contraseña, tu clave de cifrado, tu clave de
 
 Cuando la versión esté en `main`, GitHub compila el instalador y lo publica en *Releases* (<https://github.com/icscodesigns/BIOFLOW/releases>) en unos 15 minutos.
 
-1. Ejecutar `BioFlow-Setup-X.Y.0.exe`. No pide administrador: se instala en `%LOCALAPPDATA%\Programs`.
+1. Ejecutar `SmartFlow-Setup-X.Y.0.exe`. No pide administrador: se instala en `%LOCALAPPDATA%\Programs`.
 2. Si sale «Windows protegió su PC», pulsar *Más información → Ejecutar de todas formas*. Sale porque el instalador no está firmado, y sólo en la primera instalación.
 3. Una instalación anterior se sustituye en el mismo sitio y los datos se conservan.
 
