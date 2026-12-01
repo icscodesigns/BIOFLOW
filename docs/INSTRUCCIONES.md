@@ -16,9 +16,10 @@ Versión 3.9. Esta guía resume lo que tienes que hacer tú. La versión complet
 | `tests/` | Simulaciones (reglas, nube, modo invitado, escritorio, regresión) |
 | `tools/` | Sincronizar versión, regenerar el SDK de Firebase incrustado y comprobar que no se sube ninguna credencial |
 | `.githooks/pre-commit` | Bloquea un commit que lleve claves de acceso o datos |
-| `INSTRUCCIONES.md` | Esta guía |
+| `docs/INSTRUCCIONES.md` | Esta guía (`docs/build-log.txt` es el registro de una compilación anterior) |
+| `datos/` | Tus datos y copias (`bioflow-datos.json`, versiones anteriores). Nunca se sube a GitHub |
 
-Nunca se suben códigos con los que otra persona pueda entrar en la base de datos, ni tus datos. Están en `.gitignore`: `bioflow-datos.json`, `*.bioflow`, claves privadas y de cuentas de servicio (`*.pem`, `*.key`, `*service-account*.json`…), `.env`, `Generar-BioFlow-instalador.bat`, `node_modules/`, `dist/`, `test-results/` y los registros.
+Nunca se suben códigos con los que otra persona pueda entrar en la base de datos, ni tus datos. Están en `.gitignore`: `datos/`, `bioflow-datos.json`, `*.bioflow`, claves privadas y de cuentas de servicio (`*.pem`, `*.key`, `*service-account*.json`…), `.env`, `Generar-BioFlow-instalador.bat`, `node_modules/`, `dist/`, `test-results/` y los registros.
 
 Además, `tools/check-secrets.mjs` revisa cada subida en GitHub y, en tu equipo, cada commit (se activa solo con `npm install`). Si encuentra una clave privada, una cuenta de servicio, un token o tus datos, bloquea la subida.
 
@@ -102,5 +103,5 @@ npm run test:guest        # modo invitado
 npm run test:config       # conectar con Firebase desde la app
 npm run check:secrets     # que no haya claves de acceso ni datos en el repositorio
 npm run test:electron     # app de escritorio
-node tests/e2e/regression.mjs antes.html despues.html bioflow-datos.json   # comparar pantallas
+node tests/e2e/regression.mjs antes.html despues.html datos/bioflow-datos.json   # comparar pantallas
 ```

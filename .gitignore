@@ -1,4 +1,5 @@
 # Datos del usuario (nunca al repositorio)
+/datos/
 /bioflow-datos.json
 *.bioflow
 /BioFlow-anterior.html
