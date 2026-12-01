@@ -4,8 +4,7 @@
 /BioFlow-anterior.html
 /Generar-BioFlow-instalador.bat
 
-# Credenciales y configuración del proyecto de Firebase (sólo en cada equipo)
-firebase-config*.json
+# Credenciales y claves con las que se podría entrar en la base de datos
 .firebaserc
 google-services.json
 *service-account*.json

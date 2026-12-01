@@ -1,15 +1,21 @@
-/* Conexión con Firebase sin credenciales en el código: se pega en cada equipo y se guarda sólo en él.
+/* Conexión con Firebase cuando la app no la trae incluida: se pega o se elige el archivo una vez y se guarda sólo en ese equipo.
    node tests/e2e/config.mjs */
 import { createRequire } from 'node:module';
 import { pathToFileURL, fileURLToPath } from 'node:url';
-import { mkdirSync, readFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import assert from 'node:assert/strict';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const APP = pathToFileURL(path.join(ROOT, 'bioflow.html')).href;
+/* Se prueba una copia sin la configuración incluida, para que la prueba valga
+   también cuando FIREBASE_CONFIG ya tenga la del proyecto real. */
+const SRC = readFileSync(path.join(ROOT, 'bioflow.html'), 'utf8');
+mkdirSync(path.join(ROOT, 'test-results'), { recursive: true });
+const COPY = path.join(ROOT, 'test-results', 'bioflow-sin-config.html');
+writeFileSync(COPY, SRC.replace(/^const FIREBASE_CONFIG\s*=.*$/m, 'const FIREBASE_CONFIG = null;'));
+const APP = pathToFileURL(COPY).href;
 const SHOTS = path.join(ROOT, 'test-results', 'screens');
 mkdirSync(SHOTS, { recursive: true });
 
@@ -46,7 +52,6 @@ async function noOverflow(p, label, sel) {
 }
 
 console.log('BioFlow · configuración de Firebase sólo en el equipo');
-const SRC = readFileSync(path.join(ROOT, 'bioflow.html'), 'utf8');
 /* Una configuración con la forma real, generada aquí para que ninguna clave
    quede escrita en el repositorio. */
 const KEY = 'AI' + 'za' + 'Sy' + 'T'.repeat(33);
@@ -59,9 +64,9 @@ const p = await ctx.newPage();
 const errors = [];
 p.on('pageerror', e => errors.push(String(e)));
 
-await step('el código no lleva ninguna configuración de Firebase', async () => {
-  assert.ok(!/FIREBASE_CONFIG\s*=\s*\{/.test(SRC), 'no debe haber una constante con la configuración');
-  assert.ok(!/AIza[0-9A-Za-z_-]{35}/.test(SRC), 'no debe haber claves de API');
+await step('la configuración sólo puede estar en la constante FIREBASE_CONFIG', async () => {
+  assert.match(SRC, /^const FIREBASE_CONFIG\s*=/m);
+  assert.ok(!/AIza[0-9A-Za-z_-]{35}/.test(SRC.replace(/^const FIREBASE_CONFIG\s*=.*$/m, '')), 'ninguna clave fuera de FIREBASE_CONFIG');
 });
 
 await p.goto(APP);
@@ -83,8 +88,7 @@ await step('rechaza un texto que no es la configuración', async () => {
 });
 
 await step('acepta el bloque de la consola y pasa a iniciar sesión', async () => {
-  await p.fill('#bfcCfg', PASTE);
-  await p.locator('.bfc-modal button', { hasText: 'Conectar' }).click();
+  await p.fill('#bfcCfg', PASTE); // al pegar el bloque completo se conecta sola
   await p.waitForSelector('#bfcEmail');
   const saved = JSON.parse(await p.evaluate(() => localStorage.getItem('bioflow_fbcfg1')));
   assert.equal(saved.projectId, 'bioflow-prueba');
@@ -97,9 +101,17 @@ await step('no ejecuta código pegado', async () => {
   await p.evaluate(() => { localStorage.removeItem('bioflow_fbcfg1'); BFCloud.ui.close(); BFCloud.open(); });
   await p.waitForSelector('#bfcCfg');
   await p.fill('#bfcCfg', PASTE.replace('};', '}; window.__pwned = 1;'));
-  await p.locator('.bfc-modal button', { hasText: 'Conectar' }).click();
   await p.waitForSelector('#bfcEmail');
   assert.equal(await p.evaluate(() => window.__pwned), undefined);
+});
+
+await step('también se conecta eligiendo el archivo', async () => {
+  await p.evaluate(() => { localStorage.removeItem('bioflow_fbcfg1'); BFCloud.ui.close(); BFCloud.open(); });
+  await p.waitForSelector('#bfcCfg');
+  const [chooser] = await Promise.all([p.waitForEvent('filechooser'), p.locator('.bfc-modal button', { hasText: 'Elegir archivo' }).click()]);
+  await chooser.setFiles({ name: 'firebase-config.json', mimeType: 'application/json', buffer: Buffer.from(PASTE) });
+  await p.waitForSelector('#bfcEmail');
+  assert.equal(JSON.parse(await p.evaluate(() => localStorage.getItem('bioflow_fbcfg1'))).projectId, 'bioflow-prueba');
 });
 
 await step('se conserva al reiniciar y se puede quitar del equipo', async () => {

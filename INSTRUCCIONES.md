@@ -15,12 +15,14 @@ Versión 3.9. Esta guía resume lo que tienes que hacer tú. La versión complet
 | `.github/workflows/build.yml` | Pruebas, instalador y publicación automática en GitHub |
 | `tests/` | Simulaciones (reglas, nube, modo invitado, escritorio, regresión) |
 | `tools/` | Sincronizar versión, regenerar el SDK de Firebase incrustado y comprobar que no se sube ninguna credencial |
-| `.githooks/pre-commit` | Bloquea un commit que lleve credenciales o datos |
+| `.githooks/pre-commit` | Bloquea un commit que lleve claves de acceso o datos |
 | `INSTRUCCIONES.md` | Esta guía |
 
-Al repositorio sólo van archivos funcionales. No se suben (están en `.gitignore`): tus datos (`bioflow-datos.json`, `*.bioflow`), la configuración del proyecto de Firebase, credenciales y claves (`.env`, `*.pem`, `*.key`, cuentas de servicio…), `Generar-BioFlow-instalador.bat`, `node_modules/`, `dist/`, `test-results/` y los registros.
+Nunca se suben códigos con los que otra persona pueda entrar en la base de datos, ni tus datos. Están en `.gitignore`: `bioflow-datos.json`, `*.bioflow`, claves privadas y de cuentas de servicio (`*.pem`, `*.key`, `*service-account*.json`…), `.env`, `Generar-BioFlow-instalador.bat`, `node_modules/`, `dist/`, `test-results/` y los registros.
 
-Además, `tools/check-secrets.mjs` revisa cada subida en GitHub y, en tu equipo, cada commit (se activa solo con `npm install`). Si encuentra una clave de API, una clave privada, un token o tus datos, bloquea la subida.
+Además, `tools/check-secrets.mjs` revisa cada subida en GitHub y, en tu equipo, cada commit (se activa solo con `npm install`). Si encuentra una clave privada, una cuenta de servicio, un token o tus datos, bloquea la subida.
+
+La configuración web de Firebase (`firebaseConfig`) sí va en `bioflow.html`. No es un código de seguridad: sólo dice a qué proyecto conectarse, y Google la publica en cada web que usa Firebase. Los datos los protegen las reglas, el correo verificado y el cifrado.
 
 ## Paso 1 · Crear el proyecto de Firebase (unos 15 minutos)
 
@@ -45,15 +47,13 @@ En <https://console.firebase.google.com>, plan gratuito (Spark).
 
     Si alguna de las tres no aparece, aún no está activada: revisar los pasos 2 y 4, o activarla en *APIs y servicios → Biblioteca*. Si al iniciar sesión sale «API key not valid» o «requests to this API are blocked», falta una de las tres.
 
-## Paso 2 · Conectar cada equipo con Firebase
+## Paso 2 · Pasar la configuración
 
-La configuración de Firebase no está en el código ni en GitHub. Se introduce en la app, una vez por equipo, y se guarda sólo en ese equipo:
+Pegar en el hilo del proyecto el bloque `firebaseConfig` del paso 6. Se incluye en la app y, con la siguiente actualización, todas las copias quedan conectadas sin hacer nada en ningún equipo.
 
-1. En la app, ir a *Configuración → Cuenta y nube → Conectar*.
-2. Pegar el bloque `firebaseConfig` completo del paso 1.6 y pulsar *Conectar*.
-3. Para quitarla de un equipo: *Configuración → Cuenta y nube → Proyecto de Firebase → Quitar* (con la sesión cerrada).
+Si quieres probar antes de esa actualización, en la app ve a *Configuración → Cuenta y nube → Conectar* y pega el bloque (se conecta sola al pegarlo) o elige un archivo que lo contenga. Eso se guarda sólo en ese equipo.
 
-No la pegues en el chat ni la guardes dentro de la carpeta del repositorio. Si la guardas en un archivo para llevarla a otro equipo, llámalo `firebase-config.json`: ese nombre está bloqueado para GitHub.
+Lo que nunca hay que compartir: tu contraseña, tu clave de cifrado, tu clave de recuperación y cualquier «clave privada» o «cuenta de servicio» que descargues de Google Cloud.
 
 ## Paso 3 · Instalar la app (una vez por equipo)
 
@@ -99,8 +99,8 @@ npm install
 npm run test:rules        # reglas de seguridad
 npm run test:e2e          # nube cifrada de extremo a extremo
 npm run test:guest        # modo invitado
-npm run test:config       # configuración de Firebase sólo en el equipo
-npm run check:secrets     # que no haya credenciales ni datos en el repositorio
+npm run test:config       # conectar con Firebase desde la app
+npm run check:secrets     # que no haya claves de acceso ni datos en el repositorio
 npm run test:electron     # app de escritorio
 node tests/e2e/regression.mjs antes.html despues.html bioflow-datos.json   # comparar pantallas
 ```

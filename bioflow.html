@@ -953,6 +953,7 @@ body.compact .scard{padding:13px}
 .bfc-p{font-size:13.5px;color:var(--tx2);line-height:1.6;margin-bottom:14px;overflow-wrap:anywhere}
 .bfc-cfg{font-family:var(--mono,ui-monospace,Consolas,monospace);font-size:12.5px;width:100%;max-width:100%;min-height:120px;white-space:pre;overflow:auto}
 .bfc-note{font-size:12.5px;margin:12px 0 0}
+.bfc-or{margin:14px 0 6px;font-size:12.5px}
 .bfc-break{overflow-wrap:anywhere;word-break:break-word}
 .bfc-in{width:100%;min-width:0}
 .bfc-acts{display:flex;flex-wrap:wrap;gap:9px;margin-top:4px}
@@ -11466,9 +11467,14 @@ load();
 (function(){
 'use strict';
 
-/* La configuración web del proyecto Firebase no va en el código ni en el
-   repositorio: se pega una vez en cada equipo (Configuración › Cuenta y nube)
-   y se guarda sólo en ese equipo, en la clave FBK de localStorage. */
+/* Configuración web del proyecto Firebase. No es un código de seguridad:
+   sólo identifica el proyecto y Google la publica en cada web que lo usa. Lo
+   que protege los datos son las reglas de Firestore, el correo verificado y el
+   cifrado. Con ella aquí, todas las copias quedan conectadas sin hacer nada.
+   Si falta (null), la app permite pegarla o elegir el archivo una vez en cada
+   equipo, y se guarda sólo en ese equipo (clave FBK de localStorage), que
+   también sirve para usar otro proyecto. */
+const FIREBASE_CONFIG = null;
 const FBK = 'bioflow_fbcfg1';
 const FB_FIELDS = ['apiKey','authDomain','projectId','storageBucket','messagingSenderId','appId'];
 function readFbCfg(){try{const o=JSON.parse(localStorage.getItem(FBK)||'null');return o&&typeof o==='object'?o:null;}catch(_){return null;}}
@@ -11547,7 +11553,7 @@ let ui={view:null,msg:'',err:'',busy:false,recovery:null,remoteHead:null,remoteD
 function cfg(){
   const t=window.__BF_EMULATOR__;
   if(t&&typeof t==='object')return{apiKey:'demo-key',authDomain:'demo-bioflow.firebaseapp.com',projectId:t.projectId||'demo-bioflow',appId:'1:0:web:0'};
-  return readFbCfg();
+  return readFbCfg()||FIREBASE_CONFIG;
 }
 const configured = () => !!(cfg()&&cfg().apiKey&&cfg().projectId);
 
@@ -11899,11 +11905,13 @@ function modalHtml(){
   const icon={login:'user',signup:'user',reset:'mail',unverified:'mail',setup:'key',showRecovery:'key',locked:'lock',recovery:'key',account:'cloud',changeKey:'key',delete:'trash',conflict:'alert',unconfigured:'cloud',exportEnc:'lock',importEnc:'lock'}[v];
   let body='';
   if(v==='unconfigured'){
-    body=`<p class="bfc-p">Para usar la cuenta en la nube, conecta este equipo con tu proyecto de Firebase. Pega el bloque <b>firebaseConfig</b> de la consola de Firebase (Configuración del proyecto › Tus apps). Se guarda sólo en este equipo, nunca en GitHub.</p>
-      <div class="mfld"><label class="mlbl" for="bfcCfg">Configuración de Firebase</label><textarea class="minp bfc-in bfc-cfg" id="bfcCfg" rows="7" spellcheck="false" autocomplete="off" placeholder="const firebaseConfig = {&#10;  apiKey: &quot;…&quot;,&#10;  authDomain: &quot;…&quot;,&#10;  projectId: &quot;…&quot;,&#10;  …&#10;};"></textarea></div>
+    body=`<p class="bfc-p">Falta un único paso: decirle a BioFlow cuál es tu proyecto de Firebase. Sólo se hace una vez en este equipo y se guarda aquí, nunca en GitHub.</p>
+      <div class="bfc-acts"><button class="btn btn-p" ${dis()} onclick="BFCloud.ui.pickCfg()">${ic('upload',16)} Elegir archivo firebase-config.json</button></div>
+      <p class="bfc-p bfc-or">o pega lo que copiaste en la consola de Firebase:</p>
+      <div class="mfld"><label class="mlbl" for="bfcCfg">Configuración de Firebase</label><textarea class="minp bfc-in bfc-cfg" id="bfcCfg" rows="6" spellcheck="false" autocomplete="off" oninput="BFCloud.ui.cfgTyped()" placeholder="const firebaseConfig = {&#10;  apiKey: &quot;…&quot;,&#10;  projectId: &quot;…&quot;,&#10;  …&#10;};"></textarea></div>
       ${errBox()}
-      <div class="bfc-acts"><button class="btn btn-p" ${dis()} onclick="BFCloud.ui.saveCfg()">${ic('cloud',16)} Conectar</button></div>
-      <p class="bfc-p bfc-note">Tus datos siguen guardándose en este equipo y en el archivo vinculado, como hasta ahora.</p>`;
+      <div class="bfc-acts"><button class="btn btn-g" ${dis()} onclick="BFCloud.ui.saveCfg()">${ic('cloud',16)} Conectar</button></div>
+      <p class="bfc-p bfc-note">Mientras tanto, tus datos se siguen guardando en este equipo y en el archivo vinculado.</p>`;
   }else if(v==='login'){
     body=`<p class="bfc-p">Con tu cuenta, tus datos se sincronizan cifrados entre tus equipos. Se cifran aquí antes de enviarse: nadie más puede leerlos.</p>
       ${field('bfcEmail','Correo electrónico','email','autocomplete="username" inputmode="email"')}
@@ -12043,8 +12051,20 @@ const _errText=errText;
 errText=function(e){const m=e&&e.message||'';if(/^(La |Las |Escribe |Introduce )/.test(m))return m;return _errText(e);};
 
 const UI={
-  saveCfg(){
-    try{const c=parseFbCfg(val('bfcCfg'));localStorage.setItem(FBK,JSON.stringify(c));}
+  pickCfg(){
+    const inp=document.createElement('input');inp.type='file';inp.accept='.json,.txt,.js,application/json,text/plain';
+    inp.onchange=()=>{const f=inp.files&&inp.files[0];if(!f)return;if(f.size>20000){ui.err='Ese archivo no es la configuración de Firebase.';paintModal(true);return;}
+      const r=new FileReader();r.onload=()=>UI.saveCfg(String(r.result||''));r.readAsText(f);};
+    inp.click();
+  },
+  /* Al pegar el bloque completo se conecta sola, sin tener que pulsar nada. */
+  cfgTyped(){
+    const t=val('bfcCfg');if(!/appId/.test(t))return;
+    try{parseFbCfg(t);}catch(_){return;}
+    UI.saveCfg(t);
+  },
+  saveCfg(txt){
+    try{const c=parseFbCfg(typeof txt==='string'?txt:val('bfcCfg'));localStorage.setItem(FBK,JSON.stringify(c));}
     catch(e){ui.err=e&&e.message?e.message:'No se pudo guardar la configuración.';paintModal(true);return;}
     status='signedout';ui.view=null;ui.err='';ui.msg='Equipo conectado. Ya puedes iniciar sesión o crear tu cuenta.';
     paintModal(true);paintBadge();
@@ -12053,7 +12073,7 @@ const UI={
   forgetCfg(){
     if(user)return;
     try{localStorage.removeItem(FBK);}catch(_){}
-    status='unconfigured';toast('Configuración de Firebase quitada de este equipo.',{icon:'circle-check'});
+    status=configured()?'signedout':'unconfigured';toast('Configuración de Firebase quitada de este equipo.',{icon:'circle-check'});
     if(typeof renderMain==='function')renderMain();
   },
   go(v){ui.view=v;ui.err='';ui.msg='';paintModal(true);},
@@ -12159,7 +12179,7 @@ function panel(){
     badge:`<span class="notif-chip${status==='ready'?' on':''}" id="bfCloudBadge">${esc(statusText())}</span>`,
     body:`
       <div class="cfg-row"><div class="cfg-txt"><b>Cuenta BioFlow</b><span class="bfc-break">${txt}</span></div>${GUEST?'':`<button class="btn ${signed?'btn-g':'btn-p'} sm" onclick="BFCloud.open()">${ic(signed?'cloud':'user',15)} ${signed?'Gestionar':configured()?'Iniciar sesión':'Conectar'}</button>`}</div>
-      ${!GUEST&&configured()&&!signed?`<div class="cfg-row"><div class="cfg-txt"><b>Proyecto de Firebase</b><span class="bfc-break">${esc(cfg().projectId||'')} · guardado sólo en este equipo</span></div><button class="btn btn-g sm" onclick="BFCloud.ui.forgetCfg()">${ic('x',15)} Quitar</button></div>`:''}
+      ${!GUEST&&configured()&&!signed?`<div class="cfg-row"><div class="cfg-txt"><b>Proyecto de Firebase</b><span class="bfc-break">${esc(cfg().projectId||'')} · ${readFbCfg()?'guardado sólo en este equipo':'incluido en la app'}</span></div>${readFbCfg()?`<button class="btn btn-g sm" onclick="BFCloud.ui.forgetCfg()">${ic('x',15)} ${FIREBASE_CONFIG?'Usar el de la app':'Quitar'}</button>`:''}</div>`:''}
       ${guestRow}
       <div class="cfg-row"><div class="cfg-txt"><b>Cifrado de extremo a extremo</b><span>AES-256-GCM. Los datos se cifran en este equipo antes de subirse; ni Google ni nadie con acceso a la base de datos puede leerlos.</span></div></div>
       <div class="cfg-row"><div class="cfg-txt"><b>Exportar copia cifrada</b><span>Archivo .bioflow protegido con contraseña, para guardarlo o llevarlo a otro equipo.</span></div><button class="btn btn-g sm" onclick="BFCloud.exportEncrypted()">${ic('download',15)} Exportar</button></div>
