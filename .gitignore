@@ -1,2 +1,9 @@
 /bioflow-datos.json
 /Generar-BioFlow-instalador.bat
+/node_modules/
+/dist/
+/test-results/
+/.firebase/
+*.log
+firebase-debug.log
+firestore-debug.log

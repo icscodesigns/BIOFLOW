@@ -1,0 +1,173 @@
+name: Pruebas, instalador y publicación
+
+# En cada push: simulaciones (reglas de Firestore, nube cifrada de extremo a
+# extremo, app de escritorio) y compilación del instalador en Windows Server
+# 2022 y 2025, con instalación sin administrador, arranque y autoactualización
+# simulada. En main, si la versión (APP_VERSION de bioflow.html) aún no está
+# publicada, se crea la Release de GitHub que reciben todas las apps instaladas.
+
+on:
+  push:
+    branches: ['**']
+    paths-ignore: ['**.md']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  simulaciones:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci
+      - name: Playwright (Chromium)
+        run: npm i --no-save playwright && npx playwright install --with-deps chromium
+      - name: Reglas de seguridad de Firestore
+        run: npm run test:rules
+      - name: Nube cifrada de extremo a extremo
+        run: npm run test:e2e
+      - name: App de escritorio (Electron)
+        run: xvfb-run -a npm run test:electron
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: capturas-simulaciones
+          path: test-results/
+          retention-days: 14
+
+  windows:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Compilar instalador
+        run: npm run dist
+      - name: Comprobar que el instalador no pide administrador
+        run: |
+          $exe = Get-ChildItem dist -Filter 'BioFlow-Setup-*.exe' | Select-Object -First 1
+          if (-not $exe) { throw 'No se generó el instalador' }
+          if (-not (Test-Path dist/latest.yml)) { throw 'Falta latest.yml (autoactualización)' }
+          if (-not (Get-ChildItem dist -Filter '*.blockmap')) { throw 'Falta el blockmap (descargas diferenciales)' }
+          # El manifiesto del instalador debe pedir asInvoker, nunca requireAdministrator.
+          $bytes = [IO.File]::ReadAllBytes($exe.FullName)
+          $txt = [Text.Encoding]::UTF8.GetString($bytes)
+          if ($txt -match 'requireAdministrator') { throw 'El instalador pide permisos de administrador' }
+          if ($txt -notmatch 'asInvoker') { Write-Warning 'No se encontró asInvoker en el manifiesto' }
+          "INSTALLER=$($exe.FullName)" | Out-File -Append $env:GITHUB_ENV
+      - name: Instalar (por usuario, silencioso)
+        run: |
+          $p = Start-Process $env:INSTALLER -ArgumentList '/S' -PassThru -Wait
+          if ($p.ExitCode -ne 0) { throw "Instalación fallida: $($p.ExitCode)" }
+          $app = Get-ChildItem "$env:LOCALAPPDATA\Programs" -Recurse -Filter 'BioFlow.exe' -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $app) { throw 'BioFlow.exe no está en %LOCALAPPDATA%\Programs (instalación por usuario)' }
+          $hklm = Get-ChildItem 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall' | Where-Object { (Get-ItemProperty $_.PSPath).DisplayName -like 'BioFlow*' }
+          if ($hklm) { throw 'Se registró para todo el equipo (HKLM): no debe' }
+          $hkcu = Get-ChildItem 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall' | Where-Object { (Get-ItemProperty $_.PSPath).DisplayName -like 'BioFlow*' }
+          if (-not $hkcu) { throw 'Falta la entrada de desinstalación del usuario (HKCU)' }
+          "APPEXE=$($app.FullName)" | Out-File -Append $env:GITHUB_ENV
+          "UNINSTKEY=$($hkcu.PSPath)" | Out-File -Append $env:GITHUB_ENV
+          Write-Host "Instalado en $($app.FullName)"
+      - name: Arrancar la app instalada
+        run: |
+          $out = "$env:RUNNER_TEMP\smoke.json"
+          $p = Start-Process $env:APPEXE -ArgumentList "--smoke-test=$out" -PassThru -Wait
+          Get-Content $out
+          $r = Get-Content $out | ConvertFrom-Json
+          if (-not $r.ok) { throw 'La app instalada no arrancó correctamente' }
+          Write-Host "Carga de la página: $($r.loadMs) ms"
+      - name: Simular una autoactualización (sin desinstalar)
+        run: |
+          $from = (Get-ItemProperty $env:UNINSTKEY).DisplayVersion
+          # Versión siguiente, compilada aparte y servida en local como si fuera GitHub.
+          $html = Get-Content bioflow.html -Raw
+          $m = [regex]::Match($html, "const APP_VERSION='(\d+)\.(\d+)'")
+          $next = "$($m.Groups[1].Value).$([int]$m.Groups[2].Value + 1)"
+          $html = $html.Replace($m.Value, "const APP_VERSION='$next'")
+          [IO.File]::WriteAllText("$PWD\bioflow.html", $html)
+          npm run version:sync
+          npx electron-builder --win nsis --publish never --config.directories.output=dist-next
+          $srv = Start-Process python -ArgumentList '-m','http.server','8123','--bind','127.0.0.1','--directory','dist-next' -PassThru
+          Start-Sleep 3
+          Start-Process $env:APPEXE -ArgumentList '--smoke-update=http://127.0.0.1:8123/'
+          $to = $null
+          for ($i = 0; $i -lt 90; $i++) {
+            Start-Sleep 2
+            $to = (Get-ItemProperty $env:UNINSTKEY -ErrorAction SilentlyContinue).DisplayVersion
+            if ($to -and $to -ne $from) { break }
+          }
+          Stop-Process $srv -ErrorAction SilentlyContinue
+          Get-Content "$env:TEMP\bioflow-smoke-update.json" -ErrorAction SilentlyContinue
+          Write-Host "Versión: $from -> $to"
+          if ($to -ne "$next.0") { throw "La autoactualización no se aplicó ($from -> $to)" }
+          git checkout -- bioflow.html package.json
+      - name: Desinstalar
+        if: always()
+        run: |
+          $u = Get-ChildItem "$env:LOCALAPPDATA\Programs" -Recurse -Filter 'Uninstall BioFlow.exe' -ErrorAction SilentlyContinue | Select-Object -First 1
+          if ($u) { Start-Process $u.FullName -ArgumentList '/S' -Wait }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: instalador-${{ matrix.os }}
+          path: |
+            dist/*.exe
+            dist/latest.yml
+          retention-days: 7
+
+  publicar:
+    if: github.ref == 'refs/heads/main'
+    needs: [simulaciones, windows]
+    runs-on: windows-2022
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: ¿Versión ya publicada?
+        id: ver
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $v = node tools/sync-version.mjs
+          "version=$v" | Out-File -Append $env:GITHUB_OUTPUT
+          gh release view "v$v" --repo $env:GITHUB_REPOSITORY 2>$null
+          if ($LASTEXITCODE -eq 0) { "exists=true" | Out-File -Append $env:GITHUB_OUTPUT } else { "exists=false" | Out-File -Append $env:GITHUB_OUTPUT }
+          exit 0
+      - name: Publicar Release con el instalador
+        if: steps.ver.outputs.exists == 'false'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: npx electron-builder --win nsis --publish always

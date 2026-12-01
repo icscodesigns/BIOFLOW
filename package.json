@@ -1,41 +1,91 @@
 {
   "name": "bioflow",
-  "version": "1.13.0",
+  "productName": "BioFlow",
+  "version": "3.9.0",
   "description": "BioFlow — seguimiento de muestras de laboratorio y caracterización de fenotipos celulares (app de escritorio instalable)",
   "main": "main.js",
-  "author": "Iván",
+  "author": "icscodesings",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/icsdesigns/BIOFLOW.git"
+  },
   "scripts": {
     "start": "electron .",
-    "dist": "electron-builder --win nsis"
+    "version:sync": "node tools/sync-version.mjs",
+    "build:firebase": "node tools/build-firebase-sdk.mjs",
+    "dist": "npm run version:sync && electron-builder --win nsis --publish never",
+    "release": "npm run version:sync && electron-builder --win nsis --publish always",
+    "test": "npm run test:unit && npm run test:rules && npm run test:e2e",
+    "test:unit": "node --test tests/unit/*.test.mjs",
+    "test:rules": "firebase emulators:exec --only firestore,auth --project demo-bioflow \"node --test tests/rules/*.test.mjs\"",
+    "test:e2e": "firebase emulators:exec --only firestore,auth --project demo-bioflow \"node tests/e2e/run.mjs\"",
+    "test:electron": "node tests/electron/smoke.mjs"
+  },
+  "dependencies": {
+    "electron-updater": "6.8.11"
   },
   "devDependencies": {
-    "electron": "^31.7.6",
-    "electron-builder": "^24.13.3"
+    "@firebase/rules-unit-testing": "^6.0.0",
+    "electron": "45.5.0",
+    "electron-builder": "26.18.0",
+    "esbuild": "0.28.2",
+    "firebase": "13.4.0",
+    "firebase-tools": "^15.0.0"
   },
   "build": {
     "appId": "com.bioflow.lab",
     "productName": "BioFlow",
+    "copyright": "© icscodesings",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
     "files": [
       "main.js",
       "preload.js",
       "bioflow.html",
-      "report-assets.js"
+      "report-assets.js",
+      "favicon.png",
+      "package.json"
+    ],
+    "asar": true,
+    "electronLanguages": [
+      "es",
+      "en-US"
     ],
     "win": {
-      "target": "nsis"
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png",
+      "requestedExecutionLevel": "asInvoker"
     },
     "nsis": {
       "oneClick": false,
       "perMachine": false,
-      "allowElevation": true,
-      "allowToChangeInstallationDirectory": true,
+      "allowElevation": false,
+      "allowToChangeInstallationDirectory": false,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
       "shortcutName": "BioFlow",
-      "artifactName": "BioFlow-Setup-${version}.exe",
+      "artifactName": "BioFlow-Setup-${version}.${ext}",
       "deleteAppDataOnUninstall": false,
-      "runAfterFinish": true
-    }
+      "runAfterFinish": true,
+      "differentialPackage": true
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "icsdesigns",
+        "repo": "BIOFLOW",
+        "releaseType": "release"
+      }
+    ]
   }
 }

@@ -1,0 +1,84 @@
+rules_version = '2';
+// Reglas de seguridad de BioFlow.
+// · Cada usuario sólo puede leer y escribir dentro de users/{su uid}, y sólo
+//   con el correo verificado.
+// · Todo lo que se guarda ya llega cifrado desde la app (AES-256-GCM): estas
+//   reglas además limitan la forma y el tamaño de cada documento para que
+//   nadie pueda usar la base de datos para otra cosa.
+// · Cualquier otra ruta está cerrada.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function owner(uid) {
+      return request.auth != null
+        && request.auth.uid == uid
+        && request.auth.token.email_verified == true;
+    }
+    function isBytes(v, min, max) {
+      return v is bytes && v.size() >= min && v.size() <= max;
+    }
+    function genId(v) {
+      return v is string && v.matches('^[0-9a-f]{24}$');
+    }
+
+    // Clave de datos envuelta (con la clave de cifrado y con la de recuperación).
+    function validKeys(d) {
+      return d.keys().hasOnly(['v', 'kdf', 'iter', 'salt', 'iv', 'wk', 'rsalt', 'riv', 'rwk', 'at'])
+        && d.keys().hasAll(['v', 'kdf', 'iter', 'salt', 'iv', 'wk', 'rsalt', 'riv', 'rwk', 'at'])
+        && d.v == 1
+        && d.kdf == 'PBKDF2-SHA256'
+        && d.iter is int && d.iter >= 310000 && d.iter <= 5000000
+        && isBytes(d.salt, 16, 16) && isBytes(d.iv, 12, 12) && isBytes(d.wk, 48, 48)
+        && isBytes(d.rsalt, 16, 16) && isBytes(d.riv, 12, 12) && isBytes(d.rwk, 48, 48)
+        && d.at == request.time;
+    }
+
+    // Cabecera: qué generación de trozos es la vigente y su revisión.
+    function validHead(d) {
+      return d.keys().hasOnly(['v', 'rev', 'gen', 'n', 'size', 'dev', 'at'])
+        && d.keys().hasAll(['v', 'rev', 'gen', 'n', 'size', 'dev', 'at'])
+        && d.v == 1
+        && d.rev is int && d.rev >= 1
+        && genId(d.gen)
+        && d.n is int && d.n >= 1 && d.n <= 100
+        && d.size is int && d.size >= 1 && d.size <= d.n * 716800
+        && d.dev is string && d.dev.size() <= 64
+        && d.at == request.time;
+    }
+
+    // Trozo cifrado (máximo 700 KB, máximo 100 trozos por generación).
+    function validChunk(d, cid) {
+      return d.keys().hasOnly(['gen', 'i', 'd'])
+        && d.keys().hasAll(['gen', 'i', 'd'])
+        && genId(d.gen)
+        && d.i is int && d.i >= 0 && d.i < 100
+        && isBytes(d.d, 1, 716800)
+        && cid == d.gen + '_' + string(d.i);
+    }
+
+    match /users/{uid}/meta/keys {
+      allow get: if owner(uid);
+      allow create, update: if owner(uid) && validKeys(request.resource.data);
+      allow delete: if owner(uid);
+    }
+
+    match /users/{uid}/meta/head {
+      allow get: if owner(uid);
+      allow create: if owner(uid) && validHead(request.resource.data) && request.resource.data.rev == 1;
+      // La revisión sólo puede avanzar de uno en uno: dos equipos no pueden pisarse.
+      allow update: if owner(uid) && validHead(request.resource.data)
+        && request.resource.data.rev == resource.data.rev + 1;
+      allow delete: if owner(uid);
+    }
+
+    match /users/{uid}/chunks/{cid} {
+      allow get, list: if owner(uid);
+      allow create: if owner(uid) && validChunk(request.resource.data, cid);
+      allow delete: if owner(uid);
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
