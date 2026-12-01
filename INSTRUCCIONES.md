@@ -35,7 +35,15 @@ En <https://console.firebase.google.com>, plan gratuito (Spark).
 4. **Firestore Database → Crear base de datos**: edición *Standard*, ubicación `eur3 (europe-west)`, *modo de producción*.
 5. **Firestore → Reglas**: borrar lo que haya, pegar el contenido completo de `firestore.rules` (de esta carpeta) y pulsar *Publicar*.
 6. **Configuración del proyecto → Tus apps → `</>`**: apodo `BioFlow`, sin Hosting. Copiar el bloque `firebaseConfig`.
-7. **Recomendado.** En Google Cloud → APIs y servicios → Credenciales, abrir *Browser key (auto created by Firebase)*, ir a *Restringir clave* y marcar sólo *Identity Toolkit API*, *Token Service API* y *Cloud Firestore API*. No poner restricción por sitio web.
+7. **Limitar la clave de API (recomendado, unos 3 minutos).** La `apiKey` no da acceso a los datos, porque eso lo impiden las reglas y el cifrado. Aun así, conviene que sólo sirva para lo que usa BioFlow:
+    1. Abrir <https://console.cloud.google.com/apis/credentials> con la misma cuenta de Google.
+    2. En el selector de proyecto (arriba a la izquierda), elegir el proyecto creado. Su ID debe coincidir con el `projectId`.
+    3. En *Claves de API*, pulsar *Mostrar clave* en *Browser key (auto created by Firebase)* y comprobar que coincide con la `apiKey`. Pulsar su nombre para editarla.
+    4. *Restricciones de aplicaciones*: dejar **Ninguna**. Con *Sitios web*, la app de escritorio deja de funcionar.
+    5. *Restricciones de API*: marcar **Restringir clave**, abrir *Seleccionar las APIs* y dejar marcadas sólo **Identity Toolkit API** (inicio de sesión y cuentas), **Token Service API** (mantener la sesión) y **Cloud Firestore API** (datos cifrados). Desmarcar cualquier otra que viniera marcada.
+    6. Pulsar *Aceptar* y **Guardar**. Tarda unos 5 minutos en aplicarse. No borrar ni regenerar la clave.
+
+    Si alguna de las tres no aparece, aún no está activada: revisar los pasos 2 y 4, o activarla en *APIs y servicios → Biblioteca*. Si al iniciar sesión sale «API key not valid» o «requests to this API are blocked», falta una de las tres.
 
 ## Paso 2 · Conectar cada equipo con Firebase
 
