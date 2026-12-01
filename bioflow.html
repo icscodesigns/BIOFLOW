@@ -11349,13 +11349,14 @@ async function guestEnter(){
 }
 function guestEnterAsk(){
   const root=document.getElementById('mroot');if(!root)return;
-  root.innerHTML=`<div class="modal-ov" onclick="if(event.target===this)closeModal()"><div class="modal bfc-modal" role="dialog" aria-modal="true" aria-labelledby="gTit">
+  root.innerHTML=`<div class="modal-ov" onclick="if(event.target===this)guestAskCancel()"><div class="modal bfc-modal" role="dialog" aria-modal="true" aria-labelledby="gTit">
     <div class="mtit" id="gTit"><span class="mtit-ic">${ic('user',20)}</span><span class="bfc-tt">Modo invitado</span></div>
     <p class="bfc-p">Abre SmartFlow vacío para que otra persona lo use sin cuenta. <b>Nada se guarda en este equipo:</b> al cerrar la aplicación (o al salir del modo invitado) se borra todo lo de la sesión.</p>
     <div class="bfc-sec">${ic('shield',15)}<span>Tus datos no se tocan: quedan guardados aparte y vuelven al salir del modo invitado.</span></div>
-    <div class="bfc-acts"><button class="btn btn-p" onclick="guestEnter()">${ic('user',16)} Entrar como invitado</button><button class="btn btn-g" onclick="closeModal()">Cancelar</button></div>
+    <div class="bfc-acts"><button class="btn btn-p" onclick="guestEnter()">${ic('user',16)} Entrar como invitado</button><button class="btn btn-g" onclick="guestAskCancel()">Cancelar</button></div>
   </div></div>`;
 }
+function guestAskCancel(){closeModal();try{if(window.BFCloud)BFCloud.reopenGate();}catch(_){}}
 let _guestExported=false;
 /* kind: 'info' (desde el aviso de la barra), 'exit' (salir del modo),
    'close' (cerrar la app) o 'update' (reiniciar para actualizar). */
@@ -11473,7 +11474,7 @@ load();
   }
   setTimeout(()=>esperarHueco(40),(S.showLoader===false)?900:2400);
   // Recordatorio de sincronización con el archivo de respaldo al abrir (configurable)
-  if(!GUEST&&fileSupported&&S.syncReminder!==false){const delay=(S.showLoader===false)?300:1700;setTimeout(()=>{if(!document.getElementById('mroot').innerHTML)fileDialog();},delay);}
+  if(!GUEST&&fileSupported&&S.syncReminder!==false){const delay=(S.showLoader===false)?300:1700;setTimeout(()=>{/* con la cuenta en la nube (sesión o pantalla de inicio) no se pide vincular archivo */if(!document.getElementById('mroot').innerHTML&&(!window.BFCloud||BFCloud.status()==='unconfigured'))fileDialog();},delay);}
 })();
 </script>
 <script>
@@ -11653,7 +11654,13 @@ async function afterVerified(){
     else setStatus('locked');
   }catch(e){lastErr=errText(e);setStatus('error');}
 }
-function setStatus(s){status=s;try{if(typeof refreshConfig==='function'&&V&&V.area==='config')refreshConfig();}catch(_){}paintModal();paintBadge();}
+function setStatus(s){
+  status=s;try{if(typeof refreshConfig==='function'&&V&&V.area==='config')refreshConfig();}catch(_){}
+  /* Primera pantalla: sin sesión iniciada se pide iniciar sesión, crear cuenta o entrar como invitado. */
+  if(s==='signedout'&&!GUEST&&configured()){gate=true;if(modalOpen)paintModal();else openModal(null);paintBadge();return;}
+  if(gate&&(s==='ready'||s==='syncing'||s==='offline')){gate=false;ui.view=null;modalOpen=false;closeModal();paintBadge();return;}
+  paintModal();paintBadge();
+}
 
 /* ── Clave de cifrado ── */
 async function createKeys(pass){
@@ -12040,7 +12047,7 @@ function modalHtml(){
       <div class="bfc-acts"><button class="btn btn-p" ${dis()} onclick="BFCloud.ui.doImport()">${ic('upload',16)} Importar</button>
       <button class="btn btn-g" onclick="BFCloud.ui.close()">Cancelar</button></div>`;
   }
-  const canClose=v!=='showRecovery'&&v!=='conflict';
+  const canClose=v!=='showRecovery'&&v!=='conflict'&&!gate;
   return `<div class="modal-ov" ${canClose?'onclick="if(event.target===this)BFCloud.ui.close()"':''}><div class="modal bfc-modal" role="dialog" aria-modal="true" aria-labelledby="bfcTit">
     <div class="mtit" id="bfcTit"><span class="mtit-ic">${ic(icon,20)}</span><span class="bfc-tt">${title}</span></div>
     ${body}
@@ -12048,6 +12055,7 @@ function modalHtml(){
   </div></div>`;
 }
 let modalOpen=false;
+let gate=false;
 function paintModal(keepInputs){
   if(!modalOpen)return;
   const root=document.getElementById('mroot');if(!root)return;
@@ -12105,7 +12113,7 @@ const UI={
     if(typeof renderMain==='function')renderMain();
   },
   go(v){ui.view=v;ui.err='';ui.msg='';paintModal(true);},
-  close(){modalOpen=false;ui.view=null;closeModal();const f=ui.after,ok=!!ui.exportedOk;ui.after=null;ui.exportedOk=false;if(typeof f==='function')f(ok);},
+  close(){if(gate&&status!=='ready')return;modalOpen=false;ui.view=null;closeModal();const f=ui.after,ok=!!ui.exportedOk;ui.after=null;ui.exportedOk=false;if(typeof f==='function')f(ok);},
   login(){return act(async()=>{await initFirebase();const em=val('bfcEmail').trim(),pw=val('bfcPass');if(!em||!pw)throw new Error('Escribe tu correo y tu contraseña.');pendingPass=pw;await sdk.signInWithEmailAndPassword(auth,em,pw);ui.view=null;});},
   signup(){return act(async()=>{
     await initFirebase();const em=val('bfcEmail').trim(),pw=val('bfcPass');
@@ -12229,11 +12237,12 @@ async function boot(){
   if(st.uid){
     status='loading';
     setTimeout(()=>{initFirebase().catch(e=>{lastErr=errText(e);setStatus('error');});},1200);
-  }else status='signedout';
+  }else{status='signedout';gate=true;openModal(null);}
 }
 
 window.BFCloud={
   boot,onSave,panel,
+  reopenGate(){if(gate&&status!=='ready'&&!GUEST)openModal(null);},
   open(){
     if(GUEST){guestDialog('info');return;}
     if(!configured()){openModal(null);return;}
