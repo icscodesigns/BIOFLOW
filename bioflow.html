@@ -975,6 +975,21 @@ body.compact .scard{padding:13px}
 .bfc-acc-tx{display:flex;flex-direction:column;gap:2px;min-width:0}
 .bfc-acc-tx span{font-size:12px;color:var(--tx2);line-height:1.45}
 @media (max-width:520px){.bfc-acts>.btn,.bfc-acts.bfc-acts-l>.btn{flex:1 1 100%}}
+/* Cuenta: carga dentro del diálogo y cambios de pantalla sin parpadeos */
+.bfc-modal{position:relative}
+.bfc-body{min-width:0}
+.bfc-body.bfc-swap{animation:bfcSwap .18s var(--ease)}
+@keyframes bfcSwap{from{opacity:.35}to{opacity:1}}
+.bfc-busy{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px;border-radius:inherit;background:var(--sf);text-align:center;opacity:0;animation:bfcBusyIn .2s var(--ease) .16s forwards}
+.bfc-busy.out{animation:bfcBusyOut .18s var(--ease) forwards;pointer-events:none}
+@keyframes bfcBusyIn{from{opacity:0}to{opacity:1}}
+@keyframes bfcBusyOut{from{opacity:1}to{opacity:0}}
+.bfc-busy-tx{font-size:13.5px;font-weight:550;color:var(--tx2);line-height:1.5;max-width:100%;overflow-wrap:anywhere}
+.ld-wrap.ld-mini{position:static;inset:auto;z-index:auto;background:none;padding:0;gap:12px;transition:none}
+.ld-wrap.ld-mini .ld-chip{width:50px;height:50px;border-radius:14px}
+.ld-wrap.ld-mini .ld-bar{width:104px}
+.modal-ov.bfc-out{opacity:0;transition:opacity .2s var(--ease);pointer-events:none}
+@media(prefers-reduced-motion:reduce){.bfc-body.bfc-swap{animation:none}}
 /* Ajustes */
 .cfg-row{display:flex;align-items:center;flex-wrap:wrap;gap:9px 13px;padding:11px 2px;border-bottom:1px solid var(--bd);min-width:0}
 .cfg-row:last-child{border-bottom:none}
@@ -3848,7 +3863,7 @@ function ic(n,s,cls){s=s||20;cls=cls?' '+cls:'';return `<svg class="ic${cls}" wi
 /* ════════ STORAGE ════════ */
 /* Versión de la app: el único sitio donde vive. Sube 0.1 con cada commit, de
    vX.0 a vX.20; tras vX.20 viene v(X+1).0. */
-const APP_VERSION='3.10';
+const APP_VERSION='3.11';
 const SK='bioflow_merged1';
 /* Las imágenes (S.assets, la mayor parte del peso: logos y capturas de los
    informes) se guardan en su propia clave. Así cada guardado escribe sólo el
@@ -11606,8 +11621,24 @@ async function loadSdk(){
   return sdk;
 }
 
-async function initFirebase(){
-  if(auth)return;
+/* Una sola inicialización aunque se pida a la vez desde varios sitios
+   (precarga en la primera pantalla y el botón que pulsa el usuario). */
+let initP=null;
+function initFirebase(){
+  if(auth)return Promise.resolve();
+  if(!initP)initP=doInitFirebase().catch(e=>{initP=null;throw e;});
+  return initP;
+}
+/* Tras iniciar sesión o crear la cuenta se espera a que onUser termine, para
+   pasar directamente a la pantalla siguiente sin volver a pintar la anterior. */
+let userTurn={uid:undefined,p:Promise.resolve()};const userWaiters=[];
+function userSettled(uid){
+  return new Promise(res=>{
+    const chk=()=>{if(userTurn.uid===uid)userTurn.p.then(res,res);else userWaiters.push(chk);};
+    chk();setTimeout(res,15000);
+  });
+}
+async function doInitFirebase(){
   const F=await loadSdk();
   const app=F.initializeApp(cfg(),'bioflow');
   auth=F.initializeAuth(app,{persistence:[F.indexedDBLocalPersistence,F.browserLocalPersistence,F.inMemoryPersistence]});
@@ -11617,7 +11648,10 @@ async function initFirebase(){
     F.connectAuthEmulator(auth,`http://${t.host||'127.0.0.1'}:${t.auth||9099}`,{disableWarnings:true});
     F.connectFirestoreEmulator(db,t.host||'127.0.0.1',t.firestore||8080);
   }
-  await new Promise(res=>{let first=true;F.onAuthStateChanged(auth,u=>{onUser(u);if(first){first=false;res();}});});
+  await new Promise(res=>{let first=true;F.onAuthStateChanged(auth,u=>{
+    userTurn={uid:u?u.uid:null,p:onUser(u).catch(()=>{})};userWaiters.splice(0).forEach(w=>w());
+    if(first){first=false;res();}
+  });});
 }
 
 /* ── Almacén local de la clave de datos (IndexedDB, no exportable) ── */
@@ -11650,15 +11684,24 @@ async function afterVerified(){
     keysDoc=snap.exists()?snap.data():null;
     if(!keysDoc){setStatus('setup');return;}
     let k=null;try{k=await kGet(user.uid);}catch(_){}
-    if(k&&k.dek){dek=k.dek;setStatus('ready');startSync();}
+    if(k&&k.dek){dek=k.dek;startSync();}
     else setStatus('locked');
   }catch(e){lastErr=errText(e);setStatus('error');}
 }
 function setStatus(s){
+  const prev=status;
   status=s;try{if(typeof refreshConfig==='function'&&V&&V.area==='config')refreshConfig();}catch(_){}
   /* Primera pantalla: sin sesión iniciada se pide iniciar sesión, crear cuenta o entrar como invitado. */
-  if(s==='signedout'&&!GUEST&&configured()){gate=true;if(modalOpen)paintModal();else openModal(null);paintBadge();return;}
-  if(gate&&(s==='ready'||s==='syncing'||s==='offline')){gate=false;ui.view=null;modalOpen=false;closeModal();paintBadge();return;}
+  if(s==='signedout'&&!GUEST&&configured()){gate=true;if(modalOpen)paintModal();else if(prev!=='signedout')openModal(null);paintBadge();return;}
+  /* Con la clave ya disponible, la primera sincronización se hace con la
+     animación de carga sobre el diálogo, y éste se cierra al terminar: así no
+     asoma la app vacía ni se ve cómo llegan los datos. */
+  if(gate&&dek&&s==='syncing'){gateBusy=true;busyLayer(true,'Preparando tus datos…');paintBadge();return;}
+  if(gate&&dek&&(s==='ready'||s==='offline'||s==='error')){
+    closeGate();paintBadge();
+    if(s==='error'&&lastErr)toast(lastErr,{icon:'alert',duration:7000});
+    return;
+  }
   paintModal();paintBadge();
 }
 
@@ -12048,35 +12091,113 @@ function modalHtml(){
       <button class="btn btn-g" onclick="BFCloud.ui.close()">Cancelar</button></div>`;
   }
   const canClose=v!=='showRecovery'&&v!=='conflict'&&!gate;
-  return `<div class="modal-ov" ${canClose?'onclick="if(event.target===this)BFCloud.ui.close()"':''}><div class="modal bfc-modal" role="dialog" aria-modal="true" aria-labelledby="bfcTit">
+  return `<div class="modal-ov" ${canClose?'onclick="if(event.target===this)BFCloud.ui.close()"':''}><div class="modal bfc-modal" role="dialog" aria-modal="true" aria-labelledby="bfcTit"><div class="bfc-body">
     <div class="mtit" id="bfcTit"><span class="mtit-ic">${ic(icon,20)}</span><span class="bfc-tt">${title}</span></div>
     ${body}
     ${canClose?`<div class="mact"><button class="btn btn-g" onclick="BFCloud.ui.close()">${ic('x',16)} Cerrar</button></div>`:''}
-  </div></div>`;
+  </div></div></div>`;
 }
 let modalOpen=false;
 let gate=false;
+/* gateBusy: la primera sincronización tras entrar está en marcha y el diálogo
+   muestra la animación de carga hasta que termina. */
+let gateBusy=false,paintedView=null;
+function cloudModal(){
+  const root=document.getElementById('mroot');
+  const m=root&&root.querySelector('.bfc-modal');
+  return m&&m.querySelector(':scope>.bfc-body')?m:null;
+}
+/* El diálogo se actualiza por dentro: el fondo y la ventana se quedan donde
+   están, así que la animación de entrada no se repite (era el parpadeo que se
+   veía en cada cambio de estado al crear la cuenta). Si nada cambia, no se toca. */
 function paintModal(keepInputs){
   if(!modalOpen)return;
-  const root=document.getElementById('mroot');if(!root)return;
-  if(!root.querySelector('.bfc-modal')){modalOpen=false;return;}
-  const saved={};root.querySelectorAll('.bfc-in').forEach(i=>{if(i.type!=='password'||keepInputs)saved[i.id]=i.value;});
-  const focus=document.activeElement&&document.activeElement.id;
-  root.innerHTML=modalHtml();
+  const m=cloudModal();if(!m){modalOpen=false;return;}
+  if(ui.busy||gateBusy)return;
+  const v=viewFor();
+  const tpl=document.createElement('template');tpl.innerHTML=modalHtml();
+  const nOv=tpl.content.firstElementChild,nBody=nOv.querySelector('.bfc-body');
+  const ov=m.parentElement,body=m.querySelector(':scope>.bfc-body');
+  const oc=nOv.getAttribute('onclick');if(oc)ov.setAttribute('onclick',oc);else ov.removeAttribute('onclick');
+  if(body.innerHTML===nBody.innerHTML)return;
+  const same=v===paintedView;
+  const saved={};body.querySelectorAll('.bfc-in').forEach(i=>{if(same||keepInputs||i.type!=='password')saved[i.id]=i.value;});
+  const a=document.activeElement,focus=a&&m.contains(a)&&a.id;
+  body.replaceChildren(...nBody.childNodes);
+  paintedView=v;
   for(const k in saved){const e=document.getElementById(k);if(e)e.value=saved[k];}
-  const f=focus&&document.getElementById(focus);if(f)f.focus();
-  else{const first=root.querySelector('.bfc-in');if(first)first.focus();}
+  if(!same){body.classList.remove('bfc-swap');void body.offsetWidth;body.classList.add('bfc-swap');}
+  const f=focus&&document.getElementById(focus);
+  if(f&&m.contains(f))f.focus();
+  else if(!same){const first=body.querySelector('.bfc-in');if(first)first.focus();}
 }
 function openModal(view){
-  ui.view=view||null;ui.err='';ui.msg='';
+  ui.view=view||null;ui.err='';ui.msg='';gateBusy=false;
   const root=document.getElementById('mroot');if(!root)return;
-  root.innerHTML=modalHtml();modalOpen=true;
+  if(modalOpen&&cloudModal()){paintModal();if(!ui.busy)busyLayer(false);return;}
+  root.innerHTML=modalHtml();modalOpen=true;paintedView=viewFor();
   const first=root.querySelector('.bfc-in');if(first)setTimeout(()=>first.focus(),30);
 }
-async function act(fn){
-  ui.busy=true;ui.err='';ui.msg='';paintModal(true);
+/* Capa de carga dentro del diálogo, con el mismo estilo que la animación de
+   apertura (barrido o giro). Aparece con un pequeño retraso: si la operación
+   es instantánea (un error de validación) no llega a verse. */
+/* Una vez a la vista, la capa y cada uno de sus textos se mantienen un mínimo
+   de tiempo: así nunca aparecen y desaparecen de golpe. */
+const BUSY_DELAY=160,BUSY_MIN=500;
+function busyLayer(on,text){
+  const m=cloudModal();if(!m)return;
+  let b=m.querySelector(':scope>.bfc-busy');
+  const now=performance.now();
+  const seen=x=>parseFloat(getComputedStyle(x).opacity)>0.05;
+  if(on){
+    if(b&&!b.classList.contains('out')){
+      clearTimeout(b._off);b._off=null;
+      const tx=b.querySelector('.bfc-busy-tx');
+      if(tx.textContent===text&&!b._next)return;
+      clearTimeout(b._txt);b._next=text;
+      const wait=seen(b)?Math.max(0,b._txtAt+BUSY_MIN-now):0;
+      const put=()=>{if(b._next==null)return;tx.textContent=b._next;b._next=null;b._txtAt=performance.now();};
+      if(wait)b._txt=setTimeout(put,wait);else put();
+      return;
+    }
+    if(b)b.remove();
+    let sty='barrido';try{if(typeof ldStyle==='function')sty=ldStyle();}catch(_){}
+    b=document.createElement('div');b.className='bfc-busy';b.setAttribute('role','status');b.setAttribute('aria-live','polite');
+    b.innerHTML=`<div class="ld-wrap ld-mini" data-style="${sty}"><div class="ld-chip"><svg class="ld-mark" width="32" height="32" aria-hidden="true"><use href="#sfMark"/></svg></div><div class="ld-bar"><i></i></div></div><span class="bfc-busy-tx"></span>`;
+    b.querySelector('.bfc-busy-tx').textContent=text;
+    b._t0=now;b._txtAt=now+BUSY_DELAY;
+    m.appendChild(b);
+  }else if(b&&!b.classList.contains('out')&&!b._off){
+    if(!seen(b)){b.remove();return;}
+    const wait=Math.max(0,b._t0+BUSY_DELAY+BUSY_MIN-now,b._next!=null?b._txtAt+BUSY_MIN-now:0);
+    const off=()=>{b._off=null;clearTimeout(b._txt);b.classList.add('out');setTimeout(()=>b.remove(),200);};
+    if(wait)b._off=setTimeout(off,wait);else off();
+  }
+}
+/* Cierre de la primera pantalla con un fundido, en vez de desaparecer de golpe. */
+function closeGate(){
+  gate=false;gateBusy=false;ui.view=null;modalOpen=false;
+  const root=document.getElementById('mroot');
+  const ov=cloudModal()&&root.querySelector('.modal-ov');
+  if(!ov){closeModal();return;}
+  const b=ov.querySelector('.bfc-busy:not(.out)'),now=performance.now();
+  const shown=b&&parseFloat(getComputedStyle(b).opacity)>0.05;
+  if(b&&!shown)b.remove();
+  const wait=shown?Math.max(0,b._t0+BUSY_DELAY+BUSY_MIN-now,b._txtAt+BUSY_MIN-now):0;
+  setTimeout(()=>{
+    if(ov.parentNode!==root||modalOpen)return;
+    ov.classList.add('bfc-out');
+    setTimeout(()=>{if(ov.parentNode===root&&!modalOpen)closeModal();},200);
+  },wait);
+}
+async function act(fn,label){
+  if(ui.busy)return;
+  ui.busy=true;ui.err='';ui.msg='';
+  busyLayer(true,label||'Un momento…');
   try{await fn();}catch(e){ui.err=errText(e);}
-  ui.busy=false;paintModal(true);
+  ui.busy=false;
+  if(gateBusy)return;
+  paintModal(true);busyLayer(false);
 }
 function checkPair(a,b,min,what){
   if(a.length<min)throw new Error(`${what} debe tener al menos ${min} caracteres.`);
@@ -12114,32 +12235,45 @@ const UI={
   },
   go(v){ui.view=v;ui.err='';ui.msg='';paintModal(true);},
   close(){if(gate&&status!=='ready')return;modalOpen=false;ui.view=null;closeModal();const f=ui.after,ok=!!ui.exportedOk;ui.after=null;ui.exportedOk=false;if(typeof f==='function')f(ok);},
-  login(){return act(async()=>{await initFirebase();const em=val('bfcEmail').trim(),pw=val('bfcPass');if(!em||!pw)throw new Error('Escribe tu correo y tu contraseña.');pendingPass=pw;await sdk.signInWithEmailAndPassword(auth,em,pw);ui.view=null;});},
-  signup(){return act(async()=>{
-    await initFirebase();const em=val('bfcEmail').trim(),pw=val('bfcPass');
-    if(!em)throw new Error('Escribe tu correo.');
-    checkPair(pw,val('bfcPass2'),MIN_PASS,'La contraseña');
-    pendingPass=pw;
-    const cred=await sdk.createUserWithEmailAndPassword(auth,em,pw);
-    try{await sdk.sendEmailVerification(cred.user);}catch(_){}
-    ui.view=null;
-  });},
-  reset(){return act(async()=>{await initFirebase();const em=val('bfcEmail').trim();if(!em)throw new Error('Escribe tu correo.');try{await sdk.sendPasswordResetEmail(auth,em);}catch(e){if(!String(e.code).includes('user-not-found'))throw e;}ui.msg='Si el correo tiene cuenta, recibirás el enlace en unos minutos.';});},
-  resend(){return act(async()=>{await sdk.sendEmailVerification(user);ui.msg='Enlace reenviado. Revisa también la carpeta de correo no deseado.';});},
-  checkVerified(){return act(async()=>{await sdk.reload(user);await user.getIdToken(true);if(!user.emailVerified)throw new Error('Introduce el enlace del correo primero: todavía no consta como verificado.');await afterVerified();});},
+  /* Los campos se leen antes de conectar: al conectar por primera vez el
+     diálogo se actualiza y antes se perdían las contraseñas escritas. */
+  login(){
+    const em=val('bfcEmail').trim(),pw=val('bfcPass');
+    return act(async()=>{
+      if(!em||!pw)throw new Error('Escribe tu correo y tu contraseña.');
+      await initFirebase();pendingPass=pw;
+      const cred=await sdk.signInWithEmailAndPassword(auth,em,pw);
+      await userSettled(cred.user.uid);ui.view=null;
+    },'Iniciando sesión…');
+  },
+  signup(){
+    const em=val('bfcEmail').trim(),pw=val('bfcPass'),pw2=val('bfcPass2');
+    return act(async()=>{
+      if(!em)throw new Error('Escribe tu correo.');
+      checkPair(pw,pw2,MIN_PASS,'La contraseña');
+      await initFirebase();pendingPass=pw;
+      const cred=await sdk.createUserWithEmailAndPassword(auth,em,pw);
+      await userSettled(cred.user.uid);
+      try{await sdk.sendEmailVerification(cred.user);}catch(_){}
+      ui.view=null;
+    },'Creando tu cuenta…');
+  },
+  reset(){const em=val('bfcEmail').trim();return act(async()=>{if(!em)throw new Error('Escribe tu correo.');await initFirebase();try{await sdk.sendPasswordResetEmail(auth,em);}catch(e){if(!String(e.code).includes('user-not-found'))throw e;}ui.msg='Si el correo tiene cuenta, recibirás el enlace en unos minutos.';},'Enviando el enlace…');},
+  resend(){return act(async()=>{await sdk.sendEmailVerification(user);ui.msg='Enlace reenviado. Revisa también la carpeta de correo no deseado.';},'Reenviando el enlace…');},
+  checkVerified(){return act(async()=>{await sdk.reload(user);await user.getIdToken(true);if(!user.emailVerified)throw new Error('Introduce el enlace del correo primero: todavía no consta como verificado.');await afterVerified();},'Comprobando…');},
   setup(){return act(async()=>{
     const k=val('bfcKey');checkPair(k,val('bfcKey2'),MIN_KEY,'La clave de cifrado');
     if(pendingPass&&k===pendingPass)throw new Error('La clave de cifrado debe ser distinta de la contraseña de acceso.');
     ui.recovery=await createKeys(k);pendingPass='';ui.view='showRecovery';
-  });},
+  },'Generando la clave de cifrado…');},
   copyRec(){copyClipboard(ui.recovery||'').then(ok=>toast(ok?'Clave de recuperación copiada.':'No se pudo copiar.',{icon:ok?'circle-check':'alert'}));},
   saveRec(){saveExportText('SmartFlow-clave-de-recuperacion.txt',`Clave de recuperación de SmartFlow\nCuenta: ${user&&user.email}\nFecha: ${new Date().toLocaleString()}\n\n${ui.recovery}\n\nGuárdala en un lugar seguro. Sirve para recuperar tus datos si olvidas la clave de cifrado.\n`,'text/plain;charset=utf-8');},
-  recDone(){ui.recovery=null;ui.view=null;setStatus('ready');startSync();paintModal();},
-  unlock(){return act(async()=>{const k=val('bfcKey');if(!k)throw new Error('Introduce tu clave de cifrado.');await unlockWithPass(k);setStatus('ready');startSync();});},
-  recover(){return act(async()=>{const r=val('bfcRecIn'),k=val('bfcKey');checkPair(k,val('bfcKey2'),MIN_KEY,'La clave de cifrado');await unlockWithRecovery(r,k);ui.view=null;setStatus('ready');startSync();toast('Datos recuperados y clave de cifrado cambiada.',{icon:'circle-check'});});},
-  changeKey(){return act(async()=>{const o=val('bfcKeyOld'),k=val('bfcKey');checkPair(k,val('bfcKey2'),MIN_KEY,'La clave de cifrado');await changeKey(o,k);ui.view=null;toast('Clave de cifrado cambiada.',{icon:'circle-check'});});},
-  sync(){return act(async()=>{await syncNow();if(status==='error')throw new Error(lastErr);});},
-  resolve(useCloud){return act(()=>resolveConflict(useCloud));},
+  recDone(){ui.recovery=null;ui.view=null;startSync();paintModal();},
+  unlock(){return act(async()=>{const k=val('bfcKey');if(!k)throw new Error('Introduce tu clave de cifrado.');await unlockWithPass(k);startSync();},'Comprobando la clave…');},
+  recover(){return act(async()=>{const r=val('bfcRecIn'),k=val('bfcKey');checkPair(k,val('bfcKey2'),MIN_KEY,'La clave de cifrado');await unlockWithRecovery(r,k);ui.view=null;startSync();toast('Datos recuperados y clave de cifrado cambiada.',{icon:'circle-check'});},'Recuperando tus datos…');},
+  changeKey(){return act(async()=>{const o=val('bfcKeyOld'),k=val('bfcKey');checkPair(k,val('bfcKey2'),MIN_KEY,'La clave de cifrado');await changeKey(o,k);ui.view=null;toast('Clave de cifrado cambiada.',{icon:'circle-check'});},'Cambiando la clave…');},
+  sync(){return act(async()=>{await syncNow();if(status==='error')throw new Error(lastErr);},'Sincronizando…');},
+  resolve(useCloud){return act(()=>resolveConflict(useCloud),'Aplicando tu elección…');},
   logoutAsk(){
     const root=document.getElementById('mroot');
     root.innerHTML=`<div class="modal-ov" onclick="if(event.target===this)BFCloud.ui.close()"><div class="modal bfc-modal" role="dialog" aria-modal="true">
@@ -12172,14 +12306,14 @@ const UI={
     await sdk.deleteUser(user);
     dek=null;st.rev=null;st.dirty=false;st.uid=null;st.email=null;saveSt();
     UI.close();toast('Cuenta y datos de la nube eliminados.',{icon:'circle-check'});
-  });},
+  },'Eliminando la cuenta…');},
   doExport(){return act(async()=>{
     const k=val('bfcKey');checkPair(k,val('bfcKey2'),MIN_KEY,'La contraseña');
     const text=await exportEncrypted(k);
     const ok=await saveExportText(`bioflow-${new Date().toISOString().slice(0,10)}.bioflow`,text,'application/octet-stream');
     ui.exportedOk=ok!==false;
     UI.close();
-  });},
+  },'Cifrando la copia…');},
   doImport(){return act(async()=>{
     const k=val('bfcKey');if(!k)throw new Error('Introduce la contraseña del archivo.');
     const data=await decryptFile(ui.fileText||'',k);
@@ -12187,7 +12321,7 @@ const UI={
     applyCombined(data);try{migrateProjects();}catch(_){}
     save();renderAll();updateFileBtn();updateFbBtn();
     ui.fileText=null;UI.close();toast('Copia cifrada importada.',{icon:'upload'});
-  });}
+  },'Descifrando la copia…');}
 };
 function wipeLocal(){
   try{localStorage.removeItem(SK);localStorage.removeItem(SK_ASSETS);}catch(_){}
@@ -12237,7 +12371,16 @@ async function boot(){
   if(st.uid){
     status='loading';
     setTimeout(()=>{initFirebase().catch(e=>{lastErr=errText(e);setStatus('error');});},1200);
-  }else{status='signedout';gate=true;openModal(null);}
+  }else{
+    status='signedout';gate=true;openModal(null);
+    /* Mientras la persona escribe se prepara la conexión, para que al pulsar
+       el botón no haya espera extra. Sólo si la primera pantalla sigue a la vista. */
+    let warmed=false;
+    const warm=()=>{if(warmed||!gate||!cloudModal())return;warmed=true;initFirebase().catch(()=>{});};
+    const root=document.getElementById('mroot');
+    if(root){root.addEventListener('keydown',warm,{once:true});root.addEventListener('pointerdown',warm,{once:true});}
+    setTimeout(()=>{if('requestIdleCallback' in window)requestIdleCallback(warm,{timeout:1500});else warm();},2500);
+  }
 }
 
 window.BFCloud={
