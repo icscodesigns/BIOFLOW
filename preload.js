@@ -17,6 +17,14 @@ contextBridge.exposeInMainWorld('desktop', {
   openPath: call('bf:openPath'),
   showInFolder: call('bf:showInFolder'),
   appInfo: call('bf:appInfo'),
+  closeAck: call('bf:closeAck'),
+  closeConfirm: call('bf:closeConfirm'),
+  onCloseRequest: (fn) => {
+    if (typeof fn !== 'function') return () => {};
+    const h = () => { try { fn(); } catch (_) { /* la página decide */ } };
+    ipcRenderer.on('bf:closeRequest', h);
+    return () => ipcRenderer.removeListener('bf:closeRequest', h);
+  },
   updater: {
     check: call('bf:updCheck'),
     state: call('bf:updState'),

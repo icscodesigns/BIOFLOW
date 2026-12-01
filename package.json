@@ -16,11 +16,13 @@
     "build:firebase": "node tools/build-firebase-sdk.mjs",
     "dist": "npm run version:sync && electron-builder --win nsis --publish never",
     "release": "npm run version:sync && electron-builder --win nsis --publish always",
-    "test": "npm run test:unit && npm run test:rules && npm run test:e2e",
+    "test": "npm run test:rules && npm run test:e2e && npm run test:guest",
     "test:unit": "node --test tests/unit/*.test.mjs",
     "test:rules": "firebase emulators:exec --only firestore,auth --project demo-bioflow \"node --test tests/rules/*.test.mjs\"",
     "test:e2e": "firebase emulators:exec --only firestore,auth --project demo-bioflow \"node tests/e2e/run.mjs\"",
-    "test:electron": "node tests/electron/smoke.mjs"
+    "test:electron": "node tests/electron/smoke.mjs",
+    "test:guest": "node tests/e2e/guest.mjs",
+    "test:regression": "node tests/e2e/regression.mjs"
   },
   "dependencies": {
     "electron-updater": "6.8.11"

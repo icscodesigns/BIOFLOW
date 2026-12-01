@@ -88,9 +88,58 @@ await step('la interfaz no se desborda en ninguna proporción de ventana', async
     await win.screenshot({ path: path.join(ROOT, 'test-results', 'screens', `electron-${w}x${h}.png`) });
   }
 });
+await step('al cerrar se guarda al instante lo pendiente (sin esperar al temporizador)', async () => {
+  await win.evaluate(() => { S.projects.push({ id: 'pz', name: 'Justo antes de cerrar', color: '#E0962B', createdAt: new Date().toISOString(), steps: [], samples: [] }); save(); });
+  const closed = new Promise(r => app.process().once('exit', r));
+  await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].close());
+  await closed;
+  const disk = JSON.parse(readFileSync(dataFile, 'utf8'));
+  assert.ok(disk.projects.some(p => p.id === 'pz'), 'el último cambio debe estar en el archivo');
+});
 await step('sin errores de JavaScript', async () => { assert.deepEqual(errors, []); });
 
-await app.close();
+/* ── Modo invitado en la app de escritorio ── */
+async function launch() {
+  const a = await _electron.launch({ executablePath: require('electron'), args: [ROOT, '--user-data-dir=' + ud, '--no-sandbox'], cwd: ROOT });
+  const w = await a.firstWindow();
+  await w.waitForFunction(() => typeof window.BFCloud === 'object' && typeof GUEST !== 'undefined');
+  await w.evaluate(() => { try { closeModal(); } catch (_) {} });
+  return { a, w };
+}
+let G = await launch();
+await step('modo invitado: empieza vacío y no toca el archivo de datos', async () => {
+  await G.w.evaluate(() => guestEnterAsk());
+  await Promise.all([G.w.waitForEvent('load'), G.w.locator('.bfc-modal button', { hasText: 'Entrar como invitado' }).click()]);
+  await G.w.waitForFunction(() => typeof GUEST !== 'undefined' && GUEST === true && document.getElementById('guestChip'));
+  assert.equal(await G.w.evaluate(() => S.projects.length), 0);
+  const before = readFileSync(dataFile, 'utf8');
+  await G.w.evaluate(() => { closeModal(); S.projects.push({ id: 'gx', name: 'Del invitado', color: '#12A793', createdAt: new Date().toISOString(), steps: [], samples: [] }); save(); });
+  await G.w.waitForTimeout(1500);
+  assert.equal(readFileSync(dataFile, 'utf8'), before, 'el archivo vinculado no debe cambiar');
+});
+await step('modo invitado: al cerrar la ventana se sugiere exportar y no se cierra sola', async () => {
+  await G.a.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].close());
+  await G.w.waitForSelector('.bfc-modal >> text=Vas a cerrar BioFlow en modo invitado', { timeout: 5000 });
+  await G.w.waitForTimeout(3500);
+  assert.equal(G.a.windows().length, 1, 'la ventana debe seguir abierta mientras se decide');
+  await G.w.screenshot({ path: path.join(ROOT, 'test-results', 'screens', 'electron-invitado-cerrar.png') });
+  await G.w.locator('.bfc-modal button', { hasText: 'Seguir trabajando' }).click();
+  assert.equal(G.a.windows().length, 1);
+});
+await step('modo invitado: «Cerrar y borrar» cierra la app', async () => {
+  await G.a.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].close());
+  await G.w.waitForSelector('.bfc-modal >> text=Cerrar y borrar');
+  const closed = new Promise(r => G.a.process().once('exit', r));
+  await G.w.locator('.bfc-modal button', { hasText: 'Cerrar y borrar' }).click();
+  await closed;
+});
+G = await launch();
+await step('al volver a abrir: modo normal, sin datos del invitado y con los del usuario', async () => {
+  assert.equal(await G.w.evaluate(() => GUEST), false);
+  await G.w.waitForFunction(() => S.projects.some(p => p.id === 'pz'), null, { timeout: 10000 });
+  assert.ok(!(await G.w.evaluate(() => S.projects.some(p => p.id === 'gx'))));
+});
+await G.a.close();
 const failed = results.filter(r => !r.ok);
 console.log(`\n${results.length - failed.length}/${results.length} escenarios correctos`);
 process.exit(failed.length ? 1 : 0);

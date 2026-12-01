@@ -22,6 +22,10 @@ if (!SMOKE && !SMOKE_UPDATE && !app.requestSingleInstanceLock()) {
 }
 
 let win = null;
+/* Cierre en dos pasos: la página guarda lo pendiente (y, en modo invitado,
+   ofrece exportar) y luego confirma. Si no contesta a tiempo (colgada),
+   se cierra igualmente. */
+let allowClose = false, closeAckTimer = null;
 const userDir = () => app.getPath('userData');
 const CONFIG_FILE = () => path.join(userDir(), 'bioflow-config.json');
 
@@ -118,7 +122,16 @@ function createWindow() {
     if (!config.maximized && !win.isMinimized()) config.bounds = win.getBounds();
     writeConfig();
   };
-  win.on('close', saveBounds);
+  win.on('close', (e) => {
+    saveBounds();
+    if (allowClose || SMOKE || SMOKE_UPDATE) return;
+    e.preventDefault();
+    win.webContents.send('bf:closeRequest');
+    clearTimeout(closeAckTimer);
+    closeAckTimer = setTimeout(() => { allowClose = true; if (win && !win.isDestroyed()) win.close(); }, 3000);
+  });
+  win.on('session-end', () => { allowClose = true; });
+  win.webContents.on('render-process-gone', () => { allowClose = true; });
   win.on('closed', () => { win = null; });
 
   win.loadFile(path.join(__dirname, 'bioflow.html'));
@@ -139,6 +152,14 @@ function defaultDir() {
 }
 const ok = (o) => Object.assign({ ok: true }, o || {});
 const fail = (e) => ({ ok: false, error: String(e && e.message || e) });
+
+ipcMain.handle('bf:closeAck', () => { clearTimeout(closeAckTimer); return ok(); });
+ipcMain.handle('bf:closeConfirm', () => {
+  clearTimeout(closeAckTimer);
+  allowClose = true;
+  setImmediate(() => { if (win && !win.isDestroyed()) win.close(); });
+  return ok();
+});
 
 ipcMain.handle('bf:getConfig', () => ({ dataFile: config.dataFile || null }));
 
@@ -288,6 +309,7 @@ ipcMain.handle('bf:updState', () => updState);
 ipcMain.handle('bf:updInstall', () => {
   if (updState.state !== 'ready') return fail('no hay actualización descargada');
   /* Instalación silenciosa encima de la actual y reapertura automática. */
+  allowClose = true;
   setImmediate(() => getUpdater().quitAndInstall(true, true));
   return ok();
 });
