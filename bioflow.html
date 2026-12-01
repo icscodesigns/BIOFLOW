@@ -17,6 +17,7 @@
 
 /* ════════ 1 · TOKENS ════════ */
 :root{
+  --ok:#15803d;
   /* Acento de marca */
   --teal-50:#E9FAF6;--teal-100:#C6F2E9;--teal-200:#93E5D5;--teal-300:#57D7BF;
   --teal-400:#25C0A6;--teal-500:#12A793;--teal-600:#0D8676;--teal-700:#0B6B5F;--teal-800:#0A5249;
@@ -1902,6 +1903,7 @@ body.col-resizing .pop-resize::after{background:var(--ac)}
 .mtx-stat .st-neg{color:var(--dg)}
 .mtx-stat .st-het{color:var(--violet)}
 [data-dark] .mtx-stat .st-pos{color:#4ade80}
+[data-dark]{--ok:#4ade80}
 
 .add-row{display:inline-flex;align-items:center;gap:6px;margin-top:12px;background:var(--sf);color:var(--tx);border:1px solid var(--bd2);padding:0 14px;height:30px;border-radius:var(--r-s);font-size:13px;font-weight:550;box-shadow:var(--shadow-card),var(--raise);transition:background .14s var(--ease),border-color .14s var(--ease),color .14s var(--ease)}
 .add-row:hover{background:var(--acl);border-color:var(--dn-bd);color:var(--act)}
@@ -2037,6 +2039,7 @@ body.col-resizing .pop-resize::after{background:var(--ac)}
 .rp-cell:focus{outline:none;border-color:var(--ac);background:var(--sf);box-shadow:0 0 0 3px var(--foc)}
 .rp-cell.oor{color:var(--dg);font-weight:650;background:var(--dg-bg);border-color:var(--dg-bd)}
 .rp-rowacts{white-space:nowrap}
+.rp-rowacts .sc-ibtn{display:inline-flex;vertical-align:middle}
 .rp-pob{display:flex;align-items:center;gap:6px;min-width:0}
 .rp-pob .rp-cell{flex:1;min-width:56px}
 .lvl-chip{font-size:9px;font-weight:700;letter-spacing:.02em;padding:2px 5px;border-radius:4px;flex-shrink:0;color:#fff;min-width:32px;text-align:center}
@@ -2090,6 +2093,36 @@ body.col-resizing .pop-resize::after{background:var(--ac)}
 .rp-feno-ta.rp-unconf,.minp.rp-unconf{border-color:var(--violet)}
 .rp-unconf::placeholder{color:var(--tx3)}
 .rp-confirm{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.rp-feno-line{position:relative;padding-right:30px}
+.rp-feno-line>.sc-ibtn{position:absolute;right:0;top:3px}
+.rp-feno-reset{flex-shrink:0}
+.rp-clear{color:var(--tx2)}
+.rp-clear:hover{color:var(--dg);background:var(--dg-bg)}
+/* Barra de formato del informe (negrita, cursiva, subrayado, superíndice) */
+.rt-bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:-8px 0 18px;padding:7px 10px;background:var(--sf);border:1px solid var(--bd);border-radius:var(--r-m);box-shadow:var(--shadow-card);min-width:0}
+.rt-lbl{font-size:11px;font-weight:650;letter-spacing:.05em;text-transform:uppercase;color:var(--tx3);margin-right:2px}
+.rt-btn{min-width:32px;height:30px;padding:0 8px;display:inline-flex;align-items:center;justify-content:center;border-radius:var(--r-xs);border:1px solid var(--bd2);background:var(--sf2);color:var(--tx);font-size:14px;line-height:1;font-family:inherit;cursor:pointer;transition:background .12s var(--ease),border-color .12s var(--ease)}
+.rt-btn:hover{background:var(--acl);border-color:var(--ac)}
+.rt-btn:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+.rt-btn sup{font-size:.62em;line-height:0;position:relative;top:-.15em}
+.rt-hint{font-size:11.5px;color:var(--tx3);flex:1 1 220px;min-width:0}
+@media(max-width:560px){.rt-hint{display:none}}
+.dc-back .rt-tag{color:var(--tx3);opacity:.75}
+/* Comprobaciones plegables, con relleno según el estado */
+.cel-verify{--cv-c:transparent}
+.cel-verify.cv-bad{--cv-c:var(--dg);background:color-mix(in srgb,var(--dg) 8%,var(--sf2));border-color:color-mix(in srgb,var(--dg) 32%,var(--bd))}
+.cel-verify.cv-ok{--cv-c:var(--ok);background:color-mix(in srgb,var(--ok) 9%,var(--sf2));border-color:color-mix(in srgb,var(--ok) 34%,var(--bd))}
+.cv-toggle{display:flex;align-items:center;gap:6px;width:100%;background:none;border:0;padding:0;margin:0 0 9px;cursor:pointer;text-align:left;font-family:inherit;color:var(--tx2);border-radius:var(--r-xs)}
+.cv-toggle:focus-visible{outline:2px solid var(--ac);outline-offset:3px}
+.cv-toggle .ic:first-child{transition:transform .18s var(--ease);flex-shrink:0}
+.cel-verify.collapsed .cv-toggle{margin-bottom:0}
+.cel-verify.collapsed .cv-toggle .ic:first-child{transform:rotate(-90deg)}
+.cel-verify.collapsed .cv-body{display:none}
+.cv-sum{margin-left:auto;display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;text-transform:none;letter-spacing:0;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.cv-sum.bad{color:var(--dg);background:var(--dg-bg)}
+.cv-sum.ok{color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}
+.cel-verify .cv-line.ok .cv-line-res,.cel-verify .ok{color:var(--ok)}
+
 .rp-mk-toggles{display:flex;flex-wrap:wrap;gap:5px;margin:5px 0 4px}
 .rp-mk-tog{background:var(--acl);color:var(--act);border:1px solid var(--dn-bd);border-radius:999px;padding:3px 10px;font-size:11.5px;font-weight:650;transition:filter .12s var(--ease),background .12s var(--ease),color .12s var(--ease)}
 .rp-mk-tog:hover{filter:brightness(.97)}
@@ -3702,7 +3735,7 @@ function ic(n,s,cls){s=s||20;cls=cls?' '+cls:'';return `<svg class="ic${cls}" wi
 /* ════════ STORAGE ════════ */
 /* Versión de la app: el único sitio donde vive. Sube 0.1 con cada commit, de
    vX.0 a vX.20; tras vX.20 viene v(X+1).0. */
-const APP_VERSION='3.5';
+const APP_VERSION='3.6';
 const SK='bioflow_merged1';
 const COLS=['#12A793','#2E86D4','#7C5CFC','#E0962B','#D0497E','#5E9920','#E5484D','#0EA5C9','#6B7682','#C0560E'];
 let S={projects:[],ph:{samples:[],options:[],presets:[]},reports:[],reportPresets:{header:[],info:[],celularidad:[],estudios:[],comentario:[]},notes:[],noteCats:[],agenda:{events:[],cals:[]},agClip:null,strategies:[],area:'dashboard',theme:'light',sideOff:false,lastPid:null,lastFsid:null,lastRid:null};
@@ -9253,7 +9286,7 @@ function newReportObj(){
     id:uid(), name:'Informe', nameManual:false, createdAt:new Date().toISOString(),
     header:{ logo:assetRef(window.REPORT_LOGO_DEFAULT||''), logo2:'', logoW:95, logoW2:45, servicio:'SERVICIO DE CITOMETRÍA', localizacion:'Edificio I+D+i. C/ Espejo nº 2\n37007 Salamanca', web:'http://www.usal.es/citometria' },
     info:{ titulo:'Informe de resultados', nInforme:'', fechaEmision:'', solicitante:'', fechaSolicitud:'', cif:'', nEstudio:'', idPaciente:'', fechaToma:'', tipoMuestra:'' },
-    celTitle:'CELULARIDAD', celRows:[], estudios:[], fenoId:'', fenoEdits:{}, fenoExtra:[], fenoHidden:[], fenoComments:{}, fenoSort:'custom', fenoOrder:[], comentario:'', conclusion:'', cfm:{comentario:'',conclusion:'',feno:{},extra:[]}
+    celTitle:'CELULARIDAD', celRows:[], estudios:[], fenoId:'', fenoEdits:{}, fenoExtra:[], fenoHidden:[], fenoComments:{}, fenoSort:'custom', fenoMarkSort:'view', fenoOrder:[], comentario:'', conclusion:'', cfm:{comentario:'',conclusion:'',feno:{},extra:[]}
   };
 }
 function reportMigrate(){
@@ -9278,6 +9311,7 @@ function reportMigrate(){
     if(!r.fenoComments||typeof r.fenoComments!=='object')r.fenoComments={};
     if(typeof r.createdAt!=='string')r.createdAt=new Date().toISOString();
     if(r.fenoSort!=='alpha'&&r.fenoSort!=='created'&&r.fenoSort!=='custom')r.fenoSort='custom';
+    if(r.fenoMarkSort!=='alpha'&&r.fenoMarkSort!=='view')r.fenoMarkSort='view';
     if(!Array.isArray(r.fenoOrder))r.fenoOrder=[];
     if(!r.cfm||typeof r.cfm!=='object'){r.cfm={comentario:r.comentario||'',conclusion:r.conclusion||'',feno:{},extra:(r.fenoExtra||[]).slice()};if(r.fenoEdits)Object.keys(r.fenoEdits).forEach(k=>{r.cfm.feno[k]=r.fenoEdits[k];});}
     if(!r.cfm.feno||typeof r.cfm.feno!=='object')r.cfm.feno={};
@@ -9342,6 +9376,7 @@ function dcDiffHtml(base,cur){
     parts.forEach(([t,add])=>{if(t)html+=add?'<span class="dc-add">'+dcEsc(t)+'</span>':dcEsc(t);});
     html+=dcEsc(Braw.slice(Braw.length-sf).join(''));
   }
+  html=html.replace(/&lt;\/?(?:b|i|u|sup)&gt;/gi,'<span class="rt-tag">$&</span>');
   return html+((cur.slice(-1)==='\n'||!cur)?'\u200b':'');
 }
 /* Texto confirmado de referencia para cada campo con control de cambios. */
@@ -9435,7 +9470,7 @@ function rFenoOrderedPops(r,fs){
    La usan el editor y las dos exportaciones para que el orden sea siempre el mismo. */
 function rFenoLines(r,fs){
   if(!fs)return [];
-  const clones=phReportClones(fs,new Set(r.fenoHidden||[]));
+  const clones=phReportClones(fs,new Set(r.fenoHidden||[]),rFenoMarkers(r,fs));
   const byId={};fs.populations.forEach((p,i)=>{byId[p.id]=clones[i];});
   return rFenoOrderedPops(r,fs).map(p=>{
     const c=byId[p.id]||{head:'',body:''};
@@ -9455,6 +9490,9 @@ function rSetFenoComment(popId,v,el){
   if(t)r.fenoComments[popId]=t;else delete r.fenoComments[popId];
   save();
 }
+/* Orden de los marcadores en el informe: «view» respeta el del fenotipo; «alpha» los ordena alfabéticamente sólo en este informe. */
+function rFenoMarkers(r,fs){return (r&&r.fenoMarkSort==='alpha')?fs.markers.slice().sort(phMarkerSort):phExportMarkers(fs);}
+function rSetFenoMarkSort(v){const r=rGet();if(!r)return;r.fenoMarkSort=(v==='alpha')?'alpha':'view';save();refreshFenoCard();}
 function rSetFenoSort(v){const r=rGet();if(!r)return;r.fenoSort=(v==='alpha'||v==='created')?v:'custom';save();refreshFenoCard();}
 function rFenoMove(popId,dir){
   const r=rGet();if(!r)return;const fs=r.fenoId?phSample(r.fenoId):null;if(!fs)return;
@@ -9464,10 +9502,10 @@ function rFenoMove(popId,dir){
   ids.splice(j,0,ids.splice(i,1)[0]);
   r.fenoOrder=ids;r.fenoSort='custom';save();refreshFenoCard();
 }
-function phCloneAuto(s,popId,hidden){if(!s)return '';const idx=s.populations.findIndex(p=>p.id===popId);if(idx<0)return '';const c=phReportClones(s,hidden)[idx];return c.head+c.body;}
+function phCloneAuto(s,popId,hidden,r){if(!s)return '';const idx=s.populations.findIndex(p=>p.id===popId);if(idx<0)return '';const c=phReportClones(s,hidden,rFenoMarkers(r||rGet(),s))[idx];return c.head+c.body;}
 function rSetFenoEdit(popId,value,el){const r=rGet();if(!r)return;const s=phSample(r.fenoId);const auto=phCloneAuto(s,popId,rHiddenSet());if(!r.fenoEdits)r.fenoEdits={};const v=nmu(value);const edited=(v||'').trim()!==(auto||'').trim();if(!edited)delete r.fenoEdits[popId];else r.fenoEdits[popId]=v;save();
   const unconf=rFenoUnconf(r,popId,edited?v:auto);
-  if(el){el.classList.toggle('rp-unconf',unconf);dcPaint(el);const line=el.closest('.rp-feno-line');if(line){let btn=line.querySelector('.rp-feno-reset');if(edited&&!btn){el.insertAdjacentHTML('afterend',`<button class="sc-ibtn rp-feno-reset" title="Restaurar original" onclick="rFenoReset('${popId}')">${ic('rotate',15)}</button>`);}else if(!edited&&btn){btn.remove();}}}else refreshFenoCard();}
+  if(el){el.classList.toggle('rp-unconf',unconf);dcPaint(el);const line=el.closest('.rp-feno-line');if(line){let btn=line.querySelector('.rp-feno-reset');if(edited&&!btn){line.insertAdjacentHTML('beforeend',`<button class="sc-ibtn rp-feno-reset" title="Restaurar original" onclick="rFenoReset('${popId}')">${ic('rotate',15)}</button>`);}else if(!edited&&btn){btn.remove();}}}else refreshFenoCard();}
 function rFenoReset(popId){const r=rGet();if(!r||!r.fenoEdits)return;delete r.fenoEdits[popId];save();const s=phSample(r.fenoId);const auto=phCloneAuto(s,popId,rHiddenSet());const unconf=rFenoUnconf(r,popId,auto);const line=document.querySelector('.rp-feno-line[data-pop="'+popId+'"]');if(line){const ta=line.querySelector('textarea');if(ta){ta.value=auto;ta.classList.toggle('rp-unconf',unconf);dcPaint(ta);}const btn=line.querySelector('.rp-feno-reset');if(btn)btn.remove();}else refreshFenoCard();}
 function rFenoAdd(){const r=rGet();if(!r)return;if(!Array.isArray(r.fenoExtra))r.fenoExtra=[];r.fenoExtra.push('');save();refreshFenoCard();}
 function rFenoExtraSet(i,v,el){const r=rGet();if(r&&r.fenoExtra&&i<r.fenoExtra.length){r.fenoExtra[i]=nmu(v);save();if(el){const cfm=(r.cfm&&r.cfm.extra&&r.cfm.extra[i])||'';el.classList.toggle('rp-unconf',r.fenoExtra[i]!==cfm);dcPaint(el);}}}
@@ -9482,19 +9520,19 @@ function fenoCardInner(r){
   else if(!fs.populations.length)fenoBlock=`<div class="dl-empty">El fenotipo no tiene poblaciones.</div>`;
   else{
     const hidden=new Set(r.fenoHidden||[]);
-    const markers=phExportMarkers(fs);
+    const markers=rFenoMarkers(r,fs);
     markerChips=`<div class="mlbl" style="margin-top:8px">${ic('tag',13)} Marcadores a mostrar <span style="font-weight:500;color:var(--tx3)">· pulsa para ocultar/mostrar</span></div><div class="rp-mk-toggles">`+markers.map(m=>`<button class="rp-mk-tog${hidden.has(m.id)?' off':''}" onclick="rFenoToggleMarker('${m.id}')" title="${hidden.has(m.id)?'Mostrar':'Ocultar'} ${esc(m.name)}">${esc(m.name)}</button>`).join('')+`</div>`;
     const cfmE=(r.cfm&&r.cfm.extra)||[];
     const lines=rFenoLines(r,fs);
     fenoBlock=lines.map((ln,idx)=>{
       const p=ln.p,val=ln.val,edited=ln.edited;const unconf=rFenoUnconf(r,p.id,val);
       const mv=`<button class="sc-ibtn" title="Subir" ${idx===0?'disabled':''} onclick="rFenoMove('${p.id}',-1)">${ic('arrow-up',15)}</button><button class="sc-ibtn" title="Bajar" ${idx===lines.length-1?'disabled':''} onclick="rFenoMove('${p.id}',1)">${ic('arrow-down',15)}</button>`;
-      return `<div class="rp-feno-line" data-pop="${p.id}"><div class="rp-feno-mv">${mv}</div><div class="rp-feno-body"><div class="dc-wrap"><div class="dc-back" aria-hidden="true"></div><textarea class="rp-feno-ta auto dc-ta${unconf?' rp-unconf':''}" data-dc="feno:${p.id}" rows="2" oninput="dcPaint(this)" onscroll="dcOnScroll(this)" onchange="rSetFenoEdit('${p.id}',this.value,this)">${esc(val)}</textarea></div><input class="rp-feno-cm" value="${esc(ln.comment||'')}" placeholder="Comentario de esta población (se añade a continuación en el documento)…" onchange="rSetFenoComment('${p.id}',this.value,this)"></div>${edited?`<button class="sc-ibtn rp-feno-reset" title="Restaurar original" onclick="rFenoReset('${p.id}')">${ic('rotate',15)}</button>`:''}</div>`;
+      return `<div class="rp-feno-line" data-pop="${p.id}"><div class="rp-feno-mv">${mv}</div><div class="rp-feno-body"><div class="dc-wrap"><div class="dc-back" aria-hidden="true"></div><textarea data-rt class="rp-feno-ta auto dc-ta${unconf?' rp-unconf':''}" data-dc="feno:${p.id}" rows="2" oninput="dcPaint(this)" onscroll="dcOnScroll(this)" onchange="rSetFenoEdit('${p.id}',this.value,this)">${esc(val)}</textarea></div><input class="rp-feno-cm" data-rt value="${esc(ln.comment||'')}" placeholder="Comentario de esta población (se añade a continuación en el documento)…" onchange="rSetFenoComment('${p.id}',this.value,this)"></div>${edited?`<button class="sc-ibtn rp-feno-reset" title="Restaurar original" onclick="rFenoReset('${p.id}')">${ic('rotate',15)}</button>`:''}</div>`;
     }).join('');
-    (r.fenoExtra||[]).forEach((t,i)=>{const unconf=(t||'')!==((cfmE[i])||'');fenoBlock+=`<div class="rp-feno-line"><div class="rp-feno-mv"></div><div class="dc-wrap"><div class="dc-back" aria-hidden="true"></div><textarea class="rp-feno-ta auto dc-ta${unconf?' rp-unconf':''}" data-dc="extra:${i}" rows="2" oninput="dcPaint(this)" onscroll="dcOnScroll(this)" onchange="rFenoExtraSet(${i},this.value,this)" placeholder="Línea añadida…">${esc(t)}</textarea></div><button class="sc-ibtn" title="Eliminar línea" onclick="rFenoExtraDel(${i})">${ic('trash',15)}</button></div>`;});
+    (r.fenoExtra||[]).forEach((t,i)=>{const unconf=(t||'')!==((cfmE[i])||'');fenoBlock+=`<div class="rp-feno-line"><div class="rp-feno-mv"></div><div class="dc-wrap"><div class="dc-back" aria-hidden="true"></div><textarea data-rt class="rp-feno-ta auto dc-ta${unconf?' rp-unconf':''}" data-dc="extra:${i}" rows="2" oninput="dcPaint(this)" onscroll="dcOnScroll(this)" onchange="rFenoExtraSet(${i},this.value,this)" placeholder="Línea añadida…">${esc(t)}</textarea></div><button class="sc-ibtn" title="Eliminar línea" onclick="rFenoExtraDel(${i})">${ic('trash',15)}</button></div>`;});
   }
   const sortMode=r.fenoSort||'custom';
-  const sortSel=fs&&fs.populations.length?`<div class="mfld"><label class="mlbl">Orden de las poblaciones</label><select class="sel" style="width:100%" onchange="rSetFenoSort(this.value)"><option value="custom"${sortMode==='custom'?' selected':''}>Personalizado</option><option value="alpha"${sortMode==='alpha'?' selected':''}>Alfanumérico</option><option value="created"${sortMode==='created'?' selected':''}>Creación</option></select></div>`:'';
+  const sortSel=fs&&fs.populations.length?`<div class="mfld"><label class="mlbl">Orden de las poblaciones</label><select class="sel" style="width:100%" onchange="rSetFenoSort(this.value)"><option value="custom"${sortMode==='custom'?' selected':''}>Personalizado</option><option value="alpha"${sortMode==='alpha'?' selected':''}>Alfanumérico</option><option value="created"${sortMode==='created'?' selected':''}>Creación</option></select></div><div class="mfld"><label class="mlbl">Orden de los marcadores</label><select class="sel" style="width:100%" title="Las líneas editadas a mano no cambian" onchange="rSetFenoMarkSort(this.value)"><option value="view"${r.fenoMarkSort!=='alpha'?' selected':''}>Como en el fenotipo</option><option value="alpha"${r.fenoMarkSort==='alpha'?' selected':''}>Alfabético</option></select></div>`:'';
   return `<div class="rp-grid"><div class="mfld"><label class="mlbl">Fenotipo (módulo Fenotipos)</label><select class="sel" style="width:100%" onchange="rSetFeno(this.value)">${fenoOpts}</select></div>${sortSel}</div>
     ${markerChips}
     <label class="mlbl" style="margin-top:8px">Contenido (editable) · lo modificado/añadido se muestra en violeta; ese color no se exporta</label>
@@ -9678,11 +9716,13 @@ function celVerifyHtml(r){
   let totals='<div class="cv-tot"><span class="cv-tot-l">Frecuencia — suma de poblaciones generales</span><span class="cv-tot-v '+(hasF?(fOk?'ok':'bad'):'')+'">'+(hasF?(fmtNum(froot)+'%'+(fOk?'  ✓ objetivo 100%':'  ✗ objetivo 100%')):'—')+'</span></div>';
   totals+='<div class="cv-tot"><span class="cv-tot-l">Células/µL — suma de poblaciones generales</span><span class="cv-tot-v">'+(hasC?('Σ '+fmtNum(croot)+'  (total informativo)'):'—')+'</span></div>';
   let checks='';
+  let badChecks=0;
   rows.forEach((row,i)=>{const ch=celChildren(rows,i);if(!ch.length)return;
     let cf=0,cc=0,anyF=false,anyC=false;ch.forEach(j=>{const f=celNum(rows[j].freq);if(f!=null){cf+=f;anyF=true;}const c=celNum(rows[j].cel);if(c!=null){cc+=c;anyC=true;}});
     const pf=celNum(row.freq),pc=celNum(row.cel);const lines=[];let bad=false;
     if(pf!=null&&anyF){const ok=approxFreq(cf,pf);if(!ok)bad=true;lines.push(cvLine('Frecuencia (%)',cf,pf,ok));}
     if(pc!=null&&anyC){const ok=approxCel(cc,pc);if(!ok)bad=true;lines.push(cvLine('Células/µL',cc,pc,ok));}
+    if(bad)badChecks++;
     if(lines.length)checks+='<div class="cv-check '+(bad?'has-bad':'all-ok')+'"><div class="cv-name">'+esc(row.poblacion||'(sin nombre)')+'<span class="cv-sub">'+ch.length+' subpobl. directas</span></div>'+lines.join('')+'</div>';
   });
   // Chequeos ampliados
@@ -9697,12 +9737,16 @@ function celVerifyHtml(r){
   const warnHtml=warn.length
     ? '<div class="cv-warns">'+warn.map(w=>'<div class="cv-warn">'+ic('alert',13)+' '+esc(w)+'</div>').join('')+'</div>'
     : '<div class="cv-warns ok-all"><div class="cv-warn ok">'+ic('circle-check',13)+' Sin avisos: nombres únicos, valores válidos y dentro de referencia.</div></div>';
-  return '<div class="cel-verify"><div class="cv-title">'+ic('list-check',14)+' Comprobaciones <span class="cv-hint">no se exportan</span></div>'
+  const issues=(hasF&&!fOk?1:0)+badChecks+warn.length;
+  const collapsed=!!S.cvCollapsed;
+  const summary=issues?'<span class="cv-sum bad">'+ic('alert',12)+' '+issues+(issues===1?' por revisar':' por revisar')+'</span>':'<span class="cv-sum ok">'+ic('circle-check',12)+' Todo correcto</span>';
+  return '<div class="cel-verify cv-'+(issues?'bad':'ok')+(collapsed?' collapsed':'')+'"><button type="button" class="cv-title cv-toggle" aria-expanded="'+(!collapsed)+'" onclick="cvToggle()">'+ic('chevron-down',14)+ic('list-check',14)+' Comprobaciones <span class="cv-hint">no se exportan</span>'+summary+'</button><div class="cv-body">'
     +'<div class="cv-totals">'+totals+'</div>'
     +warnHtml
     +(checks?'<div class="cv-checks">'+checks+'</div>':'<div class="cv-empty">Anida subpoblaciones (flechas) para comprobar que suman su población padre.</div>')
-    +'</div>';
+    +'</div></div>';
 }
+function cvToggle(){S.cvCollapsed=!S.cvCollapsed;save();updateCelVerify();}
 function updateCelVerify(){const el=document.querySelector('.cel-verify');const r=rGet();if(!el||!r)return;const tmp=document.createElement('div');tmp.innerHTML=celVerifyHtml(r).trim();if(tmp.firstChild)el.replaceWith(tmp.firstChild);}
 /* estudios */
 /* Máscara de fecha dd/mm/aaaa: al escribir los números se insertan solas las barras.
@@ -9740,8 +9784,8 @@ function rEstSet(i,f,v){const r=rGet();if(r&&r.estudios[i])r.estudios[i][f]=nmu(
 function rEstDel(i){const r=rGet();if(!r)return;r.estudios.splice(i,1);save();refreshReportEditor();}
 
 /* inmunofenotipo desde Phenotype */
-function phReportClones(s,hidden){
-  const markers=phExportMarkers(s);
+function phReportClones(s,hidden,markers){
+  markers=markers||phExportMarkers(s);
   const hide=hidden instanceof Set?hidden:new Set(hidden||[]);
   return s.populations.map(p=>{
     const items=markers.filter(m=>!hide.has(m.id)&&phHasVal(p.values[m.id])).map(m=>m.name+phTxtLabel(p.values[m.id]));
@@ -9789,10 +9833,102 @@ function rManagePresets(section){
   openModalHTML(`<div class="modal"><div class="mtit"><span class="mtit-ic">${ic('tag',19)}</span>Presets · ${esc(section)}</div><div class="fb-list" style="margin-top:10px">${items}</div><div class="mact"><button class="btn btn-g sm" onclick="closeModal()">Cerrar</button></div></div>`);
 }
 function rDelPreset(section,pid){S.reportPresets[section]=(S.reportPresets[section]||[]).filter(x=>x.id!==pid);save();rManagePresets(section);refreshReportEditor();}
+/* Vaciar un apartado. Se puede deshacer desde el aviso. */
+const RP_CLEAR={
+  header:{label:'Cabecera',keys:['header'],run(r){const w=r.header||{};r.header={logo:'',logo2:'',logoW:w.logoW||95,logoW2:w.logoW2||45,servicio:'',localizacion:'',web:''};}},
+  info:{label:'Información principal',keys:['info'],run(r){Object.keys(r.info||{}).forEach(k=>{r.info[k]='';});}},
+  celularidad:{label:'Celularidad',keys:['celTitle','celRows'],run(r){r.celTitle='';r.celRows=[];}},
+  estudios:{label:'Estudios realizados',keys:['estudios'],run(r){r.estudios=[];}},
+  feno:{label:'Inmunofenotipo',keys:['fenoId','fenoEdits','fenoExtra','fenoHidden','fenoComments','fenoOrder'],run(r){r.fenoId='';r.fenoEdits={};r.fenoExtra=[];r.fenoHidden=[];r.fenoComments={};r.fenoOrder=[];if(r.cfm){r.cfm.feno={};r.cfm.extra=[];}}},
+  comentario:{label:'Comentario y conclusión',keys:['comentario','conclusion'],run(r){r.comentario='';r.conclusion='';if(r.cfm){r.cfm.comentario='';r.cfm.conclusion='';}}}
+};
+function rClearSection(section){
+  const r=rGet(),def=RP_CLEAR[section];if(!r||!def)return;
+  const snap=JSON.parse(JSON.stringify({k:def.keys.map(k=>r[k]),cfm:r.cfm}));
+  const rid=r.id;
+  def.run(r);save();refreshReportEditor();
+  toast('Apartado «'+def.label+'» limpiado',{icon:'trash',duration:7000,actionLabel:'Deshacer',onAction:()=>{
+    const rr=S.reports.find(x=>x.id===rid);if(!rr)return;
+    def.keys.forEach((k,i)=>{rr[k]=snap.k[i];});rr.cfm=snap.cfm;save();if(V.rid===rid)refreshReportEditor();}});
+}
+function clearBtn(section){return '<button class="btn btn-g sm rp-clear" title="Vaciar todo el contenido de este apartado" onclick="rClearSection(\''+section+'\')">'+ic('trash',13)+' Limpiar</button>';}
 function presetBar(section){
   const list=(S.reportPresets[section]||[]);
   const opts='<option value="">Aplicar preset…</option>'+list.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('');
-  return `<div class="rp-presets"><select class="sel sm" onchange="rApplyPreset('${section}',this.value);this.value=''">${opts}</select><button class="btn btn-g sm" onclick="rSavePreset('${section}')">${ic('tag',13)} Guardar</button>${list.length?`<button class="btn btn-g sm" title="Gestionar presets" onclick="rManagePresets('${section}')">${ic('edit',13)}</button>`:''}</div>`;
+  return `<div class="rp-presets"><select class="sel sm" onchange="rApplyPreset('${section}',this.value);this.value=''">${opts}</select><button class="btn btn-g sm" onclick="rSavePreset('${section}')">${ic('tag',13)} Guardar</button>${list.length?`<button class="btn btn-g sm" title="Gestionar presets" onclick="rManagePresets('${section}')">${ic('edit',13)}</button>`:''}${clearBtn(section)}</div>`;
+}
+
+/* ════════ TEXTO ENRIQUECIDO DEL INFORME ════════
+   Los campos del informe son texto plano; el formato se guarda con etiquetas
+   <b> <i> <u> <sup> dentro del propio texto. La barra de formato (y Ctrl+B,
+   Ctrl+I, Ctrl+U, Ctrl+Mayús+=) las inserta alrededor de la selección, y las
+   dos exportaciones (Word y PDF) las convierten en formato real. */
+const RT_RE=/<(\/?)(b|i|u|sup)>/gi;
+function rtPlain(text){return String(text==null?'':text).replace(/<\/?(b|i|u|sup)>/gi,'');}
+/* Texto → tramos {t,b,i,u,sup}. Una etiqueta sin cerrar afecta hasta el final. */
+function rtSegs(text){
+  const s=nmu(text==null?'':text),out=[],st={b:0,i:0,u:0,sup:0};let last=0,m;
+  const push=t=>{if(t)out.push({t,b:st.b>0,i:st.i>0,u:st.u>0,sup:st.sup>0});};
+  RT_RE.lastIndex=0;
+  while((m=RT_RE.exec(s))){push(s.slice(last,m.index));const k=m[2].toLowerCase();if(m[1])st[k]=Math.max(0,st[k]-1);else st[k]++;last=RT_RE.lastIndex;}
+  push(s.slice(last));
+  return out;
+}
+/* Tramos repartidos por líneas (el formato continúa de una línea a la siguiente). */
+function rtLines(text){
+  const lines=[[]];
+  rtSegs(text).forEach(sg=>{sg.t.split('\n').forEach((p,i)=>{if(i)lines.push([]);if(p)lines[lines.length-1].push(Object.assign({},sg,{t:p}));});});
+  return lines;
+}
+function rtSegHtml(sg){let h=xe(sg.t);if(sg.sup)h='<sup>'+h+'</sup>';if(sg.u)h='<u>'+h+'</u>';if(sg.i)h='<i>'+h+'</i>';if(sg.b)h='<b>'+h+'</b>';return h;}
+function rtLineHtml(line){return line.map(rtSegHtml).join('');}
+function rtHtml(text){return rtLines(text).map(rtLineHtml).join('<br>');}
+/* Pone en negrita lo anterior al primer «:» (nombre de la población). */
+function rtBoldHead(segs){
+  const i=segs.map(s=>s.t).join('').indexOf(':');if(i<0)return segs;
+  const out=[];let pos=0;
+  segs.forEach(sg=>{const end=pos+sg.t.length;
+    if(end<=i+1)out.push(Object.assign({},sg,{b:true}));
+    else if(pos>i)out.push(sg);
+    else{const k=i+1-pos;out.push(Object.assign({},sg,{t:sg.t.slice(0,k),b:true}),Object.assign({},sg,{t:sg.t.slice(k)}));}
+    pos=end;});
+  return out;
+}
+function wRtRuns(segs,o){o=o||{};return segs.map(sg=>wRun(sg.t,Object.assign({},o,{b:o.b||sg.b,i:o.i||sg.i,u:o.u||sg.u,sup:sg.sup})));}
+function wRich(text,o){return wRtRuns(rtSegs(text),o).join('');}
+let _rtLast=null;
+function rtEligible(el){return !!(el&&el.matches&&el.matches('input[data-rt],textarea[data-rt]'));}
+document.addEventListener('focusin',e=>{if(rtEligible(e.target))_rtLast=e.target;});
+function rtApply(tag){
+  let el=document.activeElement;
+  if(!rtEligible(el))el=(_rtLast&&_rtLast.isConnected)?_rtLast:null;
+  if(!el){toast('Haz clic en un campo de texto del informe y selecciona lo que quieras formatear',{icon:'info'});return;}
+  if(document.activeElement!==el)el.focus();
+  const v=el.value,a=el.selectionStart,b=el.selectionEnd,o='<'+tag+'>',c='</'+tag+'>',sel=v.slice(a,b);
+  let ra=a,rb=b,rep,ns,ne;
+  if(a<b&&sel.length>=o.length+c.length&&sel.startsWith(o)&&sel.endsWith(c)){rep=sel.slice(o.length,sel.length-c.length);ns=ra;ne=ra+rep.length;}
+  else if(a<b&&v.slice(a-o.length,a)===o&&v.slice(b,b+c.length)===c){ra=a-o.length;rb=b+c.length;rep=sel;ns=ra;ne=ra+rep.length;}
+  else if(a<b){rep=o+sel+c;ns=ra+o.length;ne=ns+sel.length;}
+  else{rep=o+c;ns=ne=ra+o.length;}
+  el.setSelectionRange(ra,rb);
+  let ok=false;
+  if(rep!=='')try{ok=document.execCommand('insertText',false,rep);}catch(_){}
+  if(!ok||el.value===v){el.setRangeText(rep,ra,rb,'end');el.dispatchEvent(new Event('input',{bubbles:true}));}
+  el.setSelectionRange(ns,ne);
+  el.dispatchEvent(new Event('change',{bubbles:true}));
+}
+document.addEventListener('keydown',e=>{
+  if(!(e.ctrlKey||e.metaKey)||e.altKey||!rtEligible(document.activeElement))return;
+  const k=e.key.toLowerCase();let tag=null;
+  if(!e.shiftKey&&k==='b')tag='b';else if(!e.shiftKey&&k==='i')tag='i';else if(!e.shiftKey&&k==='u')tag='u';
+  else if(e.shiftKey&&(e.key==='+'||e.key==='='))tag='sup';
+  if(tag){e.preventDefault();rtApply(tag);}
+});
+function rtBarHtml(){
+  const b=(tag,label,title,extra)=>'<button type="button" class="rt-btn" data-rt-tag="'+tag+'" title="'+title+'" aria-label="'+title+'" onmousedown="event.preventDefault()" onclick="rtApply(\''+tag+'\')"'+(extra||'')+'>'+label+'</button>';
+  return '<div class="rt-bar" role="toolbar" aria-label="Formato del texto"><span class="rt-lbl">Formato</span>'
+    +b('b','<b>N</b>','Negrita (Ctrl+B)')+b('i','<i>K</i>','Cursiva (Ctrl+I)')+b('u','<u>S</u>','Subrayado (Ctrl+U)')+b('sup','x<sup>2</sup>','Superíndice (Ctrl+Mayús+=)')
+    +'<span class="rt-hint">Selecciona texto en cualquier campo del informe y pulsa un botón. Se guarda como &lt;b&gt;, &lt;i&gt;, &lt;u&gt; o &lt;sup&gt; y se aplica en Word y PDF.</span></div>';
 }
 
 /* ════════ INFORMES — VISTAS ════════ */
@@ -9808,7 +9944,7 @@ function renderReports(c){
   c.innerHTML=`<div class="wrap"><div class="hero"><div><div class="eyebrow">Informes</div><h1 class="title">Informes</h1><p class="sub">Genera informes de resultados en Word (.docx) y PDF.</p></div><button class="btn btn-p" onclick="rNew()">${ic('plus',16)} Nuevo informe</button></div>${body}</div>`;
 }
 function reportEditor(r){
-  const finfo=(label,f,ph,date)=>`<div class="mfld"><label class="mlbl">${label}</label><input class="minp" value="${esc(r.info[f]||'')}" placeholder="${ph||''}"${date?' inputmode="numeric" oninput="dateMask(this,event)"':''} onchange="rSetInfo('${f}',this.value)"></div>`;
+  const finfo=(label,f,ph,date)=>`<div class="mfld"><label class="mlbl">${label}</label><input class="minp" value="${esc(r.info[f]||'')}" placeholder="${ph||''}"${date?' inputmode="numeric" oninput="dateMask(this,event)"':' data-rt'} onchange="rSetInfo('${f}',this.value)"></div>`;
   const logoBox=(which)=>{const v=imgSrc(which===2?r.header.logo2:r.header.logo);const wmm=which===2?(r.header.logoW2||45):(r.header.logoW||95);return `<div class="rp-logo">${v?`<img src="${v}" alt="logo" style="width:${wmm}mm;max-width:100%;height:auto">`:`<span class="rp-logo-ph">${ic('report',22)}<br>Logo ${which}</span>`}<div class="rp-logo-acts"><label class="btn btn-g sm">${ic('upload',13)} ${v?'Cambiar':'Subir'}<input type="file" accept="image/*" style="display:none" onchange="rSetLogo(${which},this)"></label>${v?`<button class="btn btn-g sm" onclick="rClearLogo(${which})">${ic('x',13)}</button>`:''}</div>${v?`<div class="rp-logo-size">Ancho <input type="number" min="10" max="200" step="1" value="${wmm}" onchange="rSetLogoW(${which},this.value)"> mm</div>`:''}</div>`;};
 
   // celularidad
@@ -9825,7 +9961,7 @@ function reportEditor(r){
     const lvl=row.level||0;const lc=Math.min(lvl,5);
     const cells=celFields.map((f,ci)=>{
       const oor=(f==='freq'&&celOOR(row.freq,row.refFreq))||(f==='cel'&&celOOR(row.cel,row.refCel));
-      const inp=`<input class="rp-cell${oor?' oor':''}" data-f="${f}" title="${oor?'Fuera del rango de referencia':''}" value="${esc(row[f]||'')}" onchange="rCelSet(${i},'${f}',this.value)">`;
+      const inp=`<input class="rp-cell${oor?' oor':''}"${f==='poblacion'?' data-rt':''} data-f="${f}" title="${oor?'Fuera del rango de referencia':''}" value="${esc(row[f]||'')}" onchange="rCelSet(${i},'${f}',this.value)">`;
       if(ci===0)return `<td><div class="rp-pob" style="padding-left:${lvl*16}px"><span class="lvl-chip lvl-${lc}" title="Nivel ${lvl}">${lvl===0?'GRAL':'N'+lvl}</span>${inp}</div></td>`;
       return `<td>${inp}</td>`;
     }).join('');
@@ -9833,7 +9969,7 @@ function reportEditor(r){
   }).join(''):`<tr><td colspan="${celHead.length+1}" class="empty-row">Sin filas. Pega la tabla desde Excel o añade filas, y usa las flechas para reordenarlas y anidar subpoblaciones.</td></tr>`;
 
   // estudios
-  const estRowsHtml=r.estudios.length?r.estudios.map((row,i)=>`<tr><td><input class="rp-cell" value="${esc(row.estudio||'')}" placeholder="Estudio realizado" onchange="rEstSet(${i},'estudio',this.value)"></td><td style="width:160px"><input class="rp-cell" value="${esc(row.fecha||'')}" placeholder="dd/mm/aaaa" inputmode="numeric" oninput="dateMask(this,event)" onchange="rEstSet(${i},'fecha',this.value)"></td><td><button class="sc-ibtn" title="Eliminar" onclick="rEstDel(${i})">${ic('trash',16)}</button></td></tr>`).join(''):`<tr><td colspan="3" class="empty-row">Sin estudios. Añade filas.</td></tr>`;
+  const estRowsHtml=r.estudios.length?r.estudios.map((row,i)=>`<tr><td><input class="rp-cell" data-rt value="${esc(row.estudio||'')}" placeholder="Estudio realizado" onchange="rEstSet(${i},'estudio',this.value)"></td><td style="width:160px"><input class="rp-cell" value="${esc(row.fecha||'')}" placeholder="dd/mm/aaaa" inputmode="numeric" oninput="dateMask(this,event)" onchange="rEstSet(${i},'fecha',this.value)"></td><td><button class="sc-ibtn" title="Eliminar" onclick="rEstDel(${i})">${ic('trash',16)}</button></td></tr>`).join(''):`<tr><td colspan="3" class="empty-row">Sin estudios. Añade filas.</td></tr>`;
 
   return `<div class="crumb" style="margin-bottom:14px"><button class="crumb-link" onclick="rHome()">${ic('report',18)} Informes</button><span style="color:var(--tx3)">/</span><span style="color:var(--tx2)">Editar</span></div>
     <div class="phead"><span class="phead-dot" style="background:var(--violet)"></span>
@@ -9845,14 +9981,15 @@ function reportEditor(r){
       <div class="sp" style="flex:1"></div>
       <button class="btn btn-dng sm" onclick="rDelete('${r.id}')">${ic('trash',15)} Eliminar</button>
     </div>
+    ${rtBarHtml()}
 
     <div class="section"><div class="sec-hd"><div class="sec-ico">${ic('report',19)}</div><h2>Cabecera</h2><div class="sp" style="flex:1"></div>${presetBar('header')}</div>
       <div class="rp-card">
         <div class="rp-logos">${logoBox(1)}${logoBox(2)}</div>
         <div class="rp-grid">
-          <div class="mfld"><label class="mlbl">Nombre del servicio</label><input class="minp" value="${esc(r.header.servicio||'')}" onchange="rSetHeader('servicio',this.value)"></div>
+          <div class="mfld"><label class="mlbl">Nombre del servicio</label><input class="minp" data-rt value="${esc(r.header.servicio||'')}" onchange="rSetHeader('servicio',this.value)"></div>
           <div class="mfld"><label class="mlbl">Web</label><input class="minp" value="${esc(r.header.web||'')}" onchange="rSetHeader('web',this.value)"></div>
-          <div class="mfld" style="grid-column:1/-1"><label class="mlbl">Localización</label><textarea class="minp auto" rows="2" oninput="this.style.height='auto';this.style.height=this.scrollHeight+'px'" onchange="rSetHeader('localizacion',this.value)">${esc(r.header.localizacion||'')}</textarea></div>
+          <div class="mfld" style="grid-column:1/-1"><label class="mlbl">Localización</label><textarea class="minp auto" data-rt rows="2" oninput="this.style.height='auto';this.style.height=this.scrollHeight+'px'" onchange="rSetHeader('localizacion',this.value)">${esc(r.header.localizacion||'')}</textarea></div>
         </div>
       </div>
     </div>
@@ -9898,14 +10035,14 @@ function reportEditor(r){
       </div>
     </div>
 
-    <div class="section"><div class="sec-hd"><div class="sec-ico">${ic('flask',19)}</div><h2>Inmunofenotipo de las células aberrantes</h2></div>
+    <div class="section"><div class="sec-hd"><div class="sec-ico">${ic('flask',19)}</div><h2>Inmunofenotipo de las células aberrantes</h2><div class="sp" style="flex:1"></div><div class="rp-presets">${clearBtn('feno')}</div></div>
       <div class="rp-card" id="fenoCard">${fenoCardInner(r)}</div>
     </div>
 
     <div class="section"><div class="sec-hd"><div class="sec-ico">${ic('edit',19)}</div><h2>Comentario y conclusión</h2><div class="sp" style="flex:1"></div>${presetBar('comentario')}</div>
       <div class="rp-card">
-        <div class="mfld"><label class="mlbl">Comentario</label><div class="dc-wrap"><div class="dc-back" aria-hidden="true"></div><textarea class="minp auto dc-ta${(r.comentario||'')!==((r.cfm&&r.cfm.comentario)||'')?' rp-unconf':''}" data-dc="comentario" rows="4" oninput="dcPaint(this)" onscroll="dcOnScroll(this)" onchange="rSetTop('comentario',this.value,this)">${esc(r.comentario||'')}</textarea></div></div>
-        <div class="mfld"><label class="mlbl">Conclusión</label><div class="dc-wrap"><div class="dc-back" aria-hidden="true"></div><textarea class="minp auto dc-ta${(r.conclusion||'')!==((r.cfm&&r.cfm.conclusion)||'')?' rp-unconf':''}" data-dc="conclusion" rows="3" oninput="dcPaint(this)" onscroll="dcOnScroll(this)" onchange="rSetTop('conclusion',this.value,this)">${esc(r.conclusion||'')}</textarea></div></div>
+        <div class="mfld"><label class="mlbl">Comentario</label><div class="dc-wrap"><div class="dc-back" aria-hidden="true"></div><textarea data-rt class="minp auto dc-ta${(r.comentario||'')!==((r.cfm&&r.cfm.comentario)||'')?' rp-unconf':''}" data-dc="comentario" rows="4" oninput="dcPaint(this)" onscroll="dcOnScroll(this)" onchange="rSetTop('comentario',this.value,this)">${esc(r.comentario||'')}</textarea></div></div>
+        <div class="mfld"><label class="mlbl">Conclusión</label><div class="dc-wrap"><div class="dc-back" aria-hidden="true"></div><textarea data-rt class="minp auto dc-ta${(r.conclusion||'')!==((r.cfm&&r.cfm.conclusion)||'')?' rp-unconf':''}" data-dc="conclusion" rows="3" oninput="dcPaint(this)" onscroll="dcOnScroll(this)" onchange="rSetTop('conclusion',this.value,this)">${esc(r.conclusion||'')}</textarea></div></div>
       </div>
     </div>
 
@@ -9984,7 +10121,7 @@ function zipStore(files){
 
 // Helpers OOXML
 function xe(s){return nmu(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
-function wRun(text,o){o=o||{};const rpr=[];if(o.b)rpr.push('<w:b/>');if(o.i)rpr.push('<w:i/>');if(o.u)rpr.push('<w:u w:val="single"/>');if(o.color)rpr.push('<w:color w:val="'+o.color+'"/>');if(o.sz){rpr.push('<w:sz w:val="'+o.sz+'"/><w:szCs w:val="'+o.sz+'"/>');}
+function wRun(text,o){o=o||{};const rpr=[];if(o.b)rpr.push('<w:b/>');if(o.i)rpr.push('<w:i/>');if(o.u)rpr.push('<w:u w:val="single"/>');if(o.color)rpr.push('<w:color w:val="'+o.color+'"/>');if(o.sz){rpr.push('<w:sz w:val="'+o.sz+'"/><w:szCs w:val="'+o.sz+'"/>');}if(o.sup)rpr.push('<w:vertAlign w:val="superscript"/>');
   const lines=String(text==null?'':text).split('\n');let t='';lines.forEach((ln,i)=>{if(i)t+='<w:br/>';t+='<w:t xml:space="preserve">'+xe(ln)+'</w:t>';});
   return '<w:r>'+(rpr.length?'<w:rPr>'+rpr.join('')+'</w:rPr>':'')+t+'</w:r>';
 }
@@ -9992,7 +10129,7 @@ function wPara(content,o){o=o||{};const ppr=[];if(o.align)ppr.push('<w:jc w:val=
   return '<w:p>'+(ppr.length?'<w:pPr>'+ppr.join('')+'</w:pPr>':'')+(Array.isArray(content)?content.join(''):content)+'</w:p>';
 }
 function wHeading(text){return wPara([wRun(text,{b:true,u:true,sz:22})],{after:80});}
-function wLabelVal(label,val){return wPara([wRun(label+': ',{b:true,sz:20}),wRun(val||'',{sz:20})],{after:40});}
+function wLabelVal(label,val){return wPara([wRun(label+': ',{b:true,sz:20}),wRich(val||'',{sz:20})],{after:40});}
 function wImage(relId,wEmu,hEmu,name){const id=Math.floor(Math.random()*1000000);
   return '<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="'+wEmu+'" cy="'+hEmu+'"/><wp:effectExtent l="0" t="0" r="0" b="0"/><wp:docPr id="'+id+'" name="'+xe(name)+'"/><wp:cNvGraphicFramePr><a:graphicFrameLocks noChangeAspect="1"/></wp:cNvGraphicFramePr><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="'+id+'" name="'+xe(name)+'"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="'+relId+'"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="'+wEmu+'" cy="'+hEmu+'"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>';
 }
@@ -10001,11 +10138,11 @@ function wTableSimple(headers,rows,widths){
   const total=widths.reduce((a,w)=>a+w,0);
   const grid='<w:tblGrid>'+widths.map(w=>'<w:gridCol w:w="'+w+'"/>').join('')+'</w:tblGrid>';
   const hd='<w:tr>'+headers.map((h,i)=>wCell(wPara([wRun(h,{b:true,sz:18})],{after:0}),widths[i])).join('')+'</w:tr>';
-  const body=rows.map(r=>'<w:tr>'+r.map((cell,i)=>wCell(wPara([wRun(cell,{sz:18})],{after:0}),widths[i])).join('')+'</w:tr>').join('');
+  const body=rows.map(r=>'<w:tr>'+r.map((cell,i)=>wCell(wPara(wRich(cell,{sz:18}),{after:0}),widths[i])).join('')+'</w:tr>').join('');
   return '<w:tbl><w:tblPr><w:tblW w:w="'+total+'" w:type="dxa"/><w:tblBorders><w:bottom w:val="single" w:sz="4" w:space="0" w:color="C8D0D8"/><w:insideH w:val="single" w:sz="4" w:space="0" w:color="E7EBEF"/></w:tblBorders><w:tblLayout w:type="fixed"/></w:tblPr>'+grid+hd+body+'</w:tbl>';
 }
 // Runs de una línea de inmunofenotipo: el nombre de la población (hasta el primer ":") en negrita
-function wFenoRuns(text){const s=String(text==null?'':text);const i=s.indexOf(':');if(i<0)return [wRun(s,{sz:20})];return [wRun(s.slice(0,i+1),{b:true,sz:20}),wRun(s.slice(i+1),{sz:20})];}
+function wFenoRuns(text){return wRtRuns(rtBoldHead(rtSegs(text)),{sz:20});}
 // Tabla de celularidad para Word: valores fuera del rango de referencia en rojo
 function wCelTable(r){
   const refs=celHasRefs(r);
@@ -10019,7 +10156,7 @@ function wCelTable(r){
     const vals=refs
       ?[[x.poblacion],[x.freq,fO],[x.refFreq],[x.cel,cO],[x.refCel]]
       :[[x.poblacion],[x.freq,fO],[x.cel,cO]];
-    const cells=vals.map((v,i)=>wCell(wPara([wRun(v[0],{sz:18,color:v[1]?RED:undefined})],{after:0}),widths[i]));
+    const cells=vals.map((v,i)=>wCell(wPara(i===0?wRich(v[0],{sz:18}):[wRun(v[0],{sz:18,color:v[1]?RED:undefined})],{after:0}),widths[i]));
     return '<w:tr>'+cells.join('')+'</w:tr>';
   }).join('');
   return '<w:tbl><w:tblPr><w:tblW w:w="'+total+'" w:type="dxa"/><w:tblBorders><w:bottom w:val="single" w:sz="4" w:space="0" w:color="C8D0D8"/><w:insideH w:val="single" w:sz="4" w:space="0" w:color="E7EBEF"/></w:tblBorders><w:tblLayout w:type="fixed"/></w:tblPr>'+grid+hd+body+'</w:tbl>';
@@ -10044,8 +10181,8 @@ async function buildReportDocx(r){
   }
   // Cabecera: tabla 2 columnas (logo izq | datos der)
   const headerTextRuns=[
-    wPara([wRun(r.header.servicio||'',{b:true,sz:20})],{align:'right',after:0}),
-    wPara((r.header.localizacion||'').split('\n').map(l=>wRun(l+'\n',{sz:16})),{align:'right',after:0}),
+    wPara(wRich(r.header.servicio||'',{b:true,sz:20}),{align:'right',after:0}),
+    wPara(wRich(r.header.localizacion||'',{sz:16}),{align:'right',after:0}),
     wPara([wRun(r.header.web||'',{sz:16,color:'0563C1',u:true})],{align:'right',after:0})
   ].join('');
   const headerTbl='<w:tbl><w:tblPr><w:tblW w:w="9638" w:type="dxa"/><w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid><w:gridCol w:w="5300"/><w:gridCol w:w="4338"/></w:tblGrid><w:tr>'
@@ -10056,7 +10193,7 @@ async function buildReportDocx(r){
 
   const body=[];
   // Título
-  if(r.info.titulo)body.push(wPara([wRun(r.info.titulo,{b:true,sz:30})],{align:'center',after:160}));
+  if(r.info.titulo)body.push(wPara(wRich(r.info.titulo,{b:true,sz:30}),{align:'center',after:160}));
   // Info principal
   const info=r.info;
   const pairs=[['Nº de informe',info.nInforme],['Fecha de emisión',info.fechaEmision],['Solicitante / Remitente',info.solicitante],['Fecha de solicitud',info.fechaSolicitud],['CIF',info.cif],['Nº de estudio en el Servicio',info.nEstudio],['Identificación del paciente',info.idPaciente],['Fecha de toma de muestra',info.fechaToma],['Tipo de muestra/s',info.tipoMuestra]];
@@ -10085,8 +10222,8 @@ async function buildReportDocx(r){
     body.push(wPara([wRun('',{sz:8})],{after:80}));
   }
   // Comentario / Conclusión
-  if((r.comentario||'').trim()){body.push(wHeading('COMENTARIO'));(r.comentario).split('\n').forEach(l=>body.push(wPara([wRun(l,{sz:20})],{after:120})));}
-  if((r.conclusion||'').trim()){if((r.comentario||'').trim())body.push(wPara([wRun('',{sz:20})],{after:0}));body.push(wHeading('CONCLUSIÓN'));(r.conclusion).split('\n').forEach(l=>body.push(wPara([wRun(l,{sz:20})],{after:120})));}
+  if((r.comentario||'').trim()){body.push(wHeading('COMENTARIO'));rtLines(r.comentario).forEach(l=>body.push(wPara(wRtRuns(l,{sz:20}),{after:120})));}
+  if((r.conclusion||'').trim()){if((r.comentario||'').trim())body.push(wPara([wRun('',{sz:20})],{after:0}));body.push(wHeading('CONCLUSIÓN'));rtLines(r.conclusion).forEach(l=>body.push(wPara(wRtRuns(l,{sz:20}),{after:120})));}
 
   const sectPr='<w:sectPr><w:headerReference w:type="default" r:id="rIdHdr"/><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="2100" w:right="1134" w:bottom="1134" w:left="1134" w:header="340" w:footer="708" w:gutter="0"/></w:sectPr>';
   const doc='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><w:body>'+body.join('')+sectPr+'</w:body></w:document>';
@@ -10122,17 +10259,17 @@ function reportHtml(r){
   const fs=r.fenoId?phSample(r.fenoId):null;
   const logos=[{src:imgSrc(r.header.logo),mm:(r.header.logoW||95)},{src:imgSrc(r.header.logo2),mm:(r.header.logoW2||45)}].filter(x=>x.src).map(l=>'<img src="'+l.src+'" style="width:'+l.mm+'mm">').join('');
   const refs=celHasRefs(r);
-  const cel=r.celRows.length?('<div class="h2">'+xe(r.celTitle||'CELULARIDAD')+'</div><table class="t"><thead><tr><th>Población</th><th>Frecuencia (%)</th>'+(refs?'<th>Referencia (%)</th>':'')+'<th>Células/µL</th>'+(refs?'<th>Referencia (células/µL)</th>':'')+'</tr></thead><tbody>'+r.celRows.map(x=>{const fO=celOOR(x.freq,x.refFreq),cO=celOOR(x.cel,x.refCel);return '<tr><td>'+xe(x.poblacion)+'</td><td'+(fO?' class="oor"':'')+'>'+xe(x.freq)+'</td>'+(refs?'<td>'+xe(x.refFreq)+'</td>':'')+'<td'+(cO?' class="oor"':'')+'>'+xe(x.cel)+'</td>'+(refs?'<td>'+xe(x.refCel)+'</td>':'')+'</tr>';}).join('')+'</tbody></table>'):'';
-  const est=r.estudios.length?('<div class="h2">ESTUDIOS REALIZADOS</div><table class="t"><thead><tr><th>Estudios realizados</th><th style="width:160px">Fecha</th></tr></thead><tbody>'+r.estudios.map(e=>'<tr><td>'+xe(e.estudio)+'</td><td>'+xe(e.fecha)+'</td></tr>').join('')+'</tbody></table>'):'';
+  const cel=r.celRows.length?('<div class="h2">'+xe(r.celTitle||'CELULARIDAD')+'</div><table class="t"><thead><tr><th>Población</th><th>Frecuencia (%)</th>'+(refs?'<th>Referencia (%)</th>':'')+'<th>Células/µL</th>'+(refs?'<th>Referencia (células/µL)</th>':'')+'</tr></thead><tbody>'+r.celRows.map(x=>{const fO=celOOR(x.freq,x.refFreq),cO=celOOR(x.cel,x.refCel);return '<tr><td>'+rtHtml(x.poblacion)+'</td><td'+(fO?' class="oor"':'')+'>'+xe(x.freq)+'</td>'+(refs?'<td>'+xe(x.refFreq)+'</td>':'')+'<td'+(cO?' class="oor"':'')+'>'+xe(x.cel)+'</td>'+(refs?'<td>'+xe(x.refCel)+'</td>':'')+'</tr>';}).join('')+'</tbody></table>'):'';
+  const est=r.estudios.length?('<div class="h2">ESTUDIOS REALIZADOS</div><table class="t"><thead><tr><th>Estudios realizados</th><th style="width:160px">Fecha</th></tr></thead><tbody>'+r.estudios.map(e=>'<tr><td>'+rtHtml(e.estudio)+'</td><td>'+xe(e.fecha)+'</td></tr>').join('')+'</tbody></table>'):'';
   let feno='';
-  const fenoHtmlLine=(text)=>{const s=String(text==null?'':text);const i=s.indexOf(':');if(i<0)return '<p class="clone">'+xe(s)+'</p>';return '<p class="clone"><b>'+xe(s.slice(0,i+1))+'</b>'+xe(s.slice(i+1))+'</p>';};
+  const fenoHtmlLine=(text)=>'<p class="clone">'+rtBoldHead(rtSegs(text)).map(rtSegHtml).join('')+'</p>';
   if(fs&&fs.populations.length){
     feno='<div class="h2">INMUNOFENOTIPO DE LAS CÉLULAS ABERRANTES</div>'+rFenoLines(r,fs).map(ln=>fenoHtmlLine(rFenoExportText(ln))).join('')+(r.fenoExtra||[]).filter(t=>(t||'').trim()).map(t=>fenoHtmlLine(t)).join('');
   }
   const pairs=[['Nº de informe',r.info.nInforme],['Fecha de emisión',r.info.fechaEmision],['Solicitante / Remitente',r.info.solicitante],['Fecha de solicitud',r.info.fechaSolicitud],['CIF',r.info.cif],['Nº de estudio en el Servicio',r.info.nEstudio],['Identificación del paciente',r.info.idPaciente],['Fecha de toma de muestra',r.info.fechaToma],['Tipo de muestra/s',r.info.tipoMuestra]];
-  const info=pairs.filter(p=>(p[1]||'').toString().trim()!=='').map(p=>'<p class="lv"><b>'+xe(p[0])+':</b> '+xe(p[1])+'</p>').join('');
-  const com=(r.comentario||'').trim()?('<div class="h2">COMENTARIO</div>'+r.comentario.split('\n').map(l=>'<p>'+xe(l)+'</p>').join('')):'';
-  const con=(r.conclusion||'').trim()?((com?'<p>&nbsp;</p>':'')+'<div class="h2">CONCLUSIÓN</div>'+r.conclusion.split('\n').map(l=>'<p>'+xe(l)+'</p>').join('')):'';
+  const info=pairs.filter(p=>(p[1]||'').toString().trim()!=='').map(p=>'<p class="lv"><b>'+xe(p[0])+':</b> '+rtHtml(p[1])+'</p>').join('');
+  const com=(r.comentario||'').trim()?('<div class="h2">COMENTARIO</div>'+rtLines(r.comentario).map(l=>'<p>'+rtLineHtml(l)+'</p>').join('')):'';
+  const con=(r.conclusion||'').trim()?((com?'<p>&nbsp;</p>':'')+'<div class="h2">CONCLUSIÓN</div>'+rtLines(r.conclusion).map(l=>'<p>'+rtLineHtml(l)+'</p>').join('')):'';
   return '<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>'+xe(exportBase(r.name,'Informe'))+'</title><style>'
     +'@page{size:A4;margin:18mm 16mm;}*{box-sizing:border-box}body{font-family:Calibri,Arial,sans-serif;color:#16191d;font-size:10.5pt;line-height:1.45;margin:0}'
     +'.hd{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;border-bottom:1px solid #ccc;padding-bottom:8px;margin-bottom:14px}'
@@ -10140,10 +10277,10 @@ function reportHtml(r){
     +'.title{text-align:center;font-size:15pt;font-weight:800;margin:6px 0 14px}'
     +'.lv{margin:2px 0}.h2{font-weight:700;text-decoration:underline;margin:14px 0 6px;font-size:11pt}'
     +'table.t{border-collapse:collapse;width:100%;font-size:9.5pt;margin-bottom:6px}table.t th{text-align:left;border-bottom:1px solid #888;padding:3px 6px;font-size:8.5pt;text-transform:uppercase}table.t td{padding:3px 6px;border-bottom:1px solid #e3e3e3}table.t td.oor{color:#C00000;font-weight:700}'
-    +'p.clone{margin:5px 0}p{margin:5px 0}'
+    +'p.clone{margin:5px 0}p{margin:5px 0}sup{font-size:.7em;line-height:0}'
     +'</style></head><body>'
-    +'<div class="hd"><div class="logos">'+logos+'</div><div class="svc"><div class="s1">'+xe(r.header.servicio||'')+'</div>'+ (r.header.localizacion||'').split('\n').map(l=>'<div>'+xe(l)+'</div>').join('') +'<div><a href="'+xe(r.header.web||'')+'">'+xe(r.header.web||'')+'</a></div></div></div>'
-    +(r.info.titulo?'<div class="title">'+xe(r.info.titulo)+'</div>':'')
+    +'<div class="hd"><div class="logos">'+logos+'</div><div class="svc"><div class="s1">'+rtHtml(r.header.servicio||'')+'</div>'+rtLines(r.header.localizacion||'').map(l=>'<div>'+rtLineHtml(l)+'</div>').join('') +'<div><a href="'+xe(r.header.web||'')+'">'+xe(r.header.web||'')+'</a></div></div></div>'
+    +(r.info.titulo?'<div class="title">'+rtHtml(r.info.titulo)+'</div>':'')
     +info+cel+est+feno+com+con
     +'</body></html>';
 }
