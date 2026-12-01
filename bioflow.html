@@ -951,6 +951,8 @@ body.compact .scard{padding:13px}
 .bfc-modal{width:480px}
 .bfc-tt{min-width:0;overflow-wrap:anywhere}
 .bfc-p{font-size:13.5px;color:var(--tx2);line-height:1.6;margin-bottom:14px;overflow-wrap:anywhere}
+.bfc-cfg{font-family:var(--mono,ui-monospace,Consolas,monospace);font-size:12.5px;width:100%;max-width:100%;min-height:120px;white-space:pre;overflow:auto}
+.bfc-note{font-size:12.5px;margin:12px 0 0}
 .bfc-break{overflow-wrap:anywhere;word-break:break-word}
 .bfc-in{width:100%;min-width:0}
 .bfc-acts{display:flex;flex-wrap:wrap;gap:9px;margin-top:4px}
@@ -11464,9 +11466,24 @@ load();
 (function(){
 'use strict';
 
-/* Configuración web del proyecto Firebase (no es secreta: identifica el
-   proyecto; la seguridad está en las reglas y en el cifrado). */
-const FIREBASE_CONFIG = null;
+/* La configuración web del proyecto Firebase no va en el código ni en el
+   repositorio: se pega una vez en cada equipo (Configuración › Cuenta y nube)
+   y se guarda sólo en ese equipo, en la clave FBK de localStorage. */
+const FBK = 'bioflow_fbcfg1';
+const FB_FIELDS = ['apiKey','authDomain','projectId','storageBucket','messagingSenderId','appId'];
+function readFbCfg(){try{const o=JSON.parse(localStorage.getItem(FBK)||'null');return o&&typeof o==='object'?o:null;}catch(_){return null;}}
+/* Acepta el bloque «const firebaseConfig = {…}» tal cual lo da la consola, o
+   JSON. Se lee por patrones, nunca se ejecuta. */
+function parseFbCfg(txt){
+  const out={};const re=/["']?([A-Za-z]+)["']?\s*:\s*["']([^"'\n]{1,200})["']/g;let m;
+  while((m=re.exec(String(txt||''))))if(FB_FIELDS.includes(m[1]))out[m[1]]=m[2].trim();
+  if(!/^AIza[0-9A-Za-z_-]{30,}$/.test(out.apiKey||''))throw new Error('No encuentro una apiKey válida. Pega el bloque firebaseConfig completo.');
+  if(!/^[a-z0-9-]{4,40}$/.test(out.projectId||''))throw new Error('No encuentro el projectId. Pega el bloque firebaseConfig completo.');
+  if(!/^[0-9]+:[0-9]+:web:[0-9a-f]+$/.test(out.appId||''))throw new Error('No encuentro el appId de la app web. Pega el bloque firebaseConfig completo.');
+  if(!out.authDomain)out.authDomain=out.projectId+'.firebaseapp.com';
+  if(!/^[a-z0-9.-]+$/.test(out.authDomain))throw new Error('El authDomain no es válido.');
+  return out;
+}
 
 const CK = 'bioflow_cloud1';
 const CHUNK = 700 * 1024;
@@ -11530,7 +11547,7 @@ let ui={view:null,msg:'',err:'',busy:false,recovery:null,remoteHead:null,remoteD
 function cfg(){
   const t=window.__BF_EMULATOR__;
   if(t&&typeof t==='object')return{apiKey:'demo-key',authDomain:'demo-bioflow.firebaseapp.com',projectId:t.projectId||'demo-bioflow',appId:'1:0:web:0'};
-  return FIREBASE_CONFIG;
+  return readFbCfg();
 }
 const configured = () => !!(cfg()&&cfg().apiKey&&cfg().projectId);
 
@@ -11882,7 +11899,11 @@ function modalHtml(){
   const icon={login:'user',signup:'user',reset:'mail',unverified:'mail',setup:'key',showRecovery:'key',locked:'lock',recovery:'key',account:'cloud',changeKey:'key',delete:'trash',conflict:'alert',unconfigured:'cloud',exportEnc:'lock',importEnc:'lock'}[v];
   let body='';
   if(v==='unconfigured'){
-    body=`<p class="bfc-p">La cuenta en la nube todavía no está activada en esta versión de BioFlow: falta conectar el proyecto de Firebase. Tus datos siguen guardándose en este equipo y en el archivo vinculado.</p>`;
+    body=`<p class="bfc-p">Para usar la cuenta en la nube, conecta este equipo con tu proyecto de Firebase. Pega el bloque <b>firebaseConfig</b> de la consola de Firebase (Configuración del proyecto › Tus apps). Se guarda sólo en este equipo, nunca en GitHub.</p>
+      <div class="mfld"><label class="mlbl" for="bfcCfg">Configuración de Firebase</label><textarea class="minp bfc-in bfc-cfg" id="bfcCfg" rows="7" spellcheck="false" autocomplete="off" placeholder="const firebaseConfig = {&#10;  apiKey: &quot;…&quot;,&#10;  authDomain: &quot;…&quot;,&#10;  projectId: &quot;…&quot;,&#10;  …&#10;};"></textarea></div>
+      ${errBox()}
+      <div class="bfc-acts"><button class="btn btn-p" ${dis()} onclick="BFCloud.ui.saveCfg()">${ic('cloud',16)} Conectar</button></div>
+      <p class="bfc-p bfc-note">Tus datos siguen guardándose en este equipo y en el archivo vinculado, como hasta ahora.</p>`;
   }else if(v==='login'){
     body=`<p class="bfc-p">Con tu cuenta, tus datos se sincronizan cifrados entre tus equipos. Se cifran aquí antes de enviarse: nadie más puede leerlos.</p>
       ${field('bfcEmail','Correo electrónico','email','autocomplete="username" inputmode="email"')}
@@ -12022,6 +12043,19 @@ const _errText=errText;
 errText=function(e){const m=e&&e.message||'';if(/^(La |Las |Escribe |Introduce )/.test(m))return m;return _errText(e);};
 
 const UI={
+  saveCfg(){
+    try{const c=parseFbCfg(val('bfcCfg'));localStorage.setItem(FBK,JSON.stringify(c));}
+    catch(e){ui.err=e&&e.message?e.message:'No se pudo guardar la configuración.';paintModal(true);return;}
+    status='signedout';ui.view=null;ui.err='';ui.msg='Equipo conectado. Ya puedes iniciar sesión o crear tu cuenta.';
+    paintModal(true);paintBadge();
+    if(!auth)initFirebase().then(()=>paintModal(true)).catch(e=>{ui.err=errText(e);paintModal(true);});
+  },
+  forgetCfg(){
+    if(user)return;
+    try{localStorage.removeItem(FBK);}catch(_){}
+    status='unconfigured';toast('Configuración de Firebase quitada de este equipo.',{icon:'circle-check'});
+    if(typeof renderMain==='function')renderMain();
+  },
   go(v){ui.view=v;ui.err='';ui.msg='';paintModal(true);},
   close(){modalOpen=false;ui.view=null;closeModal();const f=ui.after,ok=!!ui.exportedOk;ui.after=null;ui.exportedOk=false;if(typeof f==='function')f(ok);},
   login(){return act(async()=>{await initFirebase();const em=val('bfcEmail').trim(),pw=val('bfcPass');if(!em||!pw)throw new Error('Escribe tu correo y tu contraseña.');pendingPass=pw;await sdk.signInWithEmailAndPassword(auth,em,pw);ui.view=null;});},
@@ -12117,14 +12151,15 @@ function pickEncryptedFile(){
 /* ── Panel en Configuración ── */
 function panel(){
   const signed=!!user;
-  const txt=GUEST?'No disponible en modo invitado.':!configured()?'Pendiente de activar en esta versión.':signed?`${esc(user.email||'')} · ${esc(statusText())}`:'Inicia sesión para sincronizar tus datos cifrados entre equipos.';
+  const txt=GUEST?'No disponible en modo invitado.':!configured()?'Conecta este equipo con tu proyecto de Firebase para usarla.':signed?`${esc(user.email||'')} · ${esc(statusText())}`:'Inicia sesión para sincronizar tus datos cifrados entre equipos.';
   const guestRow=GUEST
     ?`<div class="cfg-row"><div class="cfg-txt"><b>Modo invitado activo</b><span>Nada se guarda en este equipo; al cerrar se borra todo lo de esta sesión.</span></div><button class="btn btn-p sm" onclick="guestDialog('info')">${ic('user',15)} Exportar o salir</button></div>`
     :`<div class="cfg-row"><div class="cfg-txt"><b>Modo invitado</b><span>Para que otra persona use BioFlow sin cuenta: empieza vacío y se borra al cerrar. Tus datos no se tocan.</span></div><button class="btn btn-g sm" onclick="guestEnterAsk()">${ic('user',15)} Entrar como invitado</button></div>`;
   return {id:'nube',icon:'cloud',title:'Cuenta y nube',desc:'Cuenta con datos cifrados y sincronizados entre equipos, y modo invitado.',
     badge:`<span class="notif-chip${status==='ready'?' on':''}" id="bfCloudBadge">${esc(statusText())}</span>`,
     body:`
-      <div class="cfg-row"><div class="cfg-txt"><b>Cuenta BioFlow</b><span class="bfc-break">${txt}</span></div>${GUEST?'':`<button class="btn ${signed?'btn-g':'btn-p'} sm" onclick="BFCloud.open()">${ic(signed?'cloud':'user',15)} ${signed?'Gestionar':'Iniciar sesión'}</button>`}</div>
+      <div class="cfg-row"><div class="cfg-txt"><b>Cuenta BioFlow</b><span class="bfc-break">${txt}</span></div>${GUEST?'':`<button class="btn ${signed?'btn-g':'btn-p'} sm" onclick="BFCloud.open()">${ic(signed?'cloud':'user',15)} ${signed?'Gestionar':configured()?'Iniciar sesión':'Conectar'}</button>`}</div>
+      ${!GUEST&&configured()&&!signed?`<div class="cfg-row"><div class="cfg-txt"><b>Proyecto de Firebase</b><span class="bfc-break">${esc(cfg().projectId||'')} · guardado sólo en este equipo</span></div><button class="btn btn-g sm" onclick="BFCloud.ui.forgetCfg()">${ic('x',15)} Quitar</button></div>`:''}
       ${guestRow}
       <div class="cfg-row"><div class="cfg-txt"><b>Cifrado de extremo a extremo</b><span>AES-256-GCM. Los datos se cifran en este equipo antes de subirse; ni Google ni nadie con acceso a la base de datos puede leerlos.</span></div></div>
       <div class="cfg-row"><div class="cfg-txt"><b>Exportar copia cifrada</b><span>Archivo .bioflow protegido con contraseña, para guardarlo o llevarlo a otro equipo.</span></div><button class="btn btn-g sm" onclick="BFCloud.exportEncrypted()">${ic('download',15)} Exportar</button></div>

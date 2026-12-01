@@ -1,0 +1,3 @@
+#!/bin/sh
+# Impide hacer commit de credenciales, configuración de Firebase o datos.
+exec node tools/check-secrets.mjs --staged

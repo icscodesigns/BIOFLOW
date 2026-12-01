@@ -1,9 +1,28 @@
+# Datos del usuario (nunca al repositorio)
 /bioflow-datos.json
+*.bioflow
+/BioFlow-anterior.html
 /Generar-BioFlow-instalador.bat
+
+# Credenciales y configuración del proyecto de Firebase (sólo en cada equipo)
+firebase-config*.json
+.firebaserc
+google-services.json
+*service-account*.json
+*-firebase-adminsdk-*.json
+credentials*.json
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+*.cer
+
+# Compilación, dependencias y registros
 /node_modules/
 /dist/
+/dist-next/
 /test-results/
 /.firebase/
 *.log
-firebase-debug.log
-firestore-debug.log
