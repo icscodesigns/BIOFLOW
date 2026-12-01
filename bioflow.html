@@ -11474,7 +11474,7 @@ load();
    Si falta (null), la app permite pegarla o elegir el archivo una vez en cada
    equipo, y se guarda sólo en ese equipo (clave FBK de localStorage), que
    también sirve para usar otro proyecto. */
-const FIREBASE_CONFIG = null;
+const FIREBASE_CONFIG = {apiKey:'AIzaSyDwK5AUdDBWfaF-U7UwG9olBVtHux0sgRE',authDomain:'smartflow-d1304.firebaseapp.com',projectId:'smartflow-d1304',storageBucket:'smartflow-d1304.firebasestorage.app',messagingSenderId:'813895982754',appId:'1:813895982754:web:6110e0411f476963d341fb'};
 const FBK = 'bioflow_fbcfg1';
 const FB_FIELDS = ['apiKey','authDomain','projectId','storageBucket','messagingSenderId','appId'];
 function readFbCfg(){try{const o=JSON.parse(localStorage.getItem(FBK)||'null');return o&&typeof o==='object'?o:null;}catch(_){return null;}}
