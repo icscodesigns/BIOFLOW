@@ -1,5 +1,5 @@
 'use strict';
-/* BioFlow · proceso principal de Electron.
+/* SmartFlow · proceso principal de Electron.
    - Ventana única, segura (contextIsolation + sandbox) y que se muestra cuando
      ya está pintada, para que el arranque se vea instantáneo.
    - Puente mínimo con el sistema de archivos (window.desktop, ver preload.js).
@@ -14,6 +14,10 @@ const SMOKE = process.argv.find(a => a.startsWith('--smoke-test'));
 const SMOKE_UPDATE = process.argv.find(a => a.startsWith('--smoke-update='));
 
 app.setAppUserModelId('com.bioflow.lab');
+
+/* La app se llamaba BioFlow. Los datos (configuración, almacenamiento local y
+   copias) siguen en la carpeta de siempre aunque el nombre visible cambie. */
+app.setPath('userData', path.join(app.getPath('appData'), 'BioFlow'));
 
 /* Una sola instancia: abrir otra vez el acceso directo trae la ventana al frente. */
 if (!SMOKE && !SMOKE_UPDATE && !app.requestSingleInstanceLock()) {
@@ -85,7 +89,7 @@ function createWindow() {
     minHeight: 420,
     show: false,
     backgroundColor: '#f4f6f8',
-    title: 'BioFlow',
+    title: 'SmartFlow',
     icon: path.join(__dirname, 'favicon.png'),
     autoHideMenuBar: true,
     webPreferences: {
@@ -145,7 +149,7 @@ function hardenSession() {
 }
 
 /* ── Puente de archivos ── */
-const JSON_FILTER = [{ name: 'Datos BioFlow', extensions: ['json'] }];
+const JSON_FILTER = [{ name: 'Datos SmartFlow', extensions: ['json'] }];
 function defaultDir() {
   if (config.dataFile) return path.dirname(config.dataFile);
   return app.getPath('documents');
@@ -217,7 +221,7 @@ const SAVE_FILTERS = {
   xlsx: [{ name: 'Excel', extensions: ['xlsx'] }],
   png: [{ name: 'Imagen PNG', extensions: ['png'] }],
   ics: [{ name: 'Calendario', extensions: ['ics'] }],
-  bioflow: [{ name: 'Copia cifrada de BioFlow', extensions: ['bioflow'] }]
+  bioflow: [{ name: 'Copia cifrada de SmartFlow', extensions: ['bioflow'] }]
 };
 async function askSavePath(name, ext) {
   const r = await dialog.showSaveDialog(win, {

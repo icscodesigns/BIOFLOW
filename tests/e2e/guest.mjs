@@ -45,7 +45,7 @@ async function noOverflow(p, label, sel) {
   await p.setViewportSize({ width: 1366, height: 800 });
 }
 
-console.log('BioFlow · simulación del modo invitado');
+console.log('SmartFlow · simulación del modo invitado');
 const browser = await chromium.launch();
 const ctx = await browser.newContext({ viewport: { width: 1366, height: 800 }, acceptDownloads: true });
 const p = await ctx.newPage();
