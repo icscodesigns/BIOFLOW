@@ -112,8 +112,8 @@ jobs:
           $from = (Get-ItemProperty $env:UNINSTKEY).DisplayVersion
           # Versión siguiente, compilada aparte y servida en local como si fuera GitHub.
           $html = Get-Content bioflow.html -Raw
-          $m = [regex]::Match($html, "const APP_VERSION='(\d+)\.(\d+)'")
-          $next = "$($m.Groups[1].Value).$([int]$m.Groups[2].Value + 1)"
+          $m = [regex]::Match($html, "const APP_VERSION='(\d+)\.(\d+)\.(\d+)'")
+          $next = "$($m.Groups[1].Value).$($m.Groups[2].Value).$([int]$m.Groups[3].Value + 1)"
           $html = $html.Replace($m.Value, "const APP_VERSION='$next'")
           [IO.File]::WriteAllText("$PWD\bioflow.html", $html)
           npm run version:sync

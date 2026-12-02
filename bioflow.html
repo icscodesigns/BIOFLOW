@@ -3907,7 +3907,7 @@ function ic(n,s,cls){s=s||20;cls=cls?' '+cls:'';return `<svg class="ic${cls}" wi
 /* ════════ STORAGE ════════ */
 /* Versión de la app: el único sitio donde vive. Sube 0.1 con cada commit, de
    vX.0 a vX.20; tras vX.20 viene v(X+1).0. */
-const APP_VERSION='3.14';
+const APP_VERSION='4.0.0';
 const SK='bioflow_merged1';
 /* Las imágenes (S.assets, la mayor parte del peso: logos y capturas de los
    informes) se guardan en su propia clave. Así cada guardado escribe sólo el
@@ -4776,8 +4776,9 @@ const UPD_RAW=`https://raw.githubusercontent.com/${UPD_REPO}/main/bioflow.html`;
 const UPD_API=`https://api.github.com/repos/${UPD_REPO}`;
 const UPD_EVERY=12*3600e3;  // con la app abierta, se vuelve a mirar cada 12 h
 let UPD={state:'idle',remote:null,html:null,notes:[],exe:null,err:''};
-function verParse(v){const m=/^v?(\d+)\.(\d+)/.exec(String(v||'').trim());return m?[+m[1],+m[2]]:null;}
-function verCmp(a,b){const x=verParse(a),y=verParse(b);if(!x||!y)return 0;return x[0]-y[0]||x[1]-y[1];}
+/* Versiones X.Y.Z (las antiguas X.Y cuentan como X.Y.0). */
+function verParse(v){const m=/^v?(\d+)\.(\d+)(?:\.(\d+))?/.exec(String(v||'').trim());return m?[+m[1],+m[2],+(m[3]||0)]:null;}
+function verCmp(a,b){const x=verParse(a),y=verParse(b);if(!x||!y)return 0;return x[0]-y[0]||x[1]-y[1]||x[2]-y[2];}
 function updAvailable(){return UPD.state==='available'&&UPD.remote&&verCmp(UPD.remote,APP_VERSION)>0;}
 async function updFetch(url,type){
   const r=await fetch(url,{cache:'no-store',headers:type==='json'?{Accept:'application/vnd.github+json'}:{}});
