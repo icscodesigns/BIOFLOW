@@ -2624,13 +2624,12 @@ table.cy-tree{width:100%;border-collapse:collapse;font-size:13.5px}
       <div class="av-panel" id="avPanel" role="dialog" aria-label="Avisos"></div>
     </div>
     <button class="pill-btn" id="fbBtn" onclick="openNotes()" title="Notas"></button>
-    <button class="pill-btn" id="fileBtn" onclick="fileBtnClick()" title="Vincular un archivo de la carpeta para guardar/cargar automáticamente"></button>
+    <!-- Sin botón «Vincular» en la barra superior: el archivo de datos se vincula desde Configuración. -->
     <button class="pill-btn" id="thBtn" onclick="toggleTheme()"></button>
     <div class="bar-more-wrap" id="barMoreWrap">
       <button class="icon-btn" id="barMore" onclick="toggleBarMenu(event)" title="Más opciones" aria-label="Más opciones"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></button>
       <div class="bar-menu" id="barMenu">
         <button onclick="openNotes();closeBarMenu()"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H8l-4 4V5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2z"/></svg><span>Notas</span><span class="bar-menu-n" id="fbMenuN"></span></button>
-        <button onclick="fileBtnClick();closeBarMenu()"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 14.5l5-5"/><path d="M11 7l1.2-1.2a3.7 3.7 0 0 1 5.2 5.2L16.2 12"/><path d="M13 17l-1.2 1.2a3.7 3.7 0 0 1-5.2-5.2L7.8 12"/></svg><span>Vincular archivo</span></button>
         <button onclick="toggleTheme();closeBarMenu()"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg><span>Cambiar tema</span></button>
       </div>
     </div>
@@ -3864,7 +3863,7 @@ function ic(n,s,cls){s=s||20;cls=cls?' '+cls:'';return `<svg class="ic${cls}" wi
 /* ════════ STORAGE ════════ */
 /* Versión de la app: el único sitio donde vive. Sube 0.1 con cada commit, de
    vX.0 a vX.20; tras vX.20 viene v(X+1).0. */
-const APP_VERSION='3.12';
+const APP_VERSION='3.13';
 const SK='bioflow_merged1';
 /* Las imágenes (S.assets, la mayor parte del peso: logos y capturas de los
    informes) se guardan en su propia clave. Así cada guardado escribe sólo el
