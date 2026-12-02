@@ -156,6 +156,18 @@ await step('entrar como invitado desde la primera pantalla', async () => {
   await G.ctx.close();
 });
 
+await step('con la sesión iniciada, sincronizar en Configuración no hace parpadear la página', async () => {
+  await A.page.evaluate(() => { setArea('config'); try { cfgOpenPanel('nube'); } catch (_) {} });
+  await A.page.waitForTimeout(600);
+  await A.page.evaluate(() => { window.__views = []; document.addEventListener('animationstart', e => { if (['viewIn', 'vtIn', 'fov', 'sup'].includes(e.animationName)) window.__views.push(e.animationName); }, true); });
+  for (let i = 0; i < 3; i++) {
+    await A.page.evaluate(() => window.dispatchEvent(new Event('focus')));
+    await waitStatus(A.page, 'ready');
+    await A.page.waitForTimeout(300);
+  }
+  assert.deepEqual(await A.page.evaluate(() => window.__views), []);
+});
+
 await step('sin errores de JavaScript', async () => { assert.deepEqual(A.errors, []); });
 
 await browser.close();

@@ -2369,6 +2369,7 @@ body.dnd-active,body.dnd-active *{cursor:grabbing!important;user-select:none;-we
 /* ════════ 18 · MOVIMIENTO ════════ */
 .scroll>.wrap{animation:viewIn .3s var(--ease-out)}
 .scroll>.wrap.quiet{animation:none}
+#mroot.m-keep .modal-ov,#mroot.m-keep .mwrap,#mroot.m-keep .modal{animation:none}
 .st-num{display:inline-grid;place-items:center;min-width:22px;height:22px;border-radius:7px;background:var(--ac,#12A793);color:#fff;font-size:12px;font-weight:800;margin-right:9px;vertical-align:2px}
 .st-ed .rp-rowacts .sc-ibtn{display:inline-flex}
 /* Mix: textos a la izquierda y cifras centradas; la cabecera arranca donde el
@@ -3863,7 +3864,7 @@ function ic(n,s,cls){s=s||20;cls=cls?' '+cls:'';return `<svg class="ic${cls}" wi
 /* ════════ STORAGE ════════ */
 /* Versión de la app: el único sitio donde vive. Sube 0.1 con cada commit, de
    vX.0 a vX.20; tras vX.20 viene v(X+1).0. */
-const APP_VERSION='3.11';
+const APP_VERSION='3.12';
 const SK='bioflow_merged1';
 /* Las imágenes (S.assets, la mayor parte del peso: logos y capturas de los
    informes) se guardan en su propia clave. Así cada guardado escribe sólo el
@@ -4176,7 +4177,7 @@ function renderAll(){
   if(side){let on=false;[...side.children].forEach(ch=>{if(ch.classList.contains('side-div')){on=true;return;}if(on&&!ch.classList.contains('side-bot'))ch.classList.add('vt-side');});}
 }
 /* Redibuja Configuración en el sitio, sin saltar al principio de la página. */
-function refreshConfig(){const c=scrollEl();if(!c||V.area!=='config')return;const t=c.scrollTop;renderConfig(c);c.scrollTop=t;}
+function refreshConfig(){const c=scrollEl();if(!c||V.area!=='config')return;const t=c.scrollTop;renderConfig(c);quietIfSame(c);c.scrollTop=t;}
 /* Tras cambiar un ajuste: si estamos en Configuración se redibuja allí; si no,
    se redibuja la vista actual (la matriz de fenotipos, por ejemplo). */
 function settingsChanged(){if(V.area==='config')refreshConfig();else renderMain();}
@@ -4212,8 +4213,15 @@ function renderSide(){
 }
 
 let _openRid=null;
+/* La animación de entrada de la vista sólo se ve al cambiar de pantalla. Si se
+   redibuja la misma (guardar, deshacer, un ajuste, datos llegados de la nube)
+   se marca como «quiet»: antes cada redibujo la hacía parpadear. */
+let _viewKey=null;
+function viewKey(){return [V.area,V.page,V.pid,V.rpage,V.rid,V.stpage,V.stid,V.fpage,V.fsid].join('|');}
+function quietIfSame(c){const k=viewKey(),same=k===_viewKey;_viewKey=k;if(same){const w=c.firstElementChild;if(w)w.classList.add('quiet');}return same;}
 function renderMain(){
   const c=scrollEl();if(!c)return;
+  const top=c.scrollTop;
   try{menuClose();}catch(_){}
   /* Salir del informe ya no confirma nada: el texto en violeta sólo pasa a negro
      cuando se pulsa «Confirmar cambios». */
@@ -4226,7 +4234,8 @@ function renderMain(){
   else if(V.area==='reports')renderReports(c);
   else if(V.area==='config')renderConfig(c);
   else{ if(V.page==='proj')renderProj(c); else if(V.page==='all')renderAllSamples(c); else renderHome(c); }
-  c.scrollTop=0;updateBarShadow();renderAgendaRail();
+  /* En la misma pantalla se conserva la posición: antes saltaba al principio. */
+  c.scrollTop=quietIfSame(c)?top:0;updateBarShadow();renderAgendaRail();
 }
 function goHome(){V.area='projects';S.area='projects';V.page='home';V.pid=null;V.sid=null;V.filter='all';V.sort='recent';V.q='';S.lastPid=null;save();closeDrawer();if(isMobile()&&!S.sideOff){S.sideOff=true;applySide();}renderAll();}
 
@@ -4546,6 +4555,17 @@ function resetSample(pid,sid){
 }
 
 /* ════════ MODALS ════════ */
+/* Si un diálogo abierto se vuelve a pintar (se sustituye su contenido de una
+   vez), no se repite su animación de entrada: sólo se anima al abrirse. */
+(function keepModalStill(){
+  const root=document.getElementById('mroot');if(!root||!window.MutationObserver)return;
+  new MutationObserver(ms=>{
+    let removed=false,added=false;
+    for(const m of ms){if(m.removedNodes.length)removed=true;if(m.addedNodes.length)added=true;}
+    if(!root.firstElementChild){root.classList.remove('m-keep');return;}
+    if(added)root.classList.toggle('m-keep',removed);
+  }).observe(root,{childList:true});
+})();
 function closeModal(){try{menuClose();}catch(_){}document.getElementById('mroot').innerHTML='';}
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){if(document.getElementById('mroot').innerHTML){closeModal();}else if(document.getElementById('drawerRoot').innerHTML){closeDrawer();}return;}
@@ -11828,7 +11848,9 @@ async function pull(head,remote){
     applyCombined(data);
     try{migrateProjects();}catch(_){}
     save();
+    const sc=document.getElementById('scroll'),top=sc?sc.scrollTop:0;
     try{renderAll();updateFileBtn();updateFbBtn();}catch(_){}
+    if(sc)sc.scrollTop=top;
   }finally{applying=false;}
   st.rev=head.rev;st.dirty=false;st.lastSync=new Date().toISOString();saveSt();
 }
