@@ -218,6 +218,50 @@
   --common-bg:#E9EDF3;--common-tx:#5F6B7C;
 }
 
+/* ── SmartFlow: azul marino y turquesa del logotipo (#183E87 → #15AA9E).
+   Los tonos de texto y acento están oscurecidos para mantener contraste AA
+   sobre blanco; el degradado del logo se reserva para el elemento activo
+   del panel lateral y los botones principales. ── */
+[data-theme=smartflow]{
+  --bg:#EDF3F7;--sf:#FFFFFF;--sf2:#F1F6F9;--sf3:#E1EBF1;--sf-hi:#F8FBFC;
+  --bd:rgba(19,45,92,.10);--bd2:rgba(19,45,92,.16);--bd3:rgba(19,45,92,.27);
+  --tx:#0E1C36;--tx2:rgba(20,40,76,.78);--tx3:rgba(20,40,76,.70);
+
+  --ac:#0E766F;--ac-h:#0B625C;--acl:#E0F3F0;--act:#0A5752;
+  --dn-bg:#E0F3F0;--dn-bd:rgba(21,170,158,.36);--dn-tx:#0A5752;
+  --pd-bg:#E6EDF3;--pd-bd:rgba(19,45,92,.12);--pd-tx:#56667D;
+  --pr-bg:#FCF2DF;--pr-bd:rgba(200,136,32,.34);--pr-tx:#7E5210;
+  --dg:#CC332F;--dg-bg:#FDECEB;--dg-bd:rgba(204,51,47,.26);
+
+  --nd:#FFFFFF;--nd-bd:rgba(19,45,92,.11);
+  --nd-sh:0 .5px 1px rgba(19,45,92,.07),0 2px 6px -2px rgba(19,45,92,.12);
+  --nd-shh:0 6px 20px -6px rgba(19,45,92,.22),0 0 0 1px var(--ac);
+  --eg:#AFC0CF;
+
+  --chrome:#FAFCFD;--chrome-solid:#FAFCFD;
+  --sb:#E4EEF4;--sb-solid:#E4EEF4;--sb-bd:rgba(19,45,92,.10);
+  --sb-tx:#1F3557;--sb-ac:#FFFFFF;--sb-on:linear-gradient(110deg,#183E87,#0E766F);--sb-hv:rgba(24,62,135,.07);
+
+  --ov:rgba(8,20,44,.36);
+  --tp:rgba(16,34,68,.96);--tp-tx:#F1F6FB;
+  --foc:rgba(21,170,158,.32);
+  --grid:rgba(19,45,92,.07);
+
+  --shadow-card:0 .5px 1px rgba(19,45,92,.06),0 2px 5px -2px rgba(19,45,92,.08);
+  --shadow-hover:0 4px 10px -3px rgba(19,45,92,.14),0 12px 28px -12px rgba(19,45,92,.20);
+  --shadow-pop:0 0 0 .5px rgba(19,45,92,.10),0 12px 28px -6px rgba(19,45,92,.24),0 32px 64px -20px rgba(19,45,92,.28);
+  --glow:0 1px 2px rgba(19,45,92,.16);
+  --glow-strong:0 4px 12px -3px rgba(21,170,158,.45);
+  --hl-bd:rgba(21,170,158,.48);
+  --pri-1:#117C78;--pri-2:#1A4A8E;--pri-tx:#fff;--on-ac:#fff;--on-dg:#fff;
+  --raise:inset 0 1px 0 rgba(255,255,255,.65);
+
+  --violet:#7A4FD6;--violet-bg:#F0EAFC;--violet-tx:#5730AD;
+  --diff-bg:#F0EAFC;--diff-tx:#5730AD;--diff-bd:rgba(122,79,214,.30);
+  --diff-solid:#7A4FD6;--diff-on:#fff;--diff-col-strong:rgba(122,79,214,.12);
+  --common-bg:#E6EDF3;--common-tx:#56667D;
+}
+
 /* ── Sepia: papel cálido, pensado para sesiones largas de lectura ── */
 [data-theme=sepia]{
   --bg:#F3EDE1;--sf:#FBF7EF;--sf2:#F5EFE3;--sf3:#EAE1D0;--sf-hi:#FDFAF4;
@@ -3863,7 +3907,7 @@ function ic(n,s,cls){s=s||20;cls=cls?' '+cls:'';return `<svg class="ic${cls}" wi
 /* ════════ STORAGE ════════ */
 /* Versión de la app: el único sitio donde vive. Sube 0.1 con cada commit, de
    vX.0 a vX.20; tras vX.20 viene v(X+1).0. */
-const APP_VERSION='3.13';
+const APP_VERSION='3.14';
 const SK='bioflow_merged1';
 /* Las imágenes (S.assets, la mayor parte del peso: logos y capturas de los
    informes) se guardan en su propia clave. Así cada guardado escribe sólo el
@@ -4076,6 +4120,7 @@ function ring(pct,size,stroke){
    «sw» son los tres colores de la muestra que se ve en Configuración. */
 const THEMES=[
   {id:'light',   name:'Claro',          desc:'Gris cálido del sistema con tarjetas blancas.', dark:false, sw:['#F0F0F3','#FFFFFF','#0E9E8A']},
+  {id:'smartflow',name:'SmartFlow',     desc:'Azul y turquesa del logotipo.',                 dark:false, sw:['#EDF3F7','#183E87','#15AA9E']},
   {id:'paper',   name:'Papel',          desc:'Blanco puro de extremo a extremo, sin grises.', dark:false, sw:['#FFFFFF','#FAFAFA','#0C8E7C']},
   {id:'frost',   name:'Nieve',          desc:'Base clara con acento azul.',                   dark:false, sw:['#F5F7FA','#FFFFFF','#1F6FD0']},
   {id:'sepia',   name:'Sepia',          desc:'Papel cálido para sesiones largas.',            dark:false, sw:['#F3EDE1','#FBF7EF','#9A5B21']},
