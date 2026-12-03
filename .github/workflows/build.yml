@@ -165,18 +165,30 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: ¿Versión ya publicada?
-        id: ver
+      - name: Publicar Release con el instalador
+        # Se compila sin publicar y se sube con gh: instalador, latest.yml y
+        # blockmap. Sin latest.yml las apps instaladas no ven la versión, así
+        # que si la Release ya existe pero le falta algo, se completa.
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           $v = node tools/sync-version.mjs
-          "version=$v" | Out-File -Append $env:GITHUB_OUTPUT
-          gh release view "v$v" --repo $env:GITHUB_REPOSITORY 2>$null
-          if ($LASTEXITCODE -eq 0) { "exists=true" | Out-File -Append $env:GITHUB_OUTPUT } else { "exists=false" | Out-File -Append $env:GITHUB_OUTPUT }
-          exit 0
-      - name: Publicar Release con el instalador
-        if: steps.ver.outputs.exists == 'false'
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: npx electron-builder --win nsis --publish always
+          $tag = "v$v"
+          $names = @()
+          $json = gh release view $tag --repo $env:GITHUB_REPOSITORY --json assets 2>$null
+          $exists = $LASTEXITCODE -eq 0
+          if ($exists) { $names = ($json | ConvertFrom-Json).assets | ForEach-Object { $_.name } }
+          $need = @("SmartFlow-Setup-$v.exe", "SmartFlow-Setup-$v.exe.blockmap", 'latest.yml')
+          $missing = $need | Where-Object { $names -notcontains $_ }
+          if (-not $missing) { Write-Host "$tag ya está publicada y completa"; exit 0 }
+          npm run dist
+          if ($LASTEXITCODE -ne 0) { throw 'No se pudo compilar el instalador' }
+          $files = $need | ForEach-Object { Join-Path dist $_ }
+          foreach ($f in $files) { if (-not (Test-Path $f)) { throw "Falta $f" } }
+          if ($exists) {
+            gh release upload $tag @files --clobber --repo $env:GITHUB_REPOSITORY
+          } else {
+            gh release create $tag @files --repo $env:GITHUB_REPOSITORY --title "SmartFlow $v" --notes "SmartFlow $v" --latest
+          }
+          if ($LASTEXITCODE -ne 0) { throw 'No se pudo publicar la Release' }
+          gh release view $tag --repo $env:GITHUB_REPOSITORY --json assets --jq '.assets[].name'
