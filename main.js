@@ -16,8 +16,9 @@ const SMOKE_UPDATE = process.argv.find(a => a.startsWith('--smoke-update='));
 app.setAppUserModelId('com.bioflow.lab');
 
 /* La app se llamaba BioFlow. Los datos (configuración, almacenamiento local y
-   copias) siguen en la carpeta de siempre aunque el nombre visible cambie. */
-app.setPath('userData', path.join(app.getPath('appData'), 'BioFlow'));
+   copias) siguen en la carpeta de siempre aunque el nombre visible cambie.
+   Si se indica --user-data-dir (las simulaciones lo usan), manda esa carpeta. */
+if (!app.commandLine.hasSwitch('user-data-dir')) app.setPath('userData', path.join(app.getPath('appData'), 'BioFlow'));
 
 /* Una sola instancia: abrir otra vez el acceso directo trae la ventana al frente. */
 if (!SMOKE && !SMOKE_UPDATE && !app.requestSingleInstanceLock()) {

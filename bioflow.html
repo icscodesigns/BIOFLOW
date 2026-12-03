@@ -3905,9 +3905,10 @@ const ICONS={
 function ic(n,s,cls){s=s||20;cls=cls?' '+cls:'';return `<svg class="ic${cls}" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[n]||''}</svg>`;}
 
 /* ════════ STORAGE ════════ */
-/* Versión de la app: el único sitio donde vive. Sube 0.1 con cada commit, de
-   vX.0 a vX.20; tras vX.20 viene v(X+1).0. */
-const APP_VERSION='4.0.0';
+/* Versión de la app: el único sitio donde vive. Formato X.Y.Z: cada commit
+   sube Z en 1; Y y Z van de 0 a 10, y al pasar de 10 vuelven a 0 y suben la
+   cifra de su izquierda (3.2.10 → 3.3.0; 3.10.10 → 4.0.0). */
+const APP_VERSION='4.0.1';
 const SK='bioflow_merged1';
 /* Las imágenes (S.assets, la mayor parte del peso: logos y capturas de los
    informes) se guardan en su propia clave. Así cada guardado escribe sólo el
@@ -4219,6 +4220,31 @@ function renderAll(){
   const nv=sc.firstElementChild;if(nv)nv.classList.add('vt-in');
   const side=document.getElementById('sideIn');
   if(side){let on=false;[...side.children].forEach(ch=>{if(ch.classList.contains('side-div')){on=true;return;}if(on&&!ch.classList.contains('side-bot'))ch.classList.add('vt-side');});}
+}
+/* Lleva el contenido de «el» al del HTML dado tocando sólo lo que cambia: los
+   nodos que siguen igual no se recrean, así no se pierde el foco, el resaltado
+   bajo el ratón ni el texto que se está escribiendo, y nada vuelve a animarse. */
+function morphInto(el,html){const t=document.createElement('template');t.innerHTML=html;morphKids(el,t.content);}
+function morphKids(a,b){
+  const an=[...a.childNodes],bn=[...b.childNodes];
+  for(let i=0;i<bn.length;i++){if(i<an.length)morphNode(an[i],bn[i]);else a.appendChild(bn[i]);}
+  for(let i=bn.length;i<an.length;i++)an[i].remove();
+}
+function morphNode(x,y){
+  if(x.nodeType!==y.nodeType||x.nodeName!==y.nodeName||(x.nodeType===1&&(x.id||'')!==(y.id||''))){x.replaceWith(y);return;}
+  if(x.nodeType!==1){if(x.nodeValue!==y.nodeValue)x.nodeValue=y.nodeValue;return;}
+  for(const at of [...x.attributes])if(!y.hasAttribute(at.name))x.removeAttribute(at.name);
+  for(const at of y.attributes)if(x.getAttribute(at.name)!==at.value)x.setAttribute(at.name,at.value);
+  const tag=x.nodeName,act=x===document.activeElement;
+  if(tag==='TEXTAREA'){if(!act&&x.value!==y.value)x.value=y.value;return;}
+  morphKids(x,y);
+  if(tag==='INPUT'){
+    if(x.type==='checkbox'||x.type==='radio')x.checked=y.hasAttribute('checked');
+    else if(!act&&x.type!=='file'){const v=y.getAttribute('value')||'';if(x.value!==v)x.value=v;}
+  }else if(tag==='SELECT'&&!act){
+    const o=y.querySelector('option[selected]'),v=o?o.value:(x.options[0]?x.options[0].value:'');
+    if(x.value!==v)x.value=v;
+  }
 }
 /* Redibuja Configuración en el sitio, sin saltar al principio de la página. */
 function refreshConfig(){const c=scrollEl();if(!c||V.area!=='config')return;const t=c.scrollTop;renderConfig(c);quietIfSame(c);c.scrollTop=t;}
@@ -4819,11 +4845,21 @@ function updFromDesktop(s){
     UPD.state='available';UPD.remote=DU.version;S.updLast=new Date().toISOString();saveLocalSoon();
     if(nuevo)updLoadNotes().then(()=>refreshConfig()).catch(()=>{});
   }
-  else if(DU.state==='error'){UPD.state='error';UPD.err='No se pudo descargar la actualización. Se reintentará más tarde.';}
+  else if(DU.state==='error'){UPD.state='error';UPD.err=updErrText(DU.error);}
   if(DU.state==='ready'&&prev!=='ready'&&S.updSkip!==DU.version){
     toast(`SmartFlow v${DU.version} está lista. Se instalará al cerrar la app.`,{icon:'sparkle',actionIcon:'rotate',actionLabel:'Reiniciar ahora',duration:15000,onAction:updInstallDesktop});
   }
   refreshConfig();updSideDot();
+}
+/* Explica en claro por qué falló el actualizador (antes siempre decía «No se
+   pudo contactar con GitHub», aunque el motivo fuera otro). */
+function updErrText(e){
+  e=String(e||'');
+  if(navigator.onLine===false||/INTERNET_DISCONNECTED|NAME_NOT_RESOLVED|ENOTFOUND|EAI_AGAIN|ETIMEDOUT|ECONNRE|ERR_CONNECTION|ERR_NETWORK|ERR_PROXY|ERR_TIMED_OUT/i.test(e))return 'Sin conexión con GitHub. Comprueba la conexión a internet; se reintentará más tarde.';
+  if(/No published versions|Unable to find latest version|Cannot find latest|latest\.yml|\b404\b/i.test(e))return 'Todavía no hay ninguna versión publicada en GitHub para instalar. Se volverá a mirar más tarde.';
+  if(/\b403\b|rate limit/i.test(e))return 'GitHub ha limitado las consultas por un rato. Se reintentará más tarde.';
+  if(/sha512|checksum|signature|ENOSPC|EPERM|EACCES/i.test(e))return 'La actualización no se pudo descargar o comprobar. Se reintentará más tarde.';
+  return 'No se pudo comprobar si hay actualizaciones en GitHub. Se reintentará más tarde.';
 }
 async function updInstallDesktop(){
   if(GUEST&&guestHasData()){guestDialog('update');return;}
@@ -4846,9 +4882,11 @@ function updPanelDesktop(){
     ready:`La v${v} está descargada y lista.`,
     error:`${esc(UPD.err||'Error al actualizar.')} Última comprobación correcta: ${esc(last)}.`
   }[DU.state]||'';
+  /* El motivo técnico queda a mano (pasando el ratón) por si hay que revisarlo. */
+  const errTip=DU.state==='error'&&DU.error?` title="${esc(DU.error)}"`:'';
   const notes=UPD.notes&&UPD.notes.length&&(DU.state==='downloading'||DU.state==='ready')?`<div class="clip-lbl">Novedades</div><ul class="upd-notes">${UPD.notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul>`:'';
   return `
-        <div class="cfg-row"><div class="cfg-txt"><b>Versión instalada: v${esc(APP_VERSION)}</b><span>${status}</span></div><button class="btn btn-g sm" onclick="updCheck(true)" ${DU.state==='checking'||DU.state==='downloading'?'disabled':''}>${ic('rotate',15)} Buscar ahora</button></div>
+        <div class="cfg-row"><div class="cfg-txt"><b>Versión instalada: v${esc(APP_VERSION)}</b><span${errTip}>${status}</span></div><button class="btn btn-g sm" onclick="updCheck(true)" ${DU.state==='checking'||DU.state==='downloading'?'disabled':''}>${ic('rotate',15)} Buscar ahora</button></div>
         ${DU.state==='ready'?`<div class="cfg-row"><div class="cfg-txt"><b>SmartFlow v${v}</b><span>Se instala sola al cerrar la app, o ahora mismo si reinicias. Tus datos se conservan.</span></div><div class="upd-acts"><button class="btn btn-p sm" onclick="updInstallDesktop()">${ic('rotate',15)} Reiniciar y actualizar</button></div></div>`:''}
         ${notes}
         <div class="clip-lbl">Cómo se actualiza</div>
@@ -4867,7 +4905,7 @@ async function updCheck(manual){
     const r=await window.desktop.updater.check().catch(()=>null);
     if(r)updFromDesktop(r);
     if(manual&&r&&(r.state==='latest'||r.state==='dev'))toast(`Tienes la última versión (v${APP_VERSION}).`,{icon:'circle-check'});
-    if(manual&&r&&r.state==='error')toast('No se pudo contactar con GitHub.',{icon:'alert'});
+    if(manual&&r&&r.state==='error')toast(updErrText(r.error),{icon:'alert',duration:8000});
     return;
   }
   if(UPD.state==='checking')return;
@@ -6463,10 +6501,17 @@ function renderConfig(c){
       <div class="cfg-pnl-bd" id="cfgb-${p.id}"><div class="cfg-pnl-in"><div class="cfg-pnl-pad">${p.body}</div></div></div>
     </section>`;
   }).join('');
-  c.innerHTML=`<div class="wrap">
+  /* Si Configuración ya está en pantalla, sólo se cambia lo que difiere (estado
+     de la nube, de las actualizaciones, el tema elegido…). Antes se rehacía
+     entera cada vez —por ejemplo, con cada sincronización con la nube— y
+     parpadeaba: se perdía el resaltado bajo el ratón y el foco. */
+  const w=c.firstElementChild,same=!!(w&&w.classList.contains('cfg-view'));
+  const keep=same?[...w.classList].filter(k=>k==='quiet'||k==='vt-in').map(k=>' '+k).join(''):'';
+  const html=`<div class="wrap cfg-view${keep}">
     <div class="hero"><div><div class="eyebrow">Configuración</div><h1 class="title">Configuración</h1><p class="sub">Datos, copias de seguridad, apariencia, fenotipos y comportamiento de la app.</p></div><span class="cfg-ver" title="Versión de SmartFlow">SmartFlow v${APP_VERSION}</span></div>
     <div class="cfg-pnls">${panels}</div>
   </div>`;
+  if(same)morphInto(c,html);else c.innerHTML=html;
 }
 
 

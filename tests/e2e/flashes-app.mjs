@@ -69,6 +69,32 @@ await step('cambiar un ajuste en Configuración no hace parpadear la página', a
   assert.deepEqual(await anims(() => { refreshConfig(); }), []);
 });
 
+await step('Configuración se actualiza en el sitio: sin recrear la página, sin perder el foco ni el resaltado', async () => {
+  await p.evaluate(() => setArea('config')); await p.waitForTimeout(500);
+  await p.evaluate(() => { cfgOpenPanel('apariencia'); cfgOpenPanel('fenotipos'); }); await p.waitForTimeout(400);
+  await p.evaluate(() => {
+    window.__cfg = { wrap: document.querySelector('#scroll>.wrap'), hd: document.querySelector('#cfgp-apariencia .cfg-pnl-hd'), inp: document.querySelector('#cfgp-fenotipos input.txt-in') };
+    if (window.__cfg.inp) { window.__cfg.inp.focus(); window.__cfg.inp.value = 'escribiendo…'; }
+  });
+  await p.locator('#cfgp-apariencia .cfg-pnl-hd').hover();
+  /* Lo que pasaba a menudo: la nube sincroniza (cada minuto y tras cada cambio) y la comprobación de actualizaciones cambia de estado. */
+  const a = await anims(() => { for (let i = 0; i < 5; i++) { refreshConfig(); settingsChanged(); renderMain(); } UPD.state = 'checking'; refreshConfig(); UPD.state = 'latest'; refreshConfig(); });
+  assert.deepEqual(a, []);
+  const r = await p.evaluate(() => ({
+    wrap: document.querySelector('#scroll>.wrap') === __cfg.wrap,
+    hd: document.querySelector('#cfgp-apariencia .cfg-pnl-hd') === __cfg.hd,
+    hover: __cfg.hd.matches(':hover'),
+    foco: !__cfg.inp || document.activeElement === __cfg.inp,
+    valor: !__cfg.inp || __cfg.inp.value === 'escribiendo…'
+  }));
+  assert.deepEqual(r, { wrap: true, hd: true, hover: true, foco: true, valor: true });
+  /* Y los cambios reales sí se ven. */
+  await p.evaluate(() => { document.activeElement && document.activeElement.blur(); setTheme('sepia'); });
+  assert.equal(await p.evaluate(() => document.querySelector('.theme-card.on b').textContent), 'Sepia');
+  await p.evaluate(() => setTheme('light'));
+  assert.equal(await p.evaluate(() => document.querySelector('.theme-card.on b').textContent), 'Claro');
+});
+
 await step('deshacer y rehacer no hacen parpadear la vista', async () => {
   await p.evaluate(() => openProj('p1')); await p.waitForTimeout(500);
   await p.evaluate(() => { S.projects[0].name = 'Proyecto renombrado'; save(); renderAll(); });

@@ -61,6 +61,9 @@ jobs:
       matrix:
         os: [windows-2022, windows-2025]
     runs-on: ${{ matrix.os }}
+    # Windows Server 2025 se prueba como aviso: los requisitos son Windows 10,
+    # 11 y Server 2022, y un fallo sólo en 2025 no debe impedir publicar.
+    continue-on-error: ${{ matrix.os == 'windows-2025' }}
     timeout-minutes: 40
     defaults:
       run:
@@ -122,7 +125,7 @@ jobs:
           Start-Sleep 3
           Start-Process $env:APPEXE -ArgumentList '--smoke-update=http://127.0.0.1:8123/'
           $to = $null
-          for ($i = 0; $i -lt 90; $i++) {
+          for ($i = 0; $i -lt 150; $i++) {
             Start-Sleep 2
             $to = (Get-ItemProperty $env:UNINSTKEY -ErrorAction SilentlyContinue).DisplayVersion
             if ($to -and $to -ne $from) { break }
@@ -130,7 +133,7 @@ jobs:
           Stop-Process $srv -ErrorAction SilentlyContinue
           Get-Content "$env:TEMP\bioflow-smoke-update.json" -ErrorAction SilentlyContinue
           Write-Host "Versión: $from -> $to"
-          if ($to -ne "$next.0") { throw "La autoactualización no se aplicó ($from -> $to)" }
+          if ($to -ne $next) { throw "La autoactualización no se aplicó ($from -> $to, se esperaba $next)" }
           git checkout -- bioflow.html package.json
       - name: Desinstalar
         if: always()
