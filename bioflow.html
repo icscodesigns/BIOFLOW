@@ -2231,7 +2231,7 @@ body.dnd-active,body.dnd-active *{cursor:grabbing!important;user-select:none;-we
 .rp-feno-mv .sc-ibtn[disabled]{opacity:.28;pointer-events:none}
 .rp-feno-ta{flex:1;background:var(--sf);border:1px solid var(--bd2);border-radius:var(--r-xs);padding:6px 8px;font-size:12.5px;line-height:1.5;color:var(--tx);resize:none;font-family:inherit;overflow:hidden}
 .rp-feno-ta:focus{outline:none;border-color:var(--ac);background:var(--sf);box-shadow:0 0 0 3px var(--foc)}
-.rp-feno-ta.rp-unconf,.minp.rp-unconf{border-color:var(--violet)}
+.rp-feno-ta.rp-unconf,.minp.rp-unconf,.rp-feno-cm.rp-unconf{border-color:var(--violet)}
 .rp-unconf::placeholder{color:var(--tx3)}
 .rp-confirm{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .rp-feno-line{position:relative;padding-right:30px}
@@ -2239,6 +2239,25 @@ body.dnd-active,body.dnd-active *{cursor:grabbing!important;user-select:none;-we
 .rp-feno-reset{flex-shrink:0}
 .rp-clear{color:var(--tx2)}
 .rp-clear:hover{color:var(--dg);background:var(--dg-bg)}
+
+/* Inmunofenotipo flotante: panel a demanda que se arrastra y redimensiona sin perder el sitio en el informe */
+.feno-stub{display:flex;align-items:center;gap:10px;flex-wrap:wrap;color:var(--tx2);font-size:12.5px}
+.feno-float{position:fixed;z-index:39;display:flex;flex-direction:column;background:var(--sf);border:1px solid var(--ac);border-radius:var(--r-m);box-shadow:var(--shadow-card),0 14px 40px rgba(0,0,0,.28);overflow:hidden;resize:both;min-width:280px;min-height:110px;}
+.feno-float.min{resize:none;min-height:0;height:auto!important}
+.feno-float.min .ff-body{display:none}
+.ff-head{display:flex;align-items:center;gap:6px;padding:7px 8px 7px 12px;background:var(--acl);color:var(--act,var(--tx));cursor:grab;user-select:none;touch-action:none;flex-wrap:wrap;min-width:0}
+.ff-head:active{cursor:grabbing}
+.ff-title{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;flex:1 1 120px;min-width:0}
+.ff-body{padding:12px;overflow:auto;flex:1;min-height:0;min-width:0}
+.ff-body{container-type:inline-size}
+@container (max-width:520px){.ff-body .rp-grid{grid-template-columns:1fr}}
+@media(max-width:640px){
+  .feno-float{left:0!important;right:0!important;top:auto!important;bottom:0!important;width:auto!important;height:46vh!important;height:46dvh!important;max-width:none!important;max-height:none!important;border-radius:var(--r-m) var(--r-m) 0 0;resize:none}
+  .feno-float.min{height:auto!important}
+  .ff-head{cursor:default}
+  body.feno-floating .wrap{padding-bottom:50vh;padding-bottom:50dvh}
+}
+.feno-float .rp-feno{max-height:none}
 /* Barra de formato del informe (negrita, cursiva, subrayado, superíndice) */
 .rt-bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:-8px 0 18px;padding:7px 10px;background:var(--sf);border:1px solid var(--bd);border-radius:var(--r-m);box-shadow:var(--shadow-card);min-width:0}
 .rt-lbl{font-size:11px;font-weight:650;letter-spacing:.05em;text-transform:uppercase;color:var(--tx3);margin-right:2px}
@@ -2283,6 +2302,7 @@ body.dnd-active,body.dnd-active *{cursor:grabbing!important;user-select:none;-we
      posiciones por detrás del carácter que se ve. La altura la ajusta dcFit(). */
   overflow:hidden;resize:none;line-height:1.5;
 }
+.dc-wrap>textarea::placeholder{color:var(--tx3);-webkit-text-fill-color:var(--tx3)}
 .dc-wrap>textarea::selection{background:var(--foc);color:transparent;-webkit-text-fill-color:transparent}
 .dc-back{
   position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden;
@@ -2616,7 +2636,7 @@ table.cy-tree{width:100%;border-collapse:collapse;font-size:13.5px}
    y estados (foco, seleccionado, deshabilitado) distinguibles sin depender sólo
    del color. Las reglas sólo cambian color, opacidad o borde: nada de métrica. */
 [data-dark] ::placeholder{color:var(--tx3);opacity:1}
-[data-dark] .minp:not(:focus):not(.rp-unconf),[data-dark] .minput:not(:focus),[data-dark] .sel:not(:focus),[data-dark] .txt-in:not(:focus),[data-dark] .srch:not(:focus),[data-dark] .rp-feno-ta:not(:focus):not(.rp-unconf),[data-dark] .rp-feno-cm:not(:focus){border-color:var(--bd3)}
+[data-dark] .minp:not(:focus):not(.rp-unconf),[data-dark] .minput:not(:focus),[data-dark] .sel:not(:focus),[data-dark] .txt-in:not(:focus),[data-dark] .srch:not(:focus),[data-dark] .rp-feno-ta:not(:focus):not(.rp-unconf),[data-dark] .rp-feno-cm:not(:focus):not(.rp-unconf){border-color:var(--bd3)}
 [data-dark] .clip-n{color:var(--on-ac)}
 [data-dark] .lvl-0{background:var(--sf3);color:var(--tx)}
 [data-dark] .lvl-1{color:var(--on-ac)}
@@ -3824,6 +3844,8 @@ window.CY={openFile:()=>fileInput().click(), sideInfo, loaded:()=>!!Y.root};
 <script>
 /* ════════ ICONS (SVG inline, sin CDN) ════════ */
 const ICONS={
+  'pip':'<rect x="3" y="4" width="18" height="16" rx="2"/><rect x="11" y="11" width="8" height="7" rx="1"/>',
+  'minus':'<line x1="5" y1="12" x2="19" y2="12"/>',
   'cloud':'<path d="M17.5 19H8a6 6 0 1 1 5.66-8H15a4.5 4.5 0 0 1 2.5 8.24"/><path d="M17.5 19a4.5 4.5 0 0 0 0-9"/>',
   'lock':'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
   'key':'<circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3 21 2"/><path d="m16 7 3 3"/><path d="m19 4 2 2"/>',
@@ -3909,7 +3931,7 @@ function ic(n,s,cls){s=s||20;cls=cls?' '+cls:'';return `<svg class="ic${cls}" wi
 /* Versión de la app: el único sitio donde vive. Formato X.Y.Z: cada commit
    sube Z en 1; Y y Z van de 0 a 10, y al pasar de 10 vuelven a 0 y suben la
    cifra de su izquierda (3.2.10 → 3.3.0; 3.10.10 → 4.0.0). */
-const APP_VERSION='4.0.4';
+const APP_VERSION='4.0.5';
 const SK='bioflow_merged1';
 /* Las imágenes (S.assets, la mayor parte del peso: logos y capturas de los
    informes) se guardan en su propia clave. Así cada guardado escribe sólo el
@@ -4306,7 +4328,7 @@ function renderMain(){
   else if(V.area==='config')renderConfig(c);
   else{ if(V.page==='proj')renderProj(c); else if(V.page==='all')renderAllSamples(c); else renderHome(c); }
   /* En la misma pantalla se conserva la posición: antes saltaba al principio. */
-  c.scrollTop=quietIfSame(c)?top:0;updateBarShadow();renderAgendaRail();
+  c.scrollTop=quietIfSame(c)?top:0;updateBarShadow();renderAgendaRail();fenoFloatSync();
 }
 function goHome(){V.area='projects';S.area='projects';V.page='home';V.pid=null;V.sid=null;V.filter='all';V.sort='recent';V.q='';S.lastPid=null;save();closeDrawer();if(isMobile()&&!S.sideOff){S.sideOff=true;applySide();}renderAll();}
 
@@ -6188,7 +6210,7 @@ function phExportPops(s){
 function phSetExport(f,v){if(!S.ph.export)S.ph.export={};S.ph.export[f]=v;if(f==='order')S.ph.export.orderV2=true;save();}
 function phSetPicker(v){S.ph.picker=(v==='dial')?'dial':'list';save();settingsChanged();toast(S.ph.picker==='dial'?'Selector orbital activado':'Lista desplegable activada',{icon:'circle-check'});}
 const ZOOM_STEPS=[70,80,90,100,110,125,150,175,200];
-function applyScale(){try{document.documentElement.style.zoom=String((S.scale||100)/100);}catch(_){}const zv=document.getElementById('zoomVal');if(zv)zv.textContent=(S.scale||100)+'%';}
+function applyScale(){try{document.documentElement.style.zoom=String((S.scale||100)/100);}catch(_){}try{requestAnimationFrame(()=>{dcInit(document);if(typeof fenoFloatClamp==='function')fenoFloatClamp();});}catch(_){}const zv=document.getElementById('zoomVal');if(zv)zv.textContent=(S.scale||100)+'%';}
 function phSetScale(v){S.scale=parseInt(v,10)||100;save();applyScale();settingsChanged();}
 function zoomSet(v){v=Math.max(50,Math.min(250,Math.round(v)));S.scale=v;save();applyScale();}
 function zoomStep(dir){const cur=S.scale||100;let idx=ZOOM_STEPS.findIndex(x=>x>=cur);if(idx<0)idx=ZOOM_STEPS.length-1;if(dir>0){const nxt=ZOOM_STEPS.find(x=>x>cur);zoomSet(nxt||cur);}else{const lower=[...ZOOM_STEPS].reverse().find(x=>x<cur);zoomSet(lower||cur);}toast('Escala '+(S.scale)+'%',{icon:'search'});}
@@ -9909,7 +9931,7 @@ function newReportObj(){
     id:uid(), name:'Informe', nameManual:false, createdAt:new Date().toISOString(),
     header:{ logo:assetRef(window.REPORT_LOGO_DEFAULT||''), logo2:'', logoW:95, logoW2:45, servicio:'SERVICIO DE CITOMETRÍA', localizacion:'Edificio I+D+i. C/ Espejo nº 2\n37007 Salamanca', web:'http://www.usal.es/citometria' },
     info:{ titulo:'Informe de resultados', nInforme:'', fechaEmision:'', solicitante:'', fechaSolicitud:'', cif:'', nEstudio:'', idPaciente:'', fechaToma:'', tipoMuestra:'' },
-    celTitle:'CELULARIDAD', celRows:[], estudios:[], fenoId:'', fenoEdits:{}, fenoExtra:[], fenoHidden:[], fenoComments:{}, fenoSort:'custom', fenoMarkSort:'view', fenoOrder:[], comentario:'', conclusion:'', cfm:{comentario:'',conclusion:'',feno:{},extra:[]}
+    celTitle:'CELULARIDAD', celRows:[], estudios:[], fenoId:'', fenoEdits:{}, fenoExtra:[], fenoHidden:[], fenoComments:{}, fenoSort:'custom', fenoMarkSort:'view', fenoOrder:[], comentario:'', conclusion:'', cfm:{comentario:'',conclusion:'',feno:{},extra:[],cm:{}}
   };
 }
 function reportMigrate(){
@@ -9939,6 +9961,7 @@ function reportMigrate(){
     if(!r.cfm||typeof r.cfm!=='object'){r.cfm={comentario:r.comentario||'',conclusion:r.conclusion||'',feno:{},extra:(r.fenoExtra||[]).slice()};if(r.fenoEdits)Object.keys(r.fenoEdits).forEach(k=>{r.cfm.feno[k]=r.fenoEdits[k];});}
     if(!r.cfm.feno||typeof r.cfm.feno!=='object')r.cfm.feno={};
     if(!Array.isArray(r.cfm.extra))r.cfm.extra=[];
+    if(!r.cfm.cm||typeof r.cfm.cm!=='object')r.cfm.cm=Object.assign({},r.fenoComments||{});
     if(typeof r.name!=='string')r.name='Informe';
     if(typeof r.nameManual!=='boolean')r.nameManual=false;
     // El título sigue al "Nº de estudio en el Servicio" salvo que se edite a mano
@@ -10013,6 +10036,7 @@ function dcBase(key){
     return phCloneAuto(phSample(r.fenoId),popId,rHiddenSet());
   }
   if(key.indexOf('extra:')===0)return ((r.cfm&&r.cfm.extra)||[])[+key.slice(6)]||'';
+  if(key.indexOf('cm:')===0)return ((r.cfm&&r.cfm.cm)||{})[key.slice(3)]||'';
   return '';
 }
 /* Copia tipografía y métricas del textarea a su capa de pintado. */
@@ -10050,12 +10074,20 @@ function dcPaint(ta){
   back.scrollTop=ta.scrollTop;back.scrollLeft=ta.scrollLeft;
 }
 function dcInit(root){
-  (root||document).querySelectorAll('textarea.dc-ta').forEach(ta=>{dcPaint(ta);});
+  if(_dcRO)_dcObserved.forEach(ta=>{if(!ta.isConnected){_dcRO.unobserve(ta);_dcObserved.delete(ta);}});
+  (root||document).querySelectorAll('textarea.dc-ta').forEach(ta=>{dcPaint(ta);if(_dcRO&&!_dcObserved.has(ta)){_dcObserved.add(ta);_dcRO.observe(ta);}});
 }
 function dcOnScroll(ta){const back=ta.parentNode&&ta.parentNode.querySelector('.dc-back');if(back){back.scrollTop=ta.scrollTop;back.scrollLeft=ta.scrollLeft;}}
 window.addEventListener('resize',()=>{try{dcInit(document);}catch(_){}});
+/* La capa pintada copia medidas en píxeles del textarea. Si el campo cambia de
+   tamaño por cualquier motivo (escala de la app, panel lateral, panel flotante
+   redimensionado, fuente web que termina de cargar), se vuelven a copiar: si no,
+   el texto se quedaba con el ancho antiguo, desbordando o encogido. */
+var _dcObserved=new Set();
+var _dcRO=typeof ResizeObserver==='function'?new ResizeObserver(es=>{es.forEach(e=>{const ta=e.target;if(!ta.isConnected){_dcRO.unobserve(ta);return;}const back=ta.parentNode&&ta.parentNode.querySelector('.dc-back');if(back&&(Math.abs(back.offsetWidth-ta.offsetWidth)>0.5||Math.abs(back.offsetHeight-ta.offsetHeight)>0.5||back.style.fontSize!==getComputedStyle(ta).fontSize))requestAnimationFrame(()=>{if(ta.isConnected)dcPaint(ta);});});}):null;
+try{document.fonts&&document.fonts.ready.then(()=>{try{dcInit(document);}catch(_){}});}catch(_){}
 
-function rSnapshotConfirmed(r){if(!r)return;const fs=r.fenoId?phSample(r.fenoId):null;const feno={};if(fs&&r.fenoEdits)fs.populations.forEach(p=>{if(r.fenoEdits[p.id]!==undefined)feno[p.id]=r.fenoEdits[p.id];});r.cfm={comentario:r.comentario||'',conclusion:r.conclusion||'',feno,extra:(r.fenoExtra||[]).slice()};}
+function rSnapshotConfirmed(r){if(!r)return;const fs=r.fenoId?phSample(r.fenoId):null;const feno={};if(fs&&r.fenoEdits)fs.populations.forEach(p=>{if(r.fenoEdits[p.id]!==undefined)feno[p.id]=r.fenoEdits[p.id];});r.cfm={comentario:r.comentario||'',conclusion:r.conclusion||'',feno,extra:(r.fenoExtra||[]).slice(),cm:Object.assign({},r.fenoComments||{})};}
 function rConfirmChanges(id){const r=(S.reports||[]).find(x=>x.id===id)||rGet();if(!r)return;rSnapshotConfirmed(r);save();refreshReportEditor();toast('Cambios confirmados',{icon:'circle-check'});}
 function rFenoUnconf(r,popId,cur){const cfm=(r.cfm&&r.cfm.feno&&r.cfm.feno[popId]!==undefined)?r.cfm.feno[popId]:null;const s=phSample(r.fenoId);const auto=phCloneAuto(s,popId,rHiddenSet());const base=(cfm!==null)?cfm:auto;return cur!==base;}
 function refreshReportEditor(){const c=scrollEl();if(!c||V.area!=='reports'||V.rpage!=='edit')return;const t=c.scrollTop;renderReports(c);c.scrollTop=t;}
@@ -10112,6 +10144,7 @@ function rSetFenoComment(popId,v,el){
   const t=nmu(v||'').trim();
   if(t)r.fenoComments[popId]=t;else delete r.fenoComments[popId];
   save();
+  if(el){const cfm=((r.cfm&&r.cfm.cm)||{})[popId]||'';el.classList.toggle('rp-unconf',(r.fenoComments[popId]||'')!==cfm);dcPaint(el);}
 }
 /* Orden de los marcadores en el informe: «view» respeta el del fenotipo; «alpha» los ordena alfabéticamente sólo en este informe. */
 function rFenoMarkers(r,fs){return (r&&r.fenoMarkSort==='alpha')?fs.markers.slice().sort(phMarkerSort):phExportMarkers(fs);}
@@ -10135,6 +10168,58 @@ function rFenoExtraSet(i,v,el){const r=rGet();if(r&&r.fenoExtra&&i<r.fenoExtra.l
 function rFenoExtraDel(i){const r=rGet();if(!r||!r.fenoExtra)return;r.fenoExtra.splice(i,1);save();refreshFenoCard();}
 function rFenoToggleMarker(mid){const r=rGet();if(!r)return;if(!Array.isArray(r.fenoHidden))r.fenoHidden=[];const i=r.fenoHidden.indexOf(mid);if(i>=0)r.fenoHidden.splice(i,1);else r.fenoHidden.push(mid);save();refreshFenoCard();}
 function refreshFenoCard(){const el=document.getElementById('fenoCard');const r=rGet();if(!el||!r){refreshReportEditor();return;}el.innerHTML=fenoCardInner(r);el.querySelectorAll('textarea.auto').forEach(t=>{t.style.height='auto';t.style.height=t.scrollHeight+'px';});dcInit(el);}
+
+/* ════════ INFORME · INMUNOFENOTIPO FLOTANTE ════════
+   El mismo contenido (#fenoCard) vive en la sección o en un panel fijo sobre la
+   página (debajo de la barra superior y del menú lateral). Se arrastra por la cabecera, se redimensiona desde la esquina, se
+   minimiza (también con doble clic) y siempre se mantiene dentro de la ventana.
+   En ventanas estrechas pasa a ser una hoja anclada abajo. */
+const FF={x:null,y:null,w:440,h:null,min:false};
+function fenoFloatToggle(){V.fenoFloat=!V.fenoFloat;FF.min=false;refreshReportEditor();fenoFloatSync();}
+/* Con la escala de la app (zoom en <html>) las medidas de pantalla van
+   multiplicadas por z y los estilos no: todo se calcula en unidades de estilo. */
+function ffZoom(){return parseFloat(document.documentElement.style.zoom)||1;}
+function fenoFloatClamp(){
+  const p=document.getElementById('fenoFloat');if(!p||innerWidth<=640)return;
+  const z=ffZoom(),W=innerWidth/z,H=innerHeight/z;
+  const bar=document.querySelector('.bar'),top=(bar?bar.getBoundingClientRect().bottom/z:0)+4;
+  p.style.maxWidth=(W-8)+'px';p.style.maxHeight=(H-top-4)+'px';
+  p.style.width=Math.min(FF.w,W-8)+'px';
+  if(FF.h&&!FF.min)p.style.height=Math.min(FF.h,H-top-4)+'px';
+  const b=p.getBoundingClientRect(),bw=b.width/z,bh=b.height/z;
+  let x=FF.x==null?W-bw-20:FF.x,y=FF.y==null?top+40:FF.y;
+  x=Math.max(4,Math.min(x,W-bw-4));y=Math.max(top,Math.min(y,H-bh-4));
+  p.style.left=x+'px';p.style.top=y+'px';FF.x=x;FF.y=y;
+}
+function fenoFloatSync(){
+  let p=document.getElementById('fenoFloat');
+  const r=(V.area==='reports'&&V.rpage==='edit'&&V.fenoFloat)?rGet():null;
+  document.body.classList.toggle('feno-floating',!!r);
+  if(!r){if(p)p.remove();return;}
+  const keep=p&&p.querySelector('.ff-body');const st=keep?keep.scrollTop:0;
+  if(!p){
+    p=document.createElement('div');p.id='fenoFloat';p.className='feno-float';
+    p.setAttribute('role','dialog');p.setAttribute('aria-label','Inmunofenotipo flotante');
+    p.innerHTML=`<div class="ff-head" id="ffHead"><span class="ff-title">${ic('flask',15)} Inmunofenotipo</span><button class="sc-ibtn" id="ffMin" title="Minimizar" aria-label="Minimizar">${ic('minus',16)}</button><button class="sc-ibtn" id="ffDock" title="Acoplar de nuevo al informe" aria-label="Acoplar">${ic('x',16)}</button></div><div class="ff-body"><div id="fenoCard"></div></div>`;
+    document.body.appendChild(p);
+    const h=p.querySelector('#ffHead');let d=null;
+    h.addEventListener('pointerdown',e=>{if(e.target.closest('button')||innerWidth<=640)return;const b=p.getBoundingClientRect();d={dx:e.clientX-b.left,dy:e.clientY-b.top};h.setPointerCapture(e.pointerId);});
+    h.addEventListener('pointermove',e=>{if(!d)return;const z=ffZoom();FF.x=(e.clientX-d.dx)/z;FF.y=(e.clientY-d.dy)/z;fenoFloatClamp();});
+    h.addEventListener('pointerup',()=>{d=null;});h.addEventListener('pointercancel',()=>{d=null;});
+    const mn=()=>{FF.min=!FF.min;p.classList.toggle('min',FF.min);if(!FF.min){p.style.height=FF.h?FF.h+'px':'';fenoFloatClamp();}else p.style.height='';};
+    p.querySelector('#ffMin').onclick=mn;
+    h.addEventListener('dblclick',e=>{if(!e.target.closest('button'))mn();});
+    p.querySelector('#ffDock').onclick=fenoFloatToggle;
+    new ResizeObserver(()=>{if(!d&&!FF.min&&innerWidth>640){const z=ffZoom(),b=p.getBoundingClientRect();if(b.width>0){FF.w=b.width/z;FF.h=b.height/z;fenoFloatClamp();}}}).observe(p);
+  }
+  p.classList.toggle('min',FF.min);
+  const card=p.querySelector('#fenoCard');card.className='';card.innerHTML=fenoCardInner(r);
+  card.querySelectorAll('textarea.auto').forEach(t=>{t.style.height='auto';t.style.height=t.scrollHeight+'px';});
+  dcInit(card);p.querySelector('.ff-body').scrollTop=st;
+  if(!p.style.height&&!FF.min&&innerWidth>640)p.style.height=FF.h?FF.h+'px':'min(60vh,520px)';
+  fenoFloatClamp();
+}
+addEventListener('resize',()=>fenoFloatClamp());
 function fenoCardInner(r){
   const fenoOpts='<option value="">— Sin fenotipo —</option>'+S.ph.samples.map(s=>`<option value="${s.id}" ${r.fenoId===s.id?'selected':''}>${esc(s.title||'Sin título')}</option>`).join('');
   const fs=r.fenoId?phSample(r.fenoId):null;
@@ -10150,7 +10235,7 @@ function fenoCardInner(r){
     fenoBlock=lines.map((ln,idx)=>{
       const p=ln.p,val=ln.val,edited=ln.edited;const unconf=rFenoUnconf(r,p.id,val);
       const mv=`<button class="sc-ibtn" title="Subir" ${idx===0?'disabled':''} onclick="rFenoMove('${p.id}',-1)">${ic('arrow-up',15)}</button><button class="sc-ibtn" title="Bajar" ${idx===lines.length-1?'disabled':''} onclick="rFenoMove('${p.id}',1)">${ic('arrow-down',15)}</button>`;
-      return `<div class="rp-feno-line" data-pop="${p.id}"><div class="rp-feno-mv">${mv}</div><div class="rp-feno-body"><div class="dc-wrap"><div class="dc-back" aria-hidden="true"></div><textarea data-rt class="rp-feno-ta auto dc-ta${unconf?' rp-unconf':''}" data-dc="feno:${p.id}" rows="2" oninput="dcPaint(this)" onscroll="dcOnScroll(this)" onchange="rSetFenoEdit('${p.id}',this.value,this)">${esc(val)}</textarea></div><input class="rp-feno-cm" data-rt value="${esc(ln.comment||'')}" placeholder="Comentario de esta población (se añade a continuación en el documento)…" onchange="rSetFenoComment('${p.id}',this.value,this)"></div>${edited?`<button class="sc-ibtn rp-feno-reset" title="Restaurar original" onclick="rFenoReset('${p.id}')">${ic('rotate',15)}</button>`:''}</div>`;
+      return `<div class="rp-feno-line" data-pop="${p.id}"><div class="rp-feno-mv">${mv}</div><div class="rp-feno-body"><div class="dc-wrap"><div class="dc-back" aria-hidden="true"></div><textarea data-rt class="rp-feno-ta auto dc-ta${unconf?' rp-unconf':''}" data-dc="feno:${p.id}" rows="2" oninput="dcPaint(this)" onscroll="dcOnScroll(this)" onchange="rSetFenoEdit('${p.id}',this.value,this)">${esc(val)}</textarea></div><div class="dc-wrap"><div class="dc-back" aria-hidden="true"></div><textarea class="rp-feno-cm auto dc-ta${((r.fenoComments||{})[p.id]||'')!==(((r.cfm&&r.cfm.cm)||{})[p.id]||'')?' rp-unconf':''}" data-rt data-dc="cm:${p.id}" rows="1" placeholder="Comentario de esta población (se añade a continuación en el documento)…" oninput="dcPaint(this)" onscroll="dcOnScroll(this)" onkeydown="if(event.key==='Enter'){event.preventDefault();}" onchange="rSetFenoComment('${p.id}',this.value,this)">${esc(ln.comment||'')}</textarea></div></div>${edited?`<button class="sc-ibtn rp-feno-reset" title="Restaurar original" onclick="rFenoReset('${p.id}')">${ic('rotate',15)}</button>`:''}</div>`;
     }).join('');
     (r.fenoExtra||[]).forEach((t,i)=>{const unconf=(t||'')!==((cfmE[i])||'');fenoBlock+=`<div class="rp-feno-line"><div class="rp-feno-mv"></div><div class="dc-wrap"><div class="dc-back" aria-hidden="true"></div><textarea data-rt class="rp-feno-ta auto dc-ta${unconf?' rp-unconf':''}" data-dc="extra:${i}" rows="2" oninput="dcPaint(this)" onscroll="dcOnScroll(this)" onchange="rFenoExtraSet(${i},this.value,this)" placeholder="Línea añadida…">${esc(t)}</textarea></div><button class="sc-ibtn" title="Eliminar línea" onclick="rFenoExtraDel(${i})">${ic('trash',15)}</button></div>`;});
   }
@@ -10558,7 +10643,7 @@ function rtBarHtml(){
 function renderReports(c){
   if(V.rpage==='edit'){
     const r=rGet();
-    if(r){_openRid=r.id;c.innerHTML=`<div class="wrap">${reportEditor(r)}</div>`;c.querySelectorAll('textarea.auto').forEach(t=>{t.style.height='auto';t.style.height=t.scrollHeight+'px';});dcInit(c);return;}
+    if(r){_openRid=r.id;c.innerHTML=`<div class="wrap">${reportEditor(r)}</div>`;c.querySelectorAll('textarea.auto').forEach(t=>{t.style.height='auto';t.style.height=t.scrollHeight+'px';});dcInit(c);fenoFloatSync();return;}
     V.rpage='home';
   }
   const body=S.reports.length
@@ -10658,8 +10743,8 @@ function reportEditor(r){
       </div>
     </div>
 
-    <div class="section"><div class="sec-hd"><div class="sec-ico">${ic('flask',19)}</div><h2>Inmunofenotipo de las células aberrantes</h2><div class="sp" style="flex:1"></div><div class="rp-presets">${clearBtn('feno')}</div></div>
-      <div class="rp-card" id="fenoCard">${fenoCardInner(r)}</div>
+    <div class="section"><div class="sec-hd"><div class="sec-ico">${ic('flask',19)}</div><h2>Inmunofenotipo de las células aberrantes</h2><div class="sp" style="flex:1"></div><div class="rp-presets"><button class="btn btn-g sm" title="Sacar el inmunofenotipo a un panel flotante que puedes mover mientras recorres el informe" onclick="fenoFloatToggle()">${ic('pip',14)} ${V.fenoFloat?'Acoplar':'Flotar'}</button>${clearBtn('feno')}</div></div>
+      ${V.fenoFloat?`<div class="rp-card feno-stub">El inmunofenotipo está en el panel flotante. <button class="btn btn-g sm" onclick="fenoFloatToggle()">${ic('pip',14)} Acoplar aquí</button></div>`:`<div class="rp-card" id="fenoCard">${fenoCardInner(r)}</div>`}
     </div>
 
     <div class="section"><div class="sec-hd"><div class="sec-ico">${ic('edit',19)}</div><h2>Comentario y conclusión</h2><div class="sp" style="flex:1"></div>${presetBar('comentario')}</div>
