@@ -3909,7 +3909,7 @@ function ic(n,s,cls){s=s||20;cls=cls?' '+cls:'';return `<svg class="ic${cls}" wi
 /* Versión de la app: el único sitio donde vive. Formato X.Y.Z: cada commit
    sube Z en 1; Y y Z van de 0 a 10, y al pasar de 10 vuelven a 0 y suben la
    cifra de su izquierda (3.2.10 → 3.3.0; 3.10.10 → 4.0.0). */
-const APP_VERSION='4.0.3';
+const APP_VERSION='4.0.4';
 const SK='bioflow_merged1';
 /* Las imágenes (S.assets, la mayor parte del peso: logos y capturas de los
    informes) se guardan en su propia clave. Así cada guardado escribe sólo el
@@ -5105,7 +5105,7 @@ function updateFileBtn(){
   const b=document.getElementById('fileBtn');if(!b)return;
   b.classList.remove('linked','pending');
   if(!fileSupported){b.innerHTML=ic('file',18)+'<span>Archivo</span>';b.style.opacity='.6';return;}
-  if(fileLinked){b.classList.add('linked');b.innerHTML=ic('link',18)+'<span>Archivo ✓</span>';}
+  if(fileLinked){b.classList.add('linked');b.innerHTML=ic('link',18)+'<span>Archivo</span>'+ic('check',14);}
   else if(filePending){b.classList.add('pending');b.innerHTML=ic('alert',18)+'<span>Reconectar</span>';}
   else b.innerHTML=ic('link',18)+'<span>Vincular</span>';
   saveIndBase();
@@ -8192,7 +8192,7 @@ function agTimedLayer(date){
 }
 function agTitulo(i){
   const p=[i.title];
-  if(i.location)p.push('📍 '+i.location);
+  if(i.location)p.push('Lugar: '+i.location);
   if(i.desc)p.push(i.desc);
   if(i._rec)p.push('Se repite: '+agRuleLabel(i.rrule).toLowerCase());
   return p.join(' — ');
@@ -9487,7 +9487,7 @@ function notifFlashTitulo(texto){
   if(_notifFlash)return;
   const original=document.title;
   let on=false;
-  _notifFlash=setInterval(()=>{on=!on;document.title=on?('🔔 '+texto):original;},1100);
+  _notifFlash=setInterval(()=>{on=!on;document.title=on?('(!) '+texto):original;},1100);
   const parar=()=>{
     if(!_notifFlash)return;
     clearInterval(_notifFlash);_notifFlash=null;document.title=original;
@@ -10329,14 +10329,14 @@ function celOOR(valStr,refStr){const v=celNum(valStr);const r=celRange(refStr);i
 function cvLine(label,childSum,parent,ok){
   return '<div class="cv-line '+(ok?'ok':'bad')+'"><span class="cv-line-l">'+label+'</span>'
     +'<span class="cv-line-calc">suma subpobl. <b>'+fmtNum(childSum)+'</b> '+(ok?'=':'≠')+' valor del padre <b>'+fmtNum(parent)+'</b></span>'
-    +'<span class="cv-line-res">'+(ok?'✓':'✗ dif '+fmtNum(Math.abs(childSum-parent)))+'</span></div>';
+    +'<span class="cv-line-res">'+(ok?ic('check',14):ic('x',14)+' dif '+fmtNum(Math.abs(childSum-parent)))+'</span></div>';
 }
 function celVerifyHtml(r){
   const rows=r.celRows||[];if(!rows.length)return '';
   let froot=0,croot=0,hasF=false,hasC=false;
   rows.forEach(row=>{if((row.level||0)===0){const f=celNum(row.freq);if(f!=null){froot+=f;hasF=true;}const c=celNum(row.cel);if(c!=null){croot+=c;hasC=true;}}});
   const fOk=hasF?approxFreq(froot,100):true;
-  let totals='<div class="cv-tot"><span class="cv-tot-l">Frecuencia — suma de poblaciones generales</span><span class="cv-tot-v '+(hasF?(fOk?'ok':'bad'):'')+'">'+(hasF?(fmtNum(froot)+'%'+(fOk?'  ✓ objetivo 100%':'  ✗ objetivo 100%')):'—')+'</span></div>';
+  let totals='<div class="cv-tot"><span class="cv-tot-l">Frecuencia — suma de poblaciones generales</span><span class="cv-tot-v '+(hasF?(fOk?'ok':'bad'):'')+'">'+(hasF?(fmtNum(froot)+'%'+(fOk?'  '+ic('check',13)+' objetivo 100%':'  '+ic('x',13)+' objetivo 100%')):'—')+'</span></div>';
   totals+='<div class="cv-tot"><span class="cv-tot-l">Células/µL — suma de poblaciones generales</span><span class="cv-tot-v">'+(hasC?('Σ '+fmtNum(croot)+'  (total informativo)'):'—')+'</span></div>';
   let checks='';
   let badChecks=0;
@@ -11424,7 +11424,7 @@ function doPrint(html,pageCss,docTitle){const r=printRootEl();const prevTitle=do
 function printFlow(pid){
   const p=proj(pid);if(!p)return;const sm=p.samples||[];
   const steps=(p.steps||[]).map((s,i)=>{const vc=sm.filter(x=>x.validations&&x.validations[s.id]).length;const pct=sm.length?Math.round(vc/sm.length*100):0;
-    const br=(s.branches||[]).map(b=>{const bvc=sm.filter(x=>x.validations&&x.validations[b.id]).length;return `<div style="margin:3px 0 3px 26px;font-size:13px;color:#444">↳ ${esc(b.name)} — ${bvc}/${sm.length} validadas</div>`;}).join('');
+    const br=(s.branches||[]).map(b=>{const bvc=sm.filter(x=>x.validations&&x.validations[b.id]).length;return `<div style="margin:3px 0 3px 26px;font-size:13px;color:#444">${ic('arrow-right',12)} ${esc(b.name)} — ${bvc}/${sm.length} validadas</div>`;}).join('');
     return `<div style="border:1px solid #ccc;border-radius:8px;padding:10px 13px;margin-bottom:8px"><div style="font-weight:700">${i+1}. ${esc(s.name)}</div><div style="font-size:13px;color:#555">${vc}/${sm.length} muestras validadas (${pct}%)</div>${br}</div>`;}).join('');
   doPrint(`<h1 style="font-size:22px;margin-bottom:4px">${esc(p.name)}</h1><div style="color:#555;margin-bottom:18px">Flujo de trabajo · ${sm.length} muestras · ${(p.steps||[]).length} etapas · impreso ${new Date().toLocaleDateString('es-ES')}</div>${steps||'<p>Sin etapas.</p>'}`);
 }
