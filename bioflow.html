@@ -3931,7 +3931,7 @@ function ic(n,s,cls){s=s||20;cls=cls?' '+cls:'';return `<svg class="ic${cls}" wi
 /* Versión de la app: el único sitio donde vive. Formato X.Y.Z: cada commit
    sube Z en 1; Y y Z van de 0 a 10, y al pasar de 10 vuelven a 0 y suben la
    cifra de su izquierda (3.2.10 → 3.3.0; 3.10.10 → 4.0.0). */
-const APP_VERSION='4.0.5';
+const APP_VERSION='4.0.6';
 const SK='bioflow_merged1';
 /* Las imágenes (S.assets, la mayor parte del peso: logos y capturas de los
    informes) se guardan en su propia clave. Así cada guardado escribe sólo el
@@ -10717,6 +10717,13 @@ function reportEditor(r){
       </div></div>
     </div>
 
+    <div class="section"><div class="sec-hd"><div class="sec-ico">${ic('list-check',19)}</div><h2>Estudios realizados</h2><div class="sp" style="flex:1"></div>${presetBar('estudios')}</div>
+      <div class="rp-card">
+        <div style="overflow-x:auto"><table class="rp-table"><thead><tr><th>Estudios realizados</th><th>Fecha</th><th></th></tr></thead><tbody>${estRowsHtml}</tbody></table></div>
+        <div style="margin-top:12px"><button class="btn btn-g sm" onclick="rEstAdd()">${ic('plus',14)} Añadir estudio</button></div>
+      </div>
+    </div>
+
     <div class="section"><div class="sec-hd"><div class="sec-ico">${ic('sheet',19)}</div><h2>Celularidad</h2><div class="sp" style="flex:1"></div>${presetBar('celularidad')}</div>
       <div class="rp-card">
         <div class="mfld"><label class="mlbl">Título del apartado</label><input class="minp" value="${esc(r.celTitle||'')}" onchange="rSetTop('celTitle',this.value)"></div>
@@ -10733,13 +10740,6 @@ function reportEditor(r){
         <div style="display:flex;gap:8px;margin:10px 0 14px;flex-wrap:wrap"><button class="btn btn-p sm" onclick="rCelPaste()">${ic('paste',14)} Cargar pegado</button><button class="btn btn-g sm" onclick="rCelAdd()">${ic('plus',14)} Añadir fila</button></div>
         <div style="overflow-x:auto"><table class="rp-table" id="celTable"><thead><tr>${celHead.map(h=>`<th>${h}</th>`).join('')}<th></th></tr></thead><tbody>${celRowsHtml}</tbody></table></div>
         ${celVerifyHtml(r)}
-      </div>
-    </div>
-
-    <div class="section"><div class="sec-hd"><div class="sec-ico">${ic('list-check',19)}</div><h2>Estudios realizados</h2><div class="sp" style="flex:1"></div>${presetBar('estudios')}</div>
-      <div class="rp-card">
-        <div style="overflow-x:auto"><table class="rp-table"><thead><tr><th>Estudios realizados</th><th>Fecha</th><th></th></tr></thead><tbody>${estRowsHtml}</tbody></table></div>
-        <div style="margin-top:12px"><button class="btn btn-g sm" onclick="rEstAdd()">${ic('plus',14)} Añadir estudio</button></div>
       </div>
     </div>
 
