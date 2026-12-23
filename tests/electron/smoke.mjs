@@ -52,6 +52,19 @@ await step('usa la carpeta de datos indicada y el puente seguro', async () => {
 await step('carga el archivo de datos vinculado al arrancar', async () => {
   await win.waitForFunction(() => S.projects.some(p => p.id === 'px'), null, { timeout: 10000 });
 });
+await step('exporta una estrategia a PDF en una sola página y con texto', async () => {
+  const destino = path.join(ud, 'estrategia.pdf');
+  await app.evaluate(({ dialog }, filePath) => { dialog.showSaveDialog = async () => ({ canceled: false, filePath }); }, destino);
+  await win.evaluate(async () => {
+    const e = { id: 'est', name: '94029', population: 'P4', steps: [], phenotype: 'CD45+, CD3−', pct: '1,8', wbc: '5100', vol: '5000', recov: '50', optM: '15', volT: '400', mixOrder: 'asc', notes: '', panel: [{ marker: 'Ab1', fluor: 'FITC', titer: '5' }, { marker: 'Ab2', fluor: 'PE', titer: '1' }] };
+    S.strategies.push(e); await stExportPdf('est'); S.strategies.pop();
+  });
+  const pdf = readFileSync(destino).toString('latin1');
+  assert.equal((pdf.match(/\/Type\s*\/Page\b/g) || []).length, 1);
+  assert.match(pdf, /\/Font\b/);
+  assert.doesNotMatch(pdf, /\/Subtype\s*\/Image/);
+  if (process.env.OUT) writeFileSync(path.join(process.env.OUT, 'electron.pdf'), readFileSync(destino));
+});
 await step('guarda en el archivo vinculado con escritura atómica', async () => {
   await win.evaluate(() => { S.projects.push({ id: 'py', name: 'Nuevo en escritorio', color: '#2E86D4', createdAt: new Date().toISOString(), steps: [], samples: [] }); save(); });
   await win.waitForTimeout(1500);

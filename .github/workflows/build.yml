@@ -46,6 +46,8 @@ jobs:
         run: npm run test:guest
       - name: Configuración de Firebase sólo en el equipo
         run: npm run test:config
+      - name: Escala, fenotipos, frases y estrategias
+        run: npm run test:features
       - name: App de escritorio (Electron)
         run: xvfb-run -a npm run test:electron
       - uses: actions/upload-artifact@v4

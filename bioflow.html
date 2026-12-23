@@ -30,6 +30,9 @@
   --spring:cubic-bezier(.34,1.42,.64,1);
 
   /* Métrica */
+  /* Con zoom en <html> las unidades de ventana también se amplían: --vh y --vw
+     lo descuentan, para que 100*var(--vh) sea siempre el alto visible. */
+  --z:1;--vh:calc(1dvh/var(--z));--vw:calc(1vw/var(--z));
   --sw:268px;--rsw:276px;--bh:52px;
   --r-xs:6px;--r-s:8px;--r-m:12px;--r-l:16px;--r-xl:20px;
   --hair:1px;
@@ -435,7 +438,7 @@ html,body{
   font-size:14px;line-height:1.47;
   -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
 }
-body{background:var(--bg);color:var(--tx);display:flex;flex-direction:column;height:100dvh;overflow:hidden;transition:background .35s var(--ease),color .35s var(--ease)}
+body{background:var(--bg);color:var(--tx);display:flex;flex-direction:column;height:calc(100*var(--vh));overflow:hidden;transition:background .35s var(--ease),color .35s var(--ease)}
 button{font-family:inherit;cursor:pointer;color:inherit;font-size:inherit}
 input,select,textarea{font-family:inherit}
 img,svg{max-width:100%}
@@ -458,7 +461,7 @@ svg.ic{flex-shrink:0;display:inline-block;vertical-align:middle}
 ::selection{background:color-mix(in srgb,var(--ac) 32%,transparent)}
 
 /* ════════ 3 · ESTRUCTURA ════════ */
-#app{display:flex;flex-direction:column;height:100dvh;overflow:hidden;min-width:0}
+#app{display:flex;flex-direction:column;height:calc(100*var(--vh));overflow:hidden;min-width:0}
 .app{display:flex;flex:1;overflow:hidden;min-height:0;position:relative}
 .main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
 .scroll{flex:1;overflow-y:auto;overflow-x:hidden;min-height:0;scrollbar-gutter:stable}
@@ -532,8 +535,8 @@ body.compact .wrap{padding-top:16px;padding-bottom:40px}
 #avBtn.has .ic{animation:avCampana 1.6s var(--ease) 1}
 @keyframes avCampana{0%,60%,100%{transform:none}10%,30%{transform:rotate(-12deg)}20%,40%{transform:rotate(12deg)}}
 .av-panel{
-  position:absolute;top:calc(100% + 6px);right:0;z-index:60;width:min(370px,calc(100vw - 24px));
-  max-height:min(500px,calc(100vh - var(--bh) - 24px));
+  position:absolute;top:calc(100% + 6px);right:0;z-index:60;width:min(370px,calc(calc(100*var(--vw)) - 24px));
+  max-height:min(500px,calc(calc(100*var(--vh)) - var(--bh) - 24px));
   background:var(--sf);border:1px solid var(--bd);border-radius:var(--r-m);box-shadow:var(--shadow-pop);
   display:none;flex-direction:column;transform-origin:top right;animation:menuIn .16s var(--ease-out);
 }
@@ -564,7 +567,7 @@ body.compact .wrap{padding-top:16px;padding-bottom:40px}
 /* Ventana emergente de un aviso, con un halo luminoso discreto alrededor */
 @property --av-a{syntax:'<angle>';inherits:false;initial-value:0deg}
 .av-pop{
-  position:fixed;top:calc(var(--bh) + 12px);right:16px;z-index:9400;width:min(380px,calc(100vw - 32px));
+  position:fixed;top:calc(var(--bh) + 12px);right:16px;z-index:9400;width:min(380px,calc(calc(100*var(--vw)) - 32px));
   background:var(--sf);color:var(--tx);border:1px solid var(--bd);border-radius:var(--r-l);
   box-shadow:var(--shadow-pop);isolation:isolate;
   animation:avIn .4s var(--ease-out),avHalo 3.2s ease-in-out .4s infinite;
@@ -586,7 +589,7 @@ body.compact .wrap{padding-top:16px;padding-bottom:40px}
 .av-pop-tit{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;padding-top:1px}
 .av-pop-tit b{font-size:14.5px;font-weight:650}
 .av-pop-tit span{font-size:12px;color:var(--tx3)}
-.av-pop .av-list{max-height:min(300px,50vh);padding:2px 6px}
+.av-pop .av-list{max-height:min(300px,calc(50*var(--vh)));padding:2px 6px}
 .av-pop-act{display:flex;justify-content:flex-end;gap:8px;padding:8px 12px 12px}
 @media(max-width:560px){.av-pop{left:12px;right:12px;width:auto}}
 @media(prefers-reduced-motion:reduce){
@@ -633,10 +636,13 @@ body.compact .wrap{padding-top:16px;padding-bottom:40px}
 @media(max-width:1180px){.save-ind .txt{display:none}}
 @media(max-width:1080px){.zoom-ctl{display:none}}
 @media(max-width:1000px){.save-ind{display:none}}
+/* Con la interfaz ampliada, el control para volver atrás sigue a mano */
+@media(min-width:601px){.zoomed .zoom-ctl{display:flex}}
+@media(max-width:270px){.bar .logo,#redoBtn{display:none}}@media(max-width:176px){#undoBtn{display:none}} /* escala muy alta en ventana mínima */
 @media(max-width:940px){.pill-btn span{display:none}.pill-btn{padding:0 7px}}
 @media(max-width:880px){.logo-txt{display:none}}
 @media(max-width:660px){.gsrch{display:none}}
-@media(max-width:600px){#fbBtn,#fileBtn,#thBtn{display:none}.bar-more-wrap{display:block}}
+@media(max-width:600px){#gkBtn,#fbBtn,#fileBtn,#thBtn{display:none}.bar-more-wrap{display:block}}
 /* Las dos etiquetas del botón de tema ocupan la misma celda: el botón mide
    siempre lo que la más larga y no mueve el resto del banner al pulsarlo. */
 #thBtn .th-lbl{display:inline-grid}
@@ -653,10 +659,10 @@ body:not(.win-max) #fileBtn,body:not(.win-max) #thBtn{padding:0 7px}
   transition:width .28s var(--ease);
 }
 .side.off{width:0;box-shadow:none}
-.side-in{width:var(--sw);display:flex;flex-direction:column;height:100%;min-height:0;overflow:hidden;transition:opacity .2s var(--ease),transform .34s var(--ease)}
+.side-in{width:var(--sw);display:flex;flex-direction:column;height:100%;min-height:0;overflow:hidden auto;transition:opacity .2s var(--ease),transform .34s var(--ease)}
 .side.off .side-in{opacity:0;transform:translateX(-12px)}
 .side-in>*{flex-shrink:0}
-.side-in>.slist,.side-in>.plist{flex:1 1 auto;min-height:0}
+.side-in>.slist,.side-in>.plist{flex:1 1 auto;min-height:96px}
 .side-top{padding:14px 12px 6px}
 .side-new{padding:12px 12px 8px}
 .side-div{height:1px;background:var(--sb-bd);margin:12px 16px}
@@ -665,7 +671,7 @@ body:not(.win-max) #fileBtn,body:not(.win-max) #thBtn{padding:0 7px}
 .side-empty{padding:10px 18px;font-size:12.5px;color:var(--tx2);line-height:1.65}
 .side-foot{padding:12px 14px;box-shadow:inset 0 1px 0 var(--sb-bd);display:flex;gap:8px;flex-shrink:0}
 /* Configuración va aparte, anclada al pie del menú lateral. */
-.side-bot{margin-top:auto;padding:10px 0;box-shadow:inset 0 1px 0 var(--sb-bd)}
+.side-bot{position:sticky;bottom:0;z-index:1;background:var(--sb);margin-top:auto;padding:10px 0;box-shadow:inset 0 1px 0 var(--sb-bd)}
 .cfg-ver{font-size:12px;font-weight:650;color:var(--tx2);background:var(--sf3);border-radius:999px;padding:3px 11px;font-variant-numeric:tabular-nums;white-space:nowrap}
 
 .new-btn{
@@ -1099,7 +1105,7 @@ label.cfg-row{cursor:pointer}
 .empty-ic{width:64px;height:64px;border-radius:18px;background:var(--sf2);border:1px solid var(--bd);display:flex;align-items:center;justify-content:center;color:var(--eg)}
 .empty h3{font-size:15.5px;font-weight:650;color:var(--tx)}
 .empty p{font-size:13.5px;max-width:320px;line-height:1.6}
-.welcome{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:68vh;gap:18px;padding:36px 20px;text-align:center}
+.welcome{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:calc(68*var(--vh));gap:18px;padding:36px 20px;text-align:center}
 .wicon{width:84px;height:84px;border-radius:22px;background:linear-gradient(135deg,#183E87,#15AA9E);display:flex;align-items:center;justify-content:center;color:#fff;box-shadow:0 10px 30px -10px rgba(21,90,140,.6),inset 0 1px 0 rgba(255,255,255,.25)}
 .welcome h2{font-size:24px;font-weight:700;letter-spacing:-.028em}
 .welcome p{font-size:14px;color:var(--tx2);max-width:400px;line-height:1.6}
@@ -1114,7 +1120,7 @@ label.cfg-row{cursor:pointer}
 .ld-wrap .ld-chip{position:relative;overflow:hidden;width:66px;height:66px;border-radius:18px;background:linear-gradient(135deg,#183E87,#15AA9E);display:flex;align-items:center;justify-content:center;color:#fff;box-shadow:0 12px 32px -10px rgba(21,90,140,.6),inset 0 1px 0 rgba(255,255,255,.25);animation:ldPop .62s var(--spring) both}
 .ld-wrap .ld-mark{display:block}
 .ld-wrap .ld-name{font-size:19px;font-weight:650;letter-spacing:-.022em;color:var(--tx);opacity:0;animation:ldFade .45s var(--ease) .2s both}
-.ld-wrap .ld-bar{width:132px;max-width:60vw;height:3px;border-radius:999px;background:var(--sf3);overflow:hidden}
+.ld-wrap .ld-bar{width:132px;max-width:calc(60*var(--vw));height:3px;border-radius:999px;background:var(--sf3);overflow:hidden}
 .ld-wrap .ld-bar i{display:block;height:100%;width:38%;border-radius:999px;background:linear-gradient(90deg,#183E87,#15AA9E);animation:ldSlide 1.15s var(--ease) infinite}
 /* Barrido: el logo aparece de izquierda a derecha y un destello lo recorre */
 .ld-wrap[data-style="barrido"] .ld-mark{clip-path:inset(0 100% 0 0);animation:ldWipe .7s cubic-bezier(.65,0,.35,1) .25s forwards}
@@ -1189,7 +1195,7 @@ body.flowc .fbranch-col,body.flowc .fbnode,body.flowc .fadd-branch{width:126px}
 
 /* ════════ 10 · POPOVER DE ETAPA ════════ */
 .tip{
-  position:fixed;z-index:9999;width:262px;max-width:calc(100vw - 24px);
+  position:fixed;z-index:9999;width:262px;max-width:calc(calc(100*var(--vw)) - 24px);
   background:var(--sf);color:var(--tx);border:1px solid var(--bd);
   border-radius:var(--r-m);padding:0;font-size:12.5px;line-height:1.5;overflow:hidden;
   box-shadow:var(--shadow-pop);pointer-events:all;
@@ -1476,7 +1482,7 @@ h1.title.ag-anim-r,h1.title.ag-anim-l,h1.title.ag-anim-f{animation-duration:.2s}
 .ag-col.ag-drop,.ag-allday-col.ag-drop{background-color:color-mix(in srgb,var(--ac) 12%,transparent);box-shadow:inset 0 0 0 2px var(--ac)}
 
 /* ── Vista de semana ── */
-.ag-week{display:flex;flex-direction:column;max-height:70vh}
+.ag-week{display:flex;flex-direction:column;max-height:calc(70*var(--vh))}
 .ag-week-top{display:flex;overflow:hidden;scrollbar-gutter:stable;background:var(--sf2);border-bottom:1px solid var(--bd);flex-shrink:0}
 .ag-gutter,.ag-gutter-col{width:58px;flex-shrink:0;border-right:1px solid var(--bd)}
 .ag-gutter{display:flex;align-items:center;justify-content:center}
@@ -1734,7 +1740,7 @@ h1.title.ag-anim-r,h1.title.ag-anim-l,h1.title.ag-anim-f{animation-duration:.2s}
 @keyframes fov{from{opacity:0}to{opacity:1}}
 .modal{
   background:var(--sf);border:1px solid var(--bd);border-radius:var(--r-l);
-  padding:22px 24px;width:460px;max-width:100%;max-height:86vh;overflow-y:auto;overflow-x:hidden;
+  padding:22px 24px;width:460px;max-width:100%;max-height:calc(86*var(--vh));overflow-y:auto;overflow-x:hidden;
   box-shadow:var(--shadow-pop);
   animation:sup .32s var(--ease-out);
 }
@@ -1778,7 +1784,7 @@ h1.title.ag-anim-r,h1.title.ag-anim-l,h1.title.ag-anim-f{animation-duration:.2s}
 }
 
 /* ════════ 13 · AVISOS ════════ */
-.toasts{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:9000;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none;max-width:calc(100vw - 32px)}
+.toasts{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:9000;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none;max-width:calc(calc(100*var(--vw)) - 32px)}
 .toast{
   background:var(--tp);color:var(--tp-tx);border:1px solid rgba(255,255,255,.12);
   border-radius:var(--r-m);padding:10px 14px;font-size:13px;font-weight:500;
@@ -1798,7 +1804,7 @@ h1.title.ag-anim-r,h1.title.ag-anim-l,h1.title.ag-anim-f{animation-duration:.2s}
 .gres{
   position:absolute;top:calc(100% + 6px);left:0;right:0;z-index:120;
   background:var(--sf);border:1px solid var(--bd);border-radius:var(--r-m);
-  box-shadow:var(--shadow-pop);max-height:min(62vh,500px);overflow-y:auto;padding:5px;display:none;
+  box-shadow:var(--shadow-pop);max-height:min(calc(62*var(--vh)),500px);overflow-y:auto;padding:5px;display:none;
   animation:menuIn .16s var(--ease-out);transform-origin:top center;
 }
 .gres.show{display:block}
@@ -1815,8 +1821,8 @@ h1.title.ag-anim-r,h1.title.ag-anim-l,h1.title.ag-anim-f{animation-duration:.2s}
 .gres-item.hl .gres-k,.gres-item:hover .gres-k,.pal-item.hl .pal-k,.pal-item:hover .pal-k{background:rgba(255,255,255,.18);border-color:transparent;color:#fff}
 .gres-empty,.pal-empty{padding:22px 14px;text-align:center;color:var(--tx3);font-size:13px}
 
-.pal-ov{position:fixed;inset:0;background:var(--ov);z-index:700;display:flex;align-items:flex-start;justify-content:center;padding:14vh 20px 20px;animation:fov .16s var(--ease)}
-.pal{width:600px;max-width:100%;background:var(--sf);border:1px solid var(--bd);border-radius:var(--r-l);box-shadow:var(--shadow-pop);overflow:hidden;animation:sup .3s var(--ease-out);display:flex;flex-direction:column;max-height:70vh}
+.pal-ov{position:fixed;inset:0;background:var(--ov);z-index:700;display:flex;align-items:flex-start;justify-content:center;padding:calc(14*var(--vh)) 20px 20px;animation:fov .16s var(--ease)}
+.pal{width:600px;max-width:100%;background:var(--sf);border:1px solid var(--bd);border-radius:var(--r-l);box-shadow:var(--shadow-pop);overflow:hidden;animation:sup .3s var(--ease-out);display:flex;flex-direction:column;max-height:calc(70*var(--vh))}
 .pal-in{display:flex;align-items:center;gap:10px;padding:13px 16px;border-bottom:1px solid var(--bd)}
 .pal-in .ic{color:var(--tx3);flex-shrink:0}
 .pal-in input{flex:1;min-width:0;background:none;border:none;outline:none;font-size:15px;color:var(--tx)}
@@ -1837,7 +1843,7 @@ h1.title.ag-anim-r,h1.title.ag-anim-l,h1.title.ag-anim-f{animation-duration:.2s}
 .bk-info{display:flex;align-items:center;gap:7px;font-size:11.5px;color:var(--tx3);margin:10px 0 2px;min-width:0}
 .bk-info .ic{flex-shrink:0}
 .bk-info span{display:flex;align-items:center;gap:6px;min-width:0;overflow-wrap:anywhere}
-.bk-list{display:flex;flex-direction:column;gap:6px;max-height:44vh;overflow-y:auto;margin-top:6px}
+.bk-list{display:flex;flex-direction:column;gap:6px;max-height:calc(44*var(--vh));overflow-y:auto;margin-top:6px}
 .bk-item{display:flex;align-items:center;gap:11px;padding:10px 12px;background:var(--sf2);min-width:0}
 .bk-item .bk-main{flex:1;min-width:0}
 .bk-item .bk-when{font-size:13.5px;font-weight:600;color:var(--tx)}
@@ -1897,7 +1903,7 @@ h1.title.ag-anim-r,h1.title.ag-anim-l,h1.title.ag-anim-f{animation-duration:.2s}
 .auto-pill.common{background:var(--common-bg);color:var(--common-tx)}
 
 /* Matriz */
-.mtx-wrap{padding:0;overflow:auto;max-height:64vh;min-width:0}
+.mtx-wrap{padding:0;overflow:auto;max-height:calc(64*var(--vh));min-width:0}
 .mtx{--popw:246px;border-collapse:separate;border-spacing:0;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
 .mtx th,.mtx td{border-bottom:1px solid var(--grid);padding:0}
 .mtx thead th{position:sticky;top:0;z-index:3;background:var(--sf);border-bottom:1px solid var(--bd2)}
@@ -1984,6 +1990,14 @@ body.col-resizing .pop-resize::after{background:var(--ac)}
 .cell-sel.empty{background:transparent;color:transparent;box-shadow:inset 0 0 0 1px var(--bd2);opacity:.6}
 .cell-sel.empty:hover{opacity:1;transform:none;filter:none;background:var(--sf2);box-shadow:inset 0 0 0 1px var(--bd3)}
 .cell-sel.empty option{color:var(--tx)}
+/* % opcional bajo la expresión: sin rellenar sólo asoma al pasar por la celda */
+.cell-pct,.cell-pct-in{display:block;width:100%;min-width:0;height:17px;margin-top:2px;padding:0 2px;border:none;border-radius:4px;background:none;font-size:10.5px;font-weight:600;line-height:17px;text-align:center;color:var(--tx3)}
+.cell-pct{opacity:0}
+.cell-pct.on{opacity:1;color:var(--tx2);height:auto;overflow-wrap:anywhere}
+td.cell:hover .cell-pct,.cell-pct:focus-visible{opacity:1}
+button.cell-pct:hover{color:var(--act);background:var(--acl)}
+@media(hover:none){.cell-pct{opacity:.7}}
+.cell-pct-in{background:var(--sf);color:var(--tx);box-shadow:0 0 0 1.5px var(--ac)}
 .cell-dial{display:flex;align-items:center;justify-content:center;line-height:1}
 .mtx td.cell.diff{background:transparent}
 
@@ -2064,7 +2078,7 @@ body.col-resizing .pop-resize::after{background:var(--ac)}
 @media(max-width:620px){.reo-wrap{grid-template-columns:1fr}}
 .reo-col{display:flex;flex-direction:column;gap:7px;min-width:0}
 .reo-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;font-weight:650;text-transform:uppercase;letter-spacing:.05em;color:var(--tx3)}
-.reo-list{display:flex;flex-direction:column;gap:5px;background:var(--sf2);border:1px solid var(--bd);border-radius:var(--r-m);padding:7px;max-height:50vh;overflow:auto;min-width:0}
+.reo-list{display:flex;flex-direction:column;gap:5px;background:var(--sf2);border:1px solid var(--bd);border-radius:var(--r-m);padding:7px;max-height:calc(50*var(--vh));overflow:auto;min-width:0}
 .reo-list.locked{opacity:.5}
 .reo-item{display:flex;align-items:center;gap:8px;background:var(--sf);border:1px solid var(--bd);border-radius:var(--r-xs);padding:7px 10px;font-size:12.5px;font-weight:550;color:var(--tx);cursor:grab;box-shadow:var(--shadow-card);min-width:0;transition:box-shadow .14s var(--ease),transform .08s var(--ease)}
 .reo-item span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -2122,7 +2136,7 @@ body.dnd-active,body.dnd-active *{cursor:grabbing!important;user-select:none;-we
 
 /* ── Menú emergente (sustituye a la lista nativa de los desplegables) ── */
 .mnu{
-  position:fixed;z-index:1200;min-width:150px;max-width:min(420px,calc(100vw - 16px));
+  position:fixed;z-index:1200;min-width:150px;max-width:min(420px,calc(calc(100*var(--vw)) - 16px));
   background:var(--sf);border:1px solid var(--bd);border-radius:var(--r-m);
   box-shadow:var(--shadow-pop);
   padding:5px;overflow-y:auto;overscroll-behavior:contain;
@@ -2252,12 +2266,31 @@ body.dnd-active,body.dnd-active *{cursor:grabbing!important;user-select:none;-we
 .ff-body{container-type:inline-size}
 @container (max-width:520px){.ff-body .rp-grid{grid-template-columns:1fr}}
 @media(max-width:640px){
-  .feno-float{left:0!important;right:0!important;top:auto!important;bottom:0!important;width:auto!important;height:46vh!important;height:46dvh!important;max-width:none!important;max-height:none!important;border-radius:var(--r-m) var(--r-m) 0 0;resize:none}
+  .feno-float{left:0!important;right:0!important;top:auto!important;bottom:0!important;width:auto!important;height:calc(46*var(--vh))!important;height:calc(46*var(--vh))!important;max-width:none!important;max-height:none!important;border-radius:var(--r-m) var(--r-m) 0 0;resize:none}
   .feno-float.min{height:auto!important}
   .ff-head{cursor:default}
-  body.feno-floating .wrap{padding-bottom:50vh;padding-bottom:50dvh}
+  body.feno-floating .wrap{padding-bottom:calc(50*var(--vh));padding-bottom:calc(50*var(--vh))}
 }
 .feno-float .rp-feno{max-height:none}
+/* Letras griegas: se queda abierto para insertar varias seguidas */
+.gk{position:fixed;top:calc(var(--bh) + 8px);right:16px;z-index:1250;width:min(312px,calc(100*var(--vw) - 32px));max-height:calc(100*var(--vh) - var(--bh) - 16px);overflow:auto;background:var(--sf);border:1px solid var(--bd);border-radius:var(--r-m);box-shadow:var(--shadow-pop);padding:10px}
+.gk-hd{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:650;color:var(--tx2);margin-bottom:8px}
+.gk-hd span{flex:1;min-width:0}
+.gk-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:4px}
+.gk-g+.gk-g{margin-top:8px;padding-top:8px;border-top:1px solid var(--bd)}
+.gk-g button{height:36px;border:1px solid var(--bd);border-radius:var(--r-xs);background:var(--sf2);color:var(--tx);font-size:17px;line-height:1}
+.gk-g button:hover{background:var(--ac);color:var(--on-ac)}
+.gk-ic{width:18px;font-size:11px;font-weight:700;flex-shrink:0}
+/* Frases predeterminadas: se despliegan dentro de la barra, siempre a la vista */
+
+.fr{flex:1 1 100%;min-width:0;border-top:1px solid var(--bd);margin-top:4px;padding-top:9px;display:flex;flex-direction:column;gap:8px;max-height:calc(46*var(--vh));overflow:auto}
+.fr[hidden]{display:none}
+.fr-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;min-width:0}
+.fr-row .minp{flex:1 1 200px;min-width:0}
+.fr-dest{font-size:12px;color:var(--tx2);overflow-wrap:anywhere}
+.fr-it{display:flex;align-items:flex-start;gap:4px;min-width:0}
+.fr-it>.fr-tx{flex:1;min-width:0;text-align:left;border:1px solid var(--bd);border-radius:var(--r-xs);background:var(--sf2);color:var(--tx);padding:7px 10px;font-size:13px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+.fr-it>button.fr-tx:hover{border-color:var(--ac);background:var(--acl)}
 /* Barra de formato del informe (negrita, cursiva, subrayado, superíndice) */
 .rt-bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:-8px 0 18px;padding:7px 10px;background:var(--sf);border:1px solid var(--bd);border-radius:var(--r-m);box-shadow:var(--shadow-card);min-width:0}
 .rt-lbl{font-size:11px;font-weight:650;letter-spacing:.05em;text-transform:uppercase;color:var(--tx3);margin-right:2px}
@@ -2391,7 +2424,7 @@ body.dnd-active,body.dnd-active *{cursor:grabbing!important;user-select:none;-we
 .nt-catform .minp{flex:1;min-width:150px;height:30px;padding:0 10px}
 
 /* ── Filas de la lista ── */
-.nt-modal .fb-list{margin-top:11px;max-height:42vh}
+.nt-modal .fb-list{margin-top:11px;max-height:calc(42*var(--vh))}
 .nt-ico{
   width:28px;height:28px;border-radius:8px;flex-shrink:0;
   display:flex;align-items:center;justify-content:center;
@@ -2411,7 +2444,7 @@ body.dnd-active,body.dnd-active *{cursor:grabbing!important;user-select:none;-we
 .nt-due.over{background:var(--dg-bg);color:var(--dg);border-color:var(--dg-bd)}
 .nt-edit-top{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
 .nt-edit-top .sel{flex:0 0 auto}
-.fb-list{display:flex;flex-direction:column;gap:6px;max-height:46vh;overflow:auto;margin-top:9px;min-width:0}
+.fb-list{display:flex;flex-direction:column;gap:6px;max-height:calc(46*var(--vh));overflow:auto;margin-top:9px;min-width:0}
 .fb-item{display:flex;gap:9px;align-items:flex-start;background:var(--sf2);padding:10px 11px;min-width:0;transition:background .15s var(--ease)}
 .fb-item.editing{background:var(--sf)}
 .fb-item.done{opacity:.55}
@@ -2452,6 +2485,20 @@ body.dnd-active,body.dnd-active *{cursor:grabbing!important;user-select:none;-we
 .st-ed .st-g3{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(max-width:640px){.st-ed .st-g3{grid-template-columns:1fr}}
 .no-up{text-transform:none}
+.st-h3{font-size:13px;font-weight:650;color:var(--tx2);margin:4px 2px 10px;padding-top:14px;border-top:1px solid var(--bd)}
+.st-res{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:8px;margin-bottom:12px}
+.st-res>div{background:var(--acl);border-radius:var(--r-s);padding:9px 12px;min-width:0;overflow-wrap:anywhere}
+.st-res span,.st-res small{display:block;font-size:12px;color:var(--tx2);line-height:1.4}
+.st-res small{font-size:11px}
+.st-res b{font-size:18px;font-variant-numeric:tabular-nums}
+.st-toks{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.st-tok-l{font-size:12px;color:var(--tx2);flex-basis:100%}
+.st-tok{border:1px solid var(--bd);border-radius:999px;background:var(--sf2);color:var(--tx2);padding:4px 11px;font-size:12px;line-height:1.4;text-align:left;overflow-wrap:anywhere;max-width:100%}
+.st-tok b{margin-left:6px;color:var(--tx);font-variant-numeric:tabular-nums}
+.st-tok:hover{border-color:var(--ac);background:var(--acl)}
+.st-ver{margin:8px 2px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.st-tot td{padding:6px 8px}.st-tot td.num{font-weight:650;font-variant-numeric:tabular-nums}.st-tot .num{text-align:center}
+.st-neg{color:var(--red)!important}
 @keyframes viewIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
 /* Cambio de área: la vista saliente se desvanece hacia arriba o hacia abajo
    mientras la nueva llega desde el lado contrario, siguiendo el orden del menú
@@ -2493,6 +2540,12 @@ body.dnd-active,body.dnd-active *{cursor:grabbing!important;user-select:none;-we
   *{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
   .scroll,.rp-feno,.fb-list,.mtx-wrap{scroll-behavior:auto}
 }
+
+/* Conmutador «Animaciones de transición» de Configuración. Siguen girando el
+   indicador de trabajo en curso y la animación de carga, que tiene su propio ajuste. */
+html.sin-anim :not(.cy-spin,.ld-wrap,.ld-wrap *),html.sin-anim :not(.ld-wrap,.ld-wrap *)::before,html.sin-anim :not(.ld-wrap,.ld-wrap *)::after{
+  animation-duration:.001ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.001ms!important;transition-delay:0s!important;scroll-behavior:auto!important}
+html.sin-anim .av-pop::before{display:none}
 
 /* ════════ 20 · IMPRESIÓN ════════ */
 @media print{body *{visibility:hidden}#printRoot,#printRoot *{visibility:visible}#printRoot{position:absolute;inset:0}}
@@ -2541,7 +2594,7 @@ body.dnd-active,body.dnd-active *{cursor:grabbing!important;user-select:none;-we
 .cy-tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .cy-search{flex:1;min-width:160px;padding:5px 10px}
 .cy-chk{display:inline-flex;align-items:center;gap:7px;font-size:13px;color:var(--tx2);cursor:pointer;user-select:none;white-space:nowrap}
-.cy-tree-wrap{overflow:auto;max-height:calc(100dvh - 330px);min-height:220px}
+.cy-tree-wrap{overflow:auto;max-height:calc(calc(100*var(--vh)) - 330px);min-height:220px}
 table.cy-tree{width:100%;border-collapse:collapse;font-size:13.5px}
 .cy-tree th{position:sticky;top:0;z-index:1;background:var(--sf2);text-align:right;font-size:11px;font-weight:650;letter-spacing:.03em;color:var(--tx3);padding:7px 10px;border-bottom:1px solid var(--bd);white-space:nowrap}
 .cy-tree th:first-child{text-align:left;padding-left:14px;width:100%}
@@ -2618,7 +2671,7 @@ table.cy-tree{width:100%;border-collapse:collapse;font-size:13.5px}
 /* espera */
 .cy-busy{position:fixed;inset:0;background:var(--ov);display:none;place-items:center;z-index:900}
 .cy-busy.on{display:grid}
-.cy-busy-box{background:var(--sf);border:1px solid var(--bd2);border-radius:var(--r-l);padding:20px 24px;min-width:300px;max-width:90vw;box-shadow:var(--shadow-pop)}
+.cy-busy-box{background:var(--sf);border:1px solid var(--bd2);border-radius:var(--r-l);padding:20px 24px;min-width:300px;max-width:calc(90*var(--vw));box-shadow:var(--shadow-pop)}
 .cy-busy-t{display:flex;align-items:center;gap:10px;font-size:14px}
 .cy-bar{height:6px;background:var(--sf3);border-radius:99px;overflow:hidden;margin-top:12px}
 .cy-bar i{display:block;height:100%;width:0;background:var(--ac);transition:width .15s}
@@ -2658,7 +2711,7 @@ table.cy-tree{width:100%;border-collapse:collapse;font-size:13.5px}
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><symbol id="sfMark" viewBox="40.8 30.4 240 240"><path fill="currentColor" stroke="none" fill-rule="evenodd" d="M110.1 63.9C109.1 64.0 108.1 64.0 107.1 64.1C106.1 64.3 105.1 64.4 104.1 64.6C103.1 64.8 102.1 65.0 101.1 65.2C100.1 65.4 99.1 65.7 98.1 66.0C97.1 66.3 96.1 66.6 95.1 66.9C94.1 67.3 93.1 67.6 92.1 68.0C91.1 68.4 90.1 68.8 89.1 69.3C88.1 69.7 87.1 70.2 86.1 70.7C85.1 71.3 84.1 71.8 83.1 72.4C82.1 72.9 81.1 73.5 80.1 74.1C79.1 74.7 78.1 75.4 77.1 76.1C76.1 76.7 75.1 77.4 74.1 78.2C73.1 78.9 72.1 79.7 71.1 80.5C70.1 81.3 69.1 82.2 68.1 83.0C67.1 83.9 66.1 84.8 65.1 85.7C64.1 86.6 63.1 87.6 62.2 88.6C61.2 89.5 60.3 90.5 59.4 91.5C58.4 92.5 57.5 93.5 56.7 94.5C55.8 95.5 54.8 96.5 54.0 97.5C53.1 98.5 52.3 99.5 51.5 100.5C50.8 101.5 50.1 102.5 49.5 103.5C49.0 104.5 48.6 105.5 48.3 106.5C48.0 107.5 47.9 108.5 47.9 109.5C48.0 110.5 48.1 111.5 48.4 112.4C48.8 113.4 49.2 114.4 49.8 115.3C50.5 116.3 51.3 117.2 52.1 117.9C53.0 118.6 54.0 119.2 55.0 119.6C55.9 120.0 57.0 120.2 58.0 120.3C59.0 120.3 60.0 120.2 60.9 119.9C61.9 119.7 62.9 119.2 63.9 118.6C64.9 118.0 65.8 117.3 66.8 116.5C67.7 115.7 68.6 114.7 69.5 113.8C70.4 112.8 71.3 111.8 72.2 110.8C73.1 109.8 74.1 108.8 75.0 107.8C75.9 106.9 76.9 105.9 77.9 104.9C78.8 103.9 79.8 103.0 80.8 102.1C81.8 101.2 82.8 100.3 83.8 99.5C84.8 98.7 85.8 97.9 86.8 97.1C87.8 96.3 88.8 95.6 89.8 94.9C90.8 94.2 91.8 93.6 92.8 92.9C93.8 92.3 94.8 91.8 95.8 91.2C96.8 90.7 97.8 90.2 98.8 89.8C99.8 89.4 100.8 89.0 101.8 88.6C102.8 88.3 103.8 88.0 104.8 87.7C105.8 87.4 106.8 87.2 107.8 87.1C108.8 86.9 109.8 86.8 110.8 86.7C111.8 86.6 112.8 86.6 113.8 86.6C114.8 86.6 115.8 86.7 116.8 86.7C117.8 86.8 118.8 86.9 119.8 87.1C120.8 87.3 121.8 87.6 122.8 87.9C123.8 88.2 124.8 88.6 125.8 89.1C126.8 89.5 127.8 90.0 128.8 90.6C129.8 91.2 130.8 91.8 131.8 92.6C132.8 93.3 133.8 94.1 134.7 95.0C135.6 95.8 136.4 96.8 137.2 97.8C137.9 98.7 138.5 99.7 139.0 100.7C139.5 101.7 139.9 102.7 140.2 103.7C140.5 104.7 140.6 105.7 140.8 106.7C140.9 107.7 140.9 108.7 140.9 109.7C140.9 110.7 140.9 111.7 140.8 112.7C140.8 113.7 140.6 114.7 140.5 115.7C140.3 116.7 140.0 117.7 139.7 118.7C139.4 119.7 139.0 120.7 138.5 121.7C138.1 122.7 137.6 123.7 137.0 124.7C136.4 125.7 135.8 126.7 135.1 127.7C134.4 128.7 133.5 129.7 132.7 130.6C131.8 131.6 130.9 132.5 129.9 133.3C128.9 134.2 127.9 135.0 126.9 135.7C126.0 136.5 125.0 137.1 124.0 137.8C123.0 138.4 122.0 139.0 121.0 139.6C120.0 140.1 119.0 140.6 118.0 141.1C117.0 141.6 116.0 142.1 115.0 142.5C114.0 143.0 113.0 143.4 112.0 143.8C111.0 144.2 110.0 144.6 109.0 144.9C108.0 145.2 107.0 145.5 106.0 145.8C105.0 146.0 104.0 146.2 103.0 146.4C102.0 146.7 101.0 146.9 100.0 147.1C99.0 147.4 98.0 147.7 97.0 148.0C96.0 148.3 95.0 148.6 94.0 149.0C93.0 149.3 92.0 149.7 91.0 150.1C90.0 150.6 89.0 151.0 88.0 151.5C87.0 152.0 86.0 152.5 85.0 153.1C84.0 153.6 83.0 154.2 82.0 154.8C81.0 155.4 80.0 156.1 79.0 156.7C78.0 157.4 77.0 158.0 76.0 158.7C75.0 159.4 74.0 160.2 73.0 160.9C72.0 161.7 71.0 162.4 70.0 163.2C69.0 164.1 68.0 164.9 67.0 165.8C66.0 166.7 65.0 167.6 64.0 168.5C63.0 169.5 62.0 170.5 61.0 171.5C60.0 172.5 59.1 173.5 58.1 174.5C57.2 175.5 56.3 176.5 55.4 177.5C54.5 178.5 53.7 179.5 52.9 180.5C52.1 181.5 51.3 182.5 50.6 183.5C50.0 184.5 49.4 185.5 49.0 186.5C48.6 187.5 48.3 188.5 48.1 189.5C47.9 190.5 47.9 191.5 48.0 192.5C48.1 193.4 48.3 194.5 48.7 195.4C49.1 196.4 49.7 197.4 50.4 198.2C51.1 199.1 51.9 199.9 52.8 200.4C53.7 201.0 54.7 201.5 55.7 201.8C56.7 202.0 57.7 202.2 58.7 202.2C59.7 202.1 60.7 202.0 61.7 201.7C62.7 201.4 63.7 200.9 64.7 200.2C65.6 199.6 66.6 198.8 67.5 198.0C68.4 197.1 69.3 196.1 70.2 195.2C71.1 194.2 72.0 193.2 72.9 192.2C73.8 191.2 74.8 190.2 75.7 189.2C76.7 188.2 77.6 187.2 78.6 186.2C79.6 185.3 80.6 184.3 81.6 183.4C82.6 182.5 83.6 181.6 84.6 180.8C85.6 179.9 86.6 179.1 87.6 178.4C88.6 177.7 89.6 176.9 90.6 176.3C91.6 175.6 92.6 175.0 93.6 174.4C94.6 173.9 95.6 173.3 96.6 172.8C97.6 172.3 98.6 171.9 99.6 171.4C100.6 171.0 101.6 170.6 102.6 170.3C103.6 169.9 104.6 169.6 105.6 169.4C106.6 169.1 107.6 168.9 108.6 168.7C109.6 168.5 110.6 168.3 111.6 168.1C112.6 167.9 113.6 167.8 114.6 167.7C115.6 167.6 116.6 167.6 117.6 167.7C118.6 167.8 119.6 168.1 120.6 168.4C121.6 168.7 122.6 169.2 123.6 169.6C124.6 170.1 125.6 170.6 126.6 171.1C127.6 171.6 128.6 172.2 129.6 172.8C130.6 173.4 131.6 174.1 132.6 174.8C133.6 175.5 134.6 176.3 135.6 177.1C136.6 178.0 137.6 178.9 138.5 179.8C139.4 180.8 140.4 181.7 141.2 182.7C142.1 183.7 142.9 184.7 143.7 185.7C144.4 186.7 145.1 187.7 145.8 188.7C146.5 189.7 147.1 190.7 147.8 191.7C148.4 192.7 149.0 193.7 149.6 194.7C150.2 195.7 150.9 196.7 151.5 197.7C152.1 198.7 152.7 199.7 153.3 200.7C154.0 201.7 154.6 202.7 155.3 203.7C155.9 204.7 156.6 205.7 157.3 206.7C158.0 207.7 158.7 208.7 159.5 209.7C160.2 210.7 161.0 211.7 161.8 212.7C162.6 213.7 163.5 214.7 164.4 215.7C165.3 216.7 166.2 217.7 167.1 218.6C168.1 219.6 169.0 220.5 170.0 221.4C171.0 222.3 172.0 223.1 173.0 223.9C174.0 224.7 175.0 225.4 176.0 226.2C177.0 226.9 178.0 227.6 179.0 228.2C180.0 228.8 181.0 229.4 182.0 230.0C183.0 230.6 184.0 231.1 185.0 231.6C186.0 232.0 187.0 232.5 188.0 232.9C189.0 233.3 190.0 233.7 191.0 234.0C192.0 234.4 193.0 234.7 194.0 234.9C195.0 235.2 196.0 235.5 197.0 235.7C198.0 235.9 199.0 236.1 200.0 236.3C201.0 236.4 202.0 236.5 203.0 236.6C204.0 236.7 205.0 236.8 206.0 236.8C207.0 236.8 208.0 236.8 209.0 236.8C210.0 236.8 211.0 236.8 212.0 236.7C213.0 236.6 214.0 236.6 215.0 236.4C216.0 236.3 217.0 236.1 218.0 235.9C219.0 235.7 220.0 235.5 221.0 235.2C222.0 235.0 223.0 234.7 224.0 234.4C225.0 234.1 226.0 233.8 227.0 233.4C228.0 233.0 229.0 232.7 230.0 232.2C231.0 231.8 232.0 231.4 233.0 230.9C234.0 230.4 235.0 230.0 236.0 229.4C237.0 228.9 238.0 228.3 239.0 227.8C240.0 227.2 241.0 226.5 242.0 225.9C243.0 225.2 244.0 224.6 245.0 223.9C246.0 223.2 247.0 222.4 248.0 221.7C249.0 220.9 250.0 220.2 251.0 219.4C252.0 218.6 253.0 217.7 253.9 216.9C254.9 216.0 255.9 215.1 256.9 214.2C257.9 213.2 258.9 212.3 259.9 211.3C260.8 210.3 261.8 209.3 262.7 208.3C263.7 207.3 264.6 206.3 265.5 205.3C266.4 204.3 267.3 203.3 268.1 202.3C269.0 201.3 269.8 200.3 270.5 199.3C271.2 198.3 271.8 197.3 272.3 196.3C272.8 195.3 273.1 194.3 273.3 193.3C273.5 192.3 273.6 191.3 273.5 190.3C273.5 189.3 273.3 188.3 272.9 187.3C272.5 186.4 272.0 185.4 271.3 184.5C270.6 183.6 269.8 182.8 268.9 182.2C268.0 181.5 267.0 181.0 266.1 180.7C265.1 180.4 264.1 180.3 263.1 180.3C262.1 180.3 261.1 180.4 260.1 180.7C259.1 181.0 258.1 181.5 257.1 182.1C256.2 182.8 255.2 183.6 254.3 184.4C253.3 185.3 252.4 186.3 251.5 187.2C250.6 188.2 249.8 189.2 248.8 190.2C247.9 191.2 247.0 192.2 246.1 193.2C245.1 194.2 244.2 195.1 243.2 196.1C242.2 197.0 241.2 198.0 240.2 198.9C239.2 199.8 238.2 200.7 237.2 201.5C236.2 202.3 235.2 203.1 234.2 203.9C233.2 204.7 232.2 205.4 231.2 206.0C230.2 206.7 229.2 207.3 228.2 207.9C227.2 208.5 226.2 209.0 225.2 209.5C224.2 210.0 223.2 210.4 222.2 210.8C221.2 211.2 220.2 211.6 219.2 212.0C218.2 212.3 217.2 212.6 216.2 212.9C215.2 213.2 214.2 213.4 213.2 213.6C212.2 213.7 211.2 213.9 210.2 214.0C209.2 214.0 208.2 214.1 207.2 214.1C206.2 214.1 205.2 214.0 204.2 213.9C203.2 213.8 202.2 213.6 201.2 213.3C200.2 213.1 199.2 212.8 198.2 212.4C197.2 212.0 196.2 211.6 195.2 211.1C194.2 210.6 193.2 210.1 192.2 209.5C191.2 208.9 190.2 208.3 189.2 207.5C188.3 206.8 187.3 206.0 186.4 205.1C185.5 204.3 184.7 203.3 184.0 202.4C183.3 201.4 182.7 200.4 182.2 199.4C181.7 198.5 181.4 197.5 181.1 196.5C180.8 195.5 180.6 194.5 180.4 193.5C180.3 192.5 180.2 191.5 180.2 190.5C180.2 189.5 180.3 188.5 180.4 187.5C180.5 186.5 180.7 185.5 180.9 184.5C181.1 183.5 181.4 182.5 181.7 181.5C182.1 180.5 182.4 179.5 182.9 178.5C183.3 177.5 183.8 176.5 184.3 175.5C184.9 174.5 185.5 173.5 186.2 172.5C186.9 171.5 187.8 170.5 188.6 169.6C189.5 168.6 190.4 167.7 191.4 166.8C192.3 166.0 193.3 165.2 194.3 164.4C195.3 163.7 196.3 163.0 197.3 162.3C198.3 161.7 199.3 161.1 200.3 160.6C201.3 160.1 202.3 159.6 203.3 159.1C204.3 158.7 205.3 158.2 206.3 157.8C207.3 157.4 208.3 157.0 209.3 156.7C210.3 156.3 211.3 156.0 212.3 155.7C213.3 155.4 214.3 155.1 215.3 154.9C216.3 154.6 217.3 154.4 218.3 154.2C219.3 154.0 220.3 153.7 221.3 153.5C222.3 153.2 223.3 152.9 224.3 152.6C225.3 152.3 226.3 152.0 227.3 151.6C228.3 151.2 229.3 150.8 230.3 150.4C231.3 149.9 232.3 149.5 233.3 149.0C234.3 148.5 235.3 148.0 236.3 147.5C237.3 146.9 238.3 146.3 239.3 145.8C240.3 145.2 241.3 144.5 242.3 143.9C243.3 143.2 244.3 142.6 245.3 141.9C246.3 141.2 247.3 140.4 248.3 139.7C249.3 138.9 250.3 138.1 251.3 137.3C252.3 136.5 253.3 135.6 254.3 134.7C255.3 133.9 256.3 132.9 257.3 132.0C258.3 131.1 259.3 130.1 260.2 129.2C261.2 128.2 262.2 127.2 263.1 126.2C264.1 125.2 265.0 124.2 265.9 123.2C266.8 122.2 267.7 121.2 268.5 120.2C269.3 119.2 270.1 118.2 270.8 117.2C271.4 116.2 272.0 115.2 272.5 114.2C272.9 113.2 273.3 112.2 273.4 111.2C273.6 110.2 273.7 109.2 273.6 108.2C273.5 107.2 273.3 106.2 272.9 105.2C272.5 104.3 271.9 103.3 271.2 102.4C270.5 101.6 269.6 100.8 268.7 100.2C267.8 99.6 266.8 99.1 265.8 98.8C264.8 98.5 263.8 98.4 262.8 98.4C261.8 98.4 260.8 98.5 259.8 98.9C258.8 99.2 257.8 99.7 256.9 100.3C255.9 101.0 254.9 101.8 254.0 102.7C253.1 103.5 252.2 104.5 251.3 105.5C250.4 106.4 249.5 107.4 248.7 108.4C247.8 109.4 246.9 110.4 246.0 111.4C245.1 112.3 244.2 113.3 243.2 114.3C242.3 115.3 241.3 116.2 240.3 117.1C239.3 118.1 238.3 118.9 237.3 119.8C236.3 120.6 235.3 121.4 234.3 122.1C233.3 122.9 232.3 123.6 231.3 124.2C230.3 124.9 229.3 125.5 228.3 126.0C227.3 126.6 226.3 127.2 225.3 127.7C224.3 128.2 223.3 128.6 222.3 129.1C221.3 129.5 220.3 129.9 219.3 130.2C218.3 130.6 217.3 130.9 216.3 131.1C215.3 131.4 214.3 131.6 213.3 131.7C212.3 131.9 211.3 132.0 210.3 132.0C209.3 132.1 208.3 132.1 207.3 132.1C206.3 132.1 205.3 132.0 204.3 131.9C203.3 131.8 202.3 131.7 201.3 131.5C200.3 131.3 199.3 131.1 198.3 130.8C197.3 130.4 196.3 130.1 195.3 129.6C194.3 129.2 193.3 128.6 192.3 128.1C191.3 127.5 190.3 126.9 189.3 126.2C188.3 125.5 187.3 124.7 186.4 123.9C185.4 123.1 184.4 122.2 183.5 121.2C182.5 120.3 181.6 119.3 180.8 118.3C179.9 117.3 179.1 116.3 178.3 115.3C177.5 114.3 176.8 113.3 176.0 112.3C175.3 111.3 174.7 110.3 174.0 109.3C173.4 108.3 172.8 107.3 172.1 106.3C171.5 105.3 170.9 104.3 170.3 103.3C169.7 102.3 169.1 101.3 168.4 100.3C167.8 99.3 167.2 98.3 166.5 97.3C165.9 96.3 165.2 95.3 164.6 94.3C163.9 93.3 163.2 92.3 162.4 91.3C161.7 90.3 160.9 89.3 160.1 88.3C159.4 87.3 158.5 86.3 157.7 85.3C156.8 84.3 155.9 83.4 154.9 82.4C154.0 81.4 153.0 80.5 152.1 79.6C151.1 78.7 150.1 77.8 149.1 77.0C148.1 76.2 147.1 75.4 146.1 74.7C145.1 73.9 144.1 73.3 143.1 72.6C142.1 72.0 141.1 71.4 140.1 70.8C139.1 70.3 138.1 69.7 137.1 69.2C136.1 68.7 135.1 68.3 134.1 67.8C133.1 67.4 132.1 67.0 131.1 66.6C130.1 66.2 129.1 65.9 128.1 65.6C127.1 65.3 126.1 65.1 125.1 64.9C124.1 64.6 123.1 64.5 122.1 64.3C121.1 64.2 120.1 64.1 119.1 64.0C118.1 63.9 117.1 63.9 116.1 63.9C115.1 63.9 114.1 63.9 113.1 63.9C112.1 63.9 111.1 63.9 110.1 63.9ZM155.9 126.1C156.5 126.0 157.6 126.4 158.4 127.1C159.2 127.7 160.1 129.0 160.9 130.0C161.7 130.9 162.5 132.0 163.4 133.0C164.3 134.0 165.2 135.0 166.1 135.9C167.1 136.9 168.1 137.9 169.1 138.8C170.1 139.7 171.1 140.6 172.1 141.4C173.1 142.3 174.1 143.0 175.1 143.8C176.1 144.5 177.2 145.2 178.1 145.9C179.0 146.6 180.2 147.2 180.5 148.0C180.8 148.8 180.4 149.8 179.8 150.8C179.2 151.7 178.0 152.7 177.1 153.7C176.2 154.7 175.3 155.7 174.5 156.7C173.7 157.7 172.9 158.7 172.2 159.7C171.5 160.7 170.9 161.7 170.3 162.7C169.7 163.7 169.2 164.7 168.8 165.7C168.3 166.7 167.9 167.7 167.6 168.7C167.2 169.7 167.1 170.8 166.7 171.7C166.4 172.6 166.1 173.9 165.5 174.1C164.9 174.4 163.8 174.0 163.0 173.4C162.2 172.8 161.5 171.6 160.6 170.6C159.8 169.6 159.0 168.6 158.1 167.6C157.3 166.6 156.3 165.6 155.4 164.6C154.5 163.6 153.4 162.7 152.5 161.8C151.5 160.9 150.5 160.1 149.5 159.3C148.5 158.5 147.5 157.7 146.5 157.1C145.5 156.4 144.4 155.9 143.5 155.4C142.5 154.8 141.2 154.5 140.8 153.8C140.3 153.1 140.2 152.2 140.5 151.3C140.9 150.4 142.2 149.4 143.1 148.4C143.9 147.5 144.9 146.5 145.8 145.5C146.7 144.5 147.5 143.5 148.2 142.5C149.0 141.5 149.7 140.5 150.4 139.5C151.0 138.5 151.6 137.5 152.1 136.5C152.6 135.5 153.1 134.5 153.5 133.5C153.9 132.5 154.1 131.4 154.4 130.5C154.6 129.5 154.7 128.2 155.0 127.5C155.2 126.8 155.4 126.1 155.9 126.1Z"/></symbol></defs></svg>
 <div id="appLoader" class="ld-wrap" data-style="barrido"><div class="ld-chip"><svg class="ld-mark" width="46" height="46" aria-hidden="true"><use href="#sfMark"/></svg></div><div class="ld-name">SmartFlow</div><div class="ld-bar"><i></i></div></div>
-<script>try{if(localStorage.getItem('bioflow_loader')==='giro')document.getElementById('appLoader').dataset.style='giro';}catch(e){}</script>
+<script>try{if(localStorage.getItem('bioflow_anim')==='0')document.documentElement.classList.add('sin-anim');if(localStorage.getItem('bioflow_loader')==='giro')document.getElementById('appLoader').dataset.style='giro';}catch(e){}</script>
 <div id="tip" class="tip"></div>
 
 <div id="app">
@@ -2688,12 +2741,14 @@ table.cy-tree{width:100%;border-collapse:collapse;font-size:13.5px}
       <button class="pill-btn" id="avBtn" onclick="avToggle(event)" title="Avisos" aria-label="Avisos" aria-haspopup="dialog" aria-expanded="false"></button>
       <div class="av-panel" id="avPanel" role="dialog" aria-label="Avisos"></div>
     </div>
+    <button class="pill-btn" id="gkBtn" onmousedown="event.preventDefault()" onclick="gkToggle()" title="Insertar letras griegas (Alt+G)" aria-label="Insertar letras griegas" aria-haspopup="dialog">αβγ</button>
     <button class="pill-btn" id="fbBtn" onclick="openNotes()" title="Notas"></button>
     <!-- Sin botón «Vincular» en la barra superior: el archivo de datos se vincula desde Configuración. -->
     <button class="pill-btn" id="thBtn" onclick="toggleTheme()"></button>
     <div class="bar-more-wrap" id="barMoreWrap">
       <button class="icon-btn" id="barMore" onclick="toggleBarMenu(event)" title="Más opciones" aria-label="Más opciones"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></button>
       <div class="bar-menu" id="barMenu">
+        <button onmousedown="event.preventDefault()" onclick="gkToggle();closeBarMenu()"><span class="gk-ic">αβγ</span><span>Letras griegas</span></button>
         <button onclick="openNotes();closeBarMenu()"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H8l-4 4V5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2z"/></svg><span>Notas</span><span class="bar-menu-n" id="fbMenuN"></span></button>
         <button onclick="toggleTheme();closeBarMenu()"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg><span>Cambiar tema</span></button>
       </div>
@@ -3931,7 +3986,7 @@ function ic(n,s,cls){s=s||20;cls=cls?' '+cls:'';return `<svg class="ic${cls}" wi
 /* Versión de la app: el único sitio donde vive. Formato X.Y.Z: cada commit
    sube Z en 1; Y y Z van de 0 a 10, y al pasar de 10 vuelven a 0 y suben la
    cifra de su izquierda (3.2.10 → 3.3.0; 3.10.10 → 4.0.0). */
-const APP_VERSION='4.0.6';
+const APP_VERSION='4.0.7';
 const SK='bioflow_merged1';
 /* Las imágenes (S.assets, la mayor parte del peso: logos y capturas de los
    informes) se guardan en su propia clave. Así cada guardado escribe sólo el
@@ -4175,7 +4230,7 @@ function toggleTheme(){
 }
 /* El ancho se guarda al cambiar de tamaño: leerlo en cada render forzaba a recalcular la maquetación. */
 let _vw=window.innerWidth;window.addEventListener('resize',function(){_vw=window.innerWidth;});
-function isMobile(){return _vw<=560;}
+function isMobile(){return _vw/ffZoom()<=560;}
 function applySide(){
   const elx=document.getElementById('side'),bd=document.getElementById('backdrop');
   if(elx)elx.classList.toggle('off',!!S.sideOff);
@@ -4204,8 +4259,9 @@ function toast(msg,opts={}){
 const tipEl=document.getElementById('tip');let tipHideTimer=null;
 function showTip(ev,html){cancelHide();tipEl.innerHTML=html;tipEl.classList.add('show');posTip(ev.clientX,ev.clientY);}
 function posTip(x,y){
+  const z=ffZoom();x/=z;y/=z;
   tipEl.style.visibility='hidden';tipEl.style.display='block';
-  const tw=tipEl.offsetWidth,th=tipEl.offsetHeight,vw=window.innerWidth,vh=window.innerHeight;
+  const tw=tipEl.offsetWidth,th=tipEl.offsetHeight,vw=window.innerWidth/z,vh=window.innerHeight/z;
   tipEl.style.visibility='';
   let tx=x+8;if(tx+tw>vw-10)tx=x-tw-8;
   let ty=y;if(ty+th>vh-10)ty=vh-th-10;if(ty<6)ty=6;
@@ -4226,12 +4282,12 @@ let _shownArea=null;
 function renderAll(){
   const prev=_shownArea,next=V.area;_shownArea=next;
   const sc=scrollEl();
-  if(!prev||prev===next||!sc||matchMedia('(prefers-reduced-motion: reduce)').matches){renderSidebar();renderMain();return;}
+  if(!prev||prev===next||!sc||sinAnim()){renderSidebar();renderMain();return;}
   document.documentElement.style.setProperty('--vt-dir',AREA_ORDER.indexOf(next)<AREA_ORDER.indexOf(prev)?-1:1);
   document.querySelectorAll('.vt-ghost').forEach(g=>g.remove());
   /* La vista saliente se saca tal cual (sin clonar, así los lienzos conservan
      su dibujo) y se deja encima, sin ids para que nadie la confunda con la nueva. */
-  const r=sc.getBoundingClientRect(),g=document.createElement('div'),gi=document.createElement('div');
+  const r=zRect(sc),g=document.createElement('div'),gi=document.createElement('div');
   g.className='vt-ghost';g.setAttribute('aria-hidden','true');
   Object.assign(g.style,{top:r.top+'px',left:r.left+'px',width:sc.clientWidth+'px',height:r.height+'px'});
   gi.className='vt-ghost-in';gi.style.top=-sc.scrollTop+'px';
@@ -5309,6 +5365,7 @@ function phMigrate(){
     s.populations.forEach((p,i)=>{if(typeof p.seq!=='number')p.seq=i+1;});
     s.populations.forEach(p=>{
       if(!p.values||typeof p.values!=='object')p.values={};
+      if(p.pcts&&typeof p.pcts!=='object')delete p.pcts;
       if(typeof p.ident!=='string')p.ident='';
       if(typeof p.comment!=='string')p.comment='';
       // Migrar valores escritos en el título tipo "Nombre (31c/uL; 1.06%)" a campos propios
@@ -5394,7 +5451,7 @@ function openLinkPhenoModal(pid,sid){
       ${on?ic('check',15):ic('flask',15)}<span style="flex:1">${esc(s.title||'Sin título')}${elsewhere?` <span style="color:var(--tx3);font-size:11px">(vinculado a otra)</span>`:''}</span></button>`;}).join('');
   openModalHTML(`<div class="modal"><div class="mtit"><span class="mtit-ic">${ic('flask',19)}</span>Fenotipos de la muestra</div>
     <p class="sub" style="margin-top:4px">Marca los fenotipos que pertenecen a esta muestra, o crea uno nuevo ya vinculado.</p>
-    <div style="display:flex;flex-direction:column;gap:6px;margin-top:14px;max-height:42vh;overflow:auto">${S.ph.samples.length?list:'<div style="font-size:13px;color:var(--tx3)">Aún no hay fenotipos.</div>'}</div>
+    <div style="display:flex;flex-direction:column;gap:6px;margin-top:14px;max-height:calc(42*var(--vh));overflow:auto">${S.ph.samples.length?list:'<div style="font-size:13px;color:var(--tx3)">Aún no hay fenotipos.</div>'}</div>
     <div style="margin-top:14px"><button class="btn btn-p sm" onclick="createLinkedPheno('${pid}','${sid}')">${ic('plus',14)} Crear fenotipo vinculado</button></div>
     <div class="mact"><button class="btn btn-g sm" onclick="closeModal()">Cerrar</button></div></div>`);
 }
@@ -5413,7 +5470,7 @@ function openChooseSampleModal(fsid){
     </div>`;}).join('');
   openModalHTML(`<div class="modal"><div class="mtit"><span class="mtit-ic">${ic('link',19)}</span>Vincular a muestra de SmartFlow</div>
     <p class="sub" style="margin-top:4px">Elige la muestra a la que pertenece este fenotipo.</p>
-    <div style="display:flex;flex-direction:column;gap:14px;margin-top:14px;max-height:50vh;overflow:auto">${body}</div>
+    <div style="display:flex;flex-direction:column;gap:14px;margin-top:14px;max-height:calc(50*var(--vh));overflow:auto">${body}</div>
     <div class="mact"><button class="btn btn-g sm" onclick="closeModal()">Cerrar</button></div></div>`);
 }
 function setPhenoLink(fsid,pid,sid){const s=phSample(fsid);if(!s)return;s.link={pid,sid};save();closeModal();renderAll();toast('Fenotipo vinculado',{icon:'link'});}
@@ -5435,7 +5492,7 @@ function phSetTitle(id,v,el){const s=phSample(id);if(!s)return;const asked=nmu(v
 function phSetDesc(id,v){const s=phSample(id);if(s){s.desc=v;save();}}
 function phAddMarker(id){const s=phSample(id);if(!s)return;s.markers.push({id:uid(),name:'Nuevo',seq:phMaxSeq(s.markers)+1});save();phRefreshMatrix(s);}
 function phRenameMarker(id,mid,v){const s=phSample(id);if(!s)return;const m=s.markers.find(x=>x.id===mid);if(m){m.name=v;save();}}
-function phRemoveMarker(id,mid){const s=phSample(id);if(!s)return;s.markers=s.markers.filter(x=>x.id!==mid);s.populations.forEach(p=>{delete p.values[mid];});save();phRefreshMatrix(s);}
+function phRemoveMarker(id,mid){const s=phSample(id);if(!s)return;s.markers=s.markers.filter(x=>x.id!==mid);s.populations.forEach(p=>{delete p.values[mid];if(p.pcts)delete p.pcts[mid];});save();phRefreshMatrix(s);}
 function phMoveMarker(id,mid,dir){const s=phSample(id);if(!s)return;const i=s.markers.findIndex(m=>m.id===mid),j=i+dir;if(i<0||j<0||j>=s.markers.length)return;const t=s.markers[i];s.markers[i]=s.markers[j];s.markers[j]=t;save();phRefreshMatrix(s);}
 function phMovePop(id,pid,dir){const s=phSample(id);if(!s)return;const i=s.populations.findIndex(p=>p.id===pid),j=i+dir;if(i<0||j<0||j>=s.populations.length)return;const t=s.populations[i];s.populations[i]=s.populations[j];s.populations[j]=t;save();phRefreshMatrix(s);}
 function phMaxSeq(arr){let m=0;arr.forEach(x=>{if((x.seq||0)>m)m=x.seq;});return m;}
@@ -5480,7 +5537,7 @@ function phDuplicateSample(id,open){
   c.id=uid();c.title=uniqueName((s.title||'Fenotipo')+' (copia)',phNames(),'Fenotipo');c.createdAt=new Date().toISOString();c.link=null;
   const mmap={};
   c.markers.forEach(m=>{const n=uid();mmap[m.id]=n;m.id=n;});
-  c.populations.forEach(p=>{p.id=uid();const nv={};Object.keys(p.values||{}).forEach(k=>{if(mmap[k])nv[mmap[k]]=p.values[k];});p.values=nv;});
+  c.populations.forEach(p=>{p.id=uid();const remap=o=>{const n={};Object.keys(o||{}).forEach(k=>{if(mmap[k])n[mmap[k]]=o[k];});return n;};p.values=remap(p.values);if(p.pcts)p.pcts=remap(p.pcts);});
   const i=S.ph.samples.findIndex(x=>x.id===id);
   S.ph.samples.splice(i<0?0:i+1,0,c);
   save();
@@ -5532,14 +5589,14 @@ function phDndUpdate(){
   if(!line){line=d.line=document.createElement('div');d.wrap.appendChild(line);}
   line.className='dnd-line '+(d.kind==='pop'?'h':'v');
   if(d.kind==='pop'){
-    const pos=idx<items.length?items[idx].r.top:items[items.length-1].r.bottom;
+    const pos=idx<items.length?items[idx].r.top:items[items.length-1].r.bottom,z=ffZoom();
     line.style.left=d.wrap.scrollLeft+'px';line.style.width=d.wrap.clientWidth+'px';
-    line.style.top=(pos-wr.top-d.wrap.clientTop+d.wrap.scrollTop-1)+'px';line.style.height='';line.style.right='';
+    line.style.top=((pos-wr.top)/z-d.wrap.clientTop+d.wrap.scrollTop-1)+'px';line.style.height='';line.style.right='';
   }else{
     const corner=d.table.querySelector('thead th.corner');const minX=corner?corner.getBoundingClientRect().right:wr.left;
-    let pos=idx<items.length?items[idx].r.left:items[items.length-1].r.right;pos=Math.max(pos,minX);
+    let pos=idx<items.length?items[idx].r.left:items[items.length-1].r.right;pos=Math.max(pos,minX);const z=ffZoom();
     line.style.top=d.wrap.scrollTop+'px';line.style.height=d.wrap.clientHeight+'px';line.style.width='';
-    line.style.left=(pos-wr.left-d.wrap.clientLeft+d.wrap.scrollLeft-1)+'px';
+    line.style.left=((pos-wr.left)/z-d.wrap.clientLeft+d.wrap.scrollLeft-1)+'px';
   }
 }
 function phDndLoop(){
@@ -5578,7 +5635,7 @@ function phDndMove(e){
     try{document.activeElement&&document.activeElement.blur&&document.activeElement.blur();}catch(_){}
     d.raf=requestAnimationFrame(phDndLoop);
   }
-  d.ghost.style.transform='translate('+(d.x+12)+'px,'+(d.y+12)+'px)';
+  const z=ffZoom();d.ghost.style.transform='translate('+(d.x/z+12)+'px,'+(d.y/z+12)+'px)';
   e.preventDefault();
   phDndUpdate();
 }
@@ -5656,7 +5713,7 @@ function phOpenReorder(sid){
   const col=(kind,label,items,custom)=>`<div class="reo-col"><div class="reo-hd">${label}${custom?'':`<button class="btn btn-g sm" onclick="phSetSortCustom('${sid}','${kind}')">Activar personalizado</button>`}</div>`
     +`<div class="reo-list${custom?'':' locked'}" data-kind="${kind}">${items.map(it=>`<div class="reo-item" draggable="${custom?'true':'false'}" data-id="${it.id}">${ic('menu',15)}<span>${esc(it.title||it.name||'—')}</span></div>`).join('')}</div>`
     +`${custom?'':'<div class="reo-note">Cambia el orden a «Personalizado» para poder arrastrar.</div>'}</div>`;
-  openModalHTML(`<div class="modal" style="width:min(760px,96vw)"><div class="mtit"><span class="mtit-ic">${ic('arrow-up-down',19)}</span>Reordenar</div><p class="sub" style="margin-top:2px">Arrastra los elementos para reorganizarlos. El orden solo se aplica en modo «Personalizado».</p><div class="reo-wrap">${col('pop','Poblaciones',phOrderedPops(s),popCustom)}${col('mk','Marcadores',phOrderedMarkers(s),mkCustom)}</div><div class="mact"><button class="btn btn-p sm" onclick="closeModal()">Hecho</button></div></div>`);
+  openModalHTML(`<div class="modal" style="width:min(760px,calc(96*var(--vw)))"><div class="mtit"><span class="mtit-ic">${ic('arrow-up-down',19)}</span>Reordenar</div><p class="sub" style="margin-top:2px">Arrastra los elementos para reorganizarlos. El orden solo se aplica en modo «Personalizado».</p><div class="reo-wrap">${col('pop','Poblaciones',phOrderedPops(s),popCustom)}${col('mk','Marcadores',phOrderedMarkers(s),mkCustom)}</div><div class="mact"><button class="btn btn-p sm" onclick="closeModal()">Hecho</button></div></div>`);
   setTimeout(()=>phWireReorder(sid),30);
 }
 function phReoAfter(list,y){const els=[...list.querySelectorAll('.reo-item:not(.drag)')];let res=null,min=-Infinity;els.forEach(el=>{const b=el.getBoundingClientRect();const off=y-b.top-b.height/2;if(off<0&&off>min){min=off;res=el;}});return res;}
@@ -5683,7 +5740,7 @@ function phRemovePop(id,pid){
   s.populations.splice(i,1);save();phRefreshMatrix(s);
   toast('Población "'+((removed&&removed.title)||'sin título')+'" eliminada',{icon:'trash',duration:6000,actionLabel:'Deshacer',onAction:()=>{s.populations.splice(Math.min(i,s.populations.length),0,removed);save();phRefreshMatrix(s);}});
 }
-function phSetValue(id,pid,mid,v){const s=phSample(id);if(!s)return;const p=s.populations.find(x=>x.id===pid);if(!p)return;if(v==='')delete p.values[mid];else p.values[mid]=v;save();phUpdateCell(s,pid,mid);}
+function phSetValue(id,pid,mid,v){const s=phSample(id);if(!s)return;const p=s.populations.find(x=>x.id===pid);if(!p)return;if(v===''){delete p.values[mid];if(p.pcts)delete p.pcts[mid];}else p.values[mid]=v;save();phUpdateCell(s,pid,mid);}
 /* Actualiza sólo la celda tocada y lo que depende de ella (su columna y el
    resumen), en vez de volver a pintar toda la matriz: con 1.275 celdas eso
    costaba ~370 ms por clic. */
@@ -5693,7 +5750,7 @@ function phUpdateCell(s,pid,mid){
   const p=s.populations.find(x=>x.id===pid);
   const td=table.querySelector('tr[data-pid="'+pid+'"] td.cell[data-mid="'+mid+'"]');
   if(!p||!td){phRefreshMatrix(s);return;}
-  td.innerHTML=phCellSelect(s.id,pid,mid,p.values[mid]);
+  td.innerHTML=phCellSelect(s.id,pid,mid,p.values[mid],phPct(p,mid));
   /* La clasificación del marcador puede haber cambiado con este valor */
   const cls=phClassifyValues(s.populations.map(x=>x.values[mid]));
   const chip=table.querySelector('th.mk-th[data-mid="'+mid+'"] .mk-chip');
@@ -5707,7 +5764,7 @@ function phUpdateCell(s,pid,mid){
   const ab=document.getElementById('phAutobar');
   if(ab){const tmp=document.createElement('div');tmp.innerHTML=phAutobar(s).trim();if(tmp.firstChild)ab.replaceWith(tmp.firstChild);}
 }
-function phApplyPreset(id,markerNames){const s=phSample(id);if(!s)return;const byName={};s.markers.forEach(m=>{byName[m.name]=m.id;});const newMarkers=markerNames.map(n=>({id:byName[n]||uid(),name:n}));const keep=new Set(newMarkers.map(m=>m.id));s.populations.forEach(p=>{Object.keys(p.values).forEach(k=>{if(!keep.has(k))delete p.values[k];});});s.markers=newMarkers;save();renderMain();toast('Preset aplicado',{icon:'circle-check'});}
+function phApplyPreset(id,markerNames){const s=phSample(id);if(!s)return;const byName={};s.markers.forEach(m=>{byName[m.name]=m.id;});const newMarkers=markerNames.map(n=>({id:byName[n]||uid(),name:n}));const keep=new Set(newMarkers.map(m=>m.id));s.populations.forEach(p=>{Object.keys(p.values).forEach(k=>{if(!keep.has(k)){delete p.values[k];if(p.pcts)delete p.pcts[k];}});});s.markers=newMarkers;save();renderMain();toast('Preset aplicado',{icon:'circle-check'});}
 function phSaveAsPreset(id){const s=phSample(id);if(!s)return;openModalHTML(`<div class="modal"><div class="mtit"><span class="mtit-ic">${ic('tag',19)}</span>Guardar panel como preset</div><p class="sub" style="margin-top:4px">Se guardará en Ajustes y podrás aplicarlo a cualquier fenotipo.</p><input class="minput" id="presetName" placeholder="Nombre del preset" value="${esc(s.title)} (panel)"><div class="mact"><button class="btn btn-g sm" onclick="closeModal()">Cancelar</button><button class="btn btn-p sm" onclick="phConfirmSavePreset('${s.id}')">Guardar</button></div></div>`);setTimeout(()=>{const i=document.getElementById('presetName');if(i){i.focus();i.select();}},40);}
 function phConfirmSavePreset(id){const s=phSample(id);const name=(document.getElementById('presetName').value||'').trim();if(!name){toast('Escribe un nombre',{icon:'alert'});return;}S.ph.presets.push({id:uid(),name,markers:s.markers.map(m=>m.name)});save();closeModal();toast('Preset "'+name+'" guardado',{icon:'circle-check'});}
 function phOpenApplyPreset(id){if(!S.ph.presets.length){toast('No hay presets. Créalos en Ajustes.',{icon:'info'});return;}let items=S.ph.presets.map(p=>`<div style="display:flex;gap:6px;align-items:center"><button class="pick-item" style="flex:1;min-width:0" onclick="phApplyPreset('${id}',${JSON.stringify(p.markers).replace(/"/g,'&quot;')});closeModal()"><div style="display:flex;flex-direction:column;gap:2px;width:100%"><span style="font-weight:700">${esc(p.name)}</span><span style="font-size:11.5px;color:var(--tx3);font-family:ui-monospace,monospace">${esc(p.markers.join(' · '))}</span></div></button><button class="ic-x" title="Eliminar preset" aria-label="Eliminar preset ${esc(p.name)}" onclick="phDeletePresetFromPicker('${id}','${p.id}')">${ic('trash',15)}</button></div>`).join('');openModalHTML(`<div class="modal"><div class="mtit"><span class="mtit-ic">${ic('layers',19)}</span>Aplicar preset</div><p class="sub" style="margin-top:4px">Reemplaza los marcadores del panel. Se conservan los valores de los que coincidan por nombre. Con la papelera eliminas un preset.</p><div style="display:flex;flex-direction:column;gap:8px;margin-top:14px">${items}</div><div class="mact"><button class="btn btn-g sm" onclick="closeModal()">Cerrar</button></div></div>`);}
@@ -5774,7 +5831,7 @@ function phMatrixRows(s){
   const cls=phClassifySample(s);const oms=phOrderedMarkers(s);const dup=phDupInfo(s);
   if(!s.populations.length)return `<tr><td class="empty-row" colspan="${s.markers.length+2}">No hay poblaciones todavía.</td></tr>`;
   return phOrderedPops(s).map(p=>{
-    const cells=oms.map(m=>`<td class="cell ${cls[m.id]==='diff'?'diff':''}" data-mid="${m.id}">${phCellSelect(s.id,p.id,m.id,p.values[m.id])}</td>`).join('');
+    const cells=oms.map(m=>`<td class="cell ${cls[m.id]==='diff'?'diff':''}" data-mid="${m.id}">${phCellSelect(s.id,p.id,m.id,p.values[m.id],phPct(p,m.id))}</td>`).join('');
     return `<tr data-pid="${p.id}"${phDupTrAttr(dup,p.id)}><th class="pop-th"><div class="pop-cell"><div class="pop-in-wrap">${phGripHtml('pop',p.id,p.title)}${phDupBadge(dup,p.id)}<input class="pop-in" size="${Math.max(5,Math.min(22,(p.title||'').length))}" value="${esc(p.title)}" title="${esc(p.title)}" onchange="phRenamePop('${s.id}','${p.id}',this.value)"><button class="pop-del" title="Quitar población" onclick="phRemovePop('${s.id}','${p.id}')">${ic('trash',13)}</button></div><div class="pop-meta"><input class="pop-id" value="${esc(p.ident||'')}" placeholder="ID" title="Identificador de la población" onchange="phSetPopIdent('${s.id}','${p.id}',this.value)"><input class="pop-num" type="text" inputmode="decimal" value="${esc(p.freq||'')}" placeholder="—" title="Frecuencia (%)" onchange="phSetPopFreq('${s.id}','${p.id}',this.value)"><span class="pop-unit">%</span><input class="pop-num" type="text" inputmode="decimal" value="${esc(p.count||'')}" placeholder="—" title="Valor absoluto (cél/µL)" onchange="phSetPopCount('${s.id}','${p.id}',this.value)"><span class="pop-unit">cél/µL</span></div><textarea class="pop-comment" rows="1" placeholder="Comentario…" title="Comentario" onchange="phSetPopComment('${s.id}','${p.id}',this.value)">${esc(p.comment||'')}</textarea></div><span class="pop-resize" title="Arrastra para ajustar el ancho de la columna" onmousedown="phPopResizeStart(event,'${s.id}')"></span></th>${cells}<td></td></tr>`;
   }).join('');
 }
@@ -5836,7 +5893,7 @@ function phPopResizeStart(ev,sid){
 }
 function phPopResizeMove(ev){
   if(!_popRz)return;
-  _popRz.w=Math.max(POP_W_MIN,Math.min(POP_W_MAX,_popRz.w0+(ev.clientX-_popRz.x0)));
+  _popRz.w=Math.max(POP_W_MIN,Math.min(POP_W_MAX,_popRz.w0+(ev.clientX-_popRz.x0)/ffZoom()));
   phApplyPopW(_popRz.table,_popRz.w);
 }
 function phPopResizeEnd(){
@@ -5895,7 +5952,28 @@ function phViewSample(s){
     <button class="add-row" onclick="phAddPop('${s.id}')">${ic('plus',15)} Añadir población</button>
     ${phLegend()}`;
 }
-function phCellSelect(sid,pid,mid,val){
+function phPct(p,mid){return (phHasVal(p.values[mid])&&p.pcts&&p.pcts[mid])||'';}
+/* Sufijo de las exportaciones: vacío si no se ha indicado un %. */
+function phPctTxt(p,mid){const v=phPct(p,mid);return v?' ('+v+'%)':'';}
+function phPctEdit(ev,sid,pid,mid){
+  const s=phSample(sid),p=s&&s.populations.find(x=>x.id===pid);if(!p)return;
+  const i=document.createElement('input');let fin=false;
+  i.className='cell-pct-in';i.inputMode='decimal';i.maxLength=12;i.placeholder='%';i.value=phPct(p,mid);i.setAttribute('aria-label','% de expresión');
+  const cerrar=ok=>{if(fin)return;fin=true;if(ok)phSetPct(s,p,mid,i.value);phUpdateCell(s,pid,mid);};
+  i.onblur=()=>cerrar(true);
+  i.onkeydown=e=>{if(e.key==='Enter')cerrar(true);else if(e.key==='Escape'){e.stopPropagation();cerrar(false);}};
+  ev.currentTarget.replaceWith(i);i.focus();i.select();
+}
+function phSetPct(s,p,mid,v){
+  v=nmu(v).replace(/%/g,'').trim();
+  if(v===phPct(p,mid))return;
+  if(v)(p.pcts=p.pcts||{})[mid]=v;else if(p.pcts)delete p.pcts[mid];
+  save();
+}
+function phCellSelect(sid,pid,mid,val,pct){
+  return phCellBtn(sid,pid,mid,val)+(phHasVal(val)?`<button class="cell-pct${pct?' on':''}" title="${pct?'Cambiar':'Añadir'} el % de expresión" onclick="phPctEdit(event,'${sid}','${pid}','${mid}')">${pct?esc(pct)+'%':'+ %'}</button>`:'');
+}
+function phCellBtn(sid,pid,mid,val){
   const o=S.ph.options.find(x=>x.id===val);
   const bg=o?o.color:'transparent';const fg=o?textColor(o.color):'transparent';
   if((S.ph.picker||'list')==='dial')
@@ -5977,10 +6055,10 @@ function menuOpen(anchor,o){
   document.body.appendChild(el);
 
   /* Colocación: debajo del ancla y, si no cabe, encima; siempre dentro de la ventana. */
-  const r=anchor.getBoundingClientRect();
+  const r=zRect(anchor),z=ffZoom();
   const min=Math.max(o.minWidth||0,r.width);
   el.style.minWidth=min+'px';
-  const mw=el.offsetWidth,vh=window.innerHeight,vw=window.innerWidth,pad=8;
+  const mw=el.offsetWidth,vh=window.innerHeight/z,vw=window.innerWidth/z,pad=8;
   const espacioAbajo=vh-r.bottom-pad, espacioArriba=r.top-pad;
   const maxH=Math.max(120,Math.min(340,Math.max(espacioAbajo,espacioArriba)));
   el.style.maxHeight=maxH+'px';
@@ -6079,16 +6157,16 @@ function phDialDown(ev,sid,pid,mid){
   ev.preventDefault();
   phDialClose();
   const opts=phDialOptions();
-  const rc=ev.currentTarget.getBoundingClientRect();
+  const rc=zRect(ev.currentTarget),z=ffZoom();
   const R=Math.max(108,Math.min(158,52+opts.length*10));
   const pad=12;
-  const cx=Math.max(R+pad,Math.min(window.innerWidth-R-pad,rc.left+rc.width/2));
-  const cy=Math.max(R+pad,Math.min(window.innerHeight-R-pad,rc.top+rc.height/2));
+  const cx=Math.max(R+pad,Math.min(window.innerWidth/z-R-pad,rc.left+rc.width/2));
+  const cy=Math.max(R+pad,Math.min(window.innerHeight/z-R-pad,rc.top+rc.height/2));
   const root=document.createElement('div');
   root.className='dial-ov';
   root.innerHTML=phDialSvg(opts,cx,cy,R);
   document.body.appendChild(root);
-  DIAL={sid,pid,mid,opts,cx,cy,r0:R*0.38,sel:-1,t0:Date.now(),sticky:false,root};
+  DIAL={sid,pid,mid,opts,cx,cy,x0:ev.clientX,y0:ev.clientY,moved:false,r0:R*0.38,sel:-1,t0:Date.now(),sticky:false,root};
   window.addEventListener('pointermove',phDialMove);
   window.addEventListener('pointerup',phDialUp);
   window.addEventListener('keydown',phDialKey,true);
@@ -6096,7 +6174,7 @@ function phDialDown(ev,sid,pid,mid){
 }
 function phDialIndex(x,y){
   if(!DIAL)return -1;
-  const dx=x-DIAL.cx,dy=y-DIAL.cy;
+  const z=ffZoom(),dx=x/z-DIAL.cx,dy=y/z-DIAL.cy;
   if(Math.hypot(dx,dy)<DIAL.r0*0.85)return -1;
   let a=Math.atan2(dy,dx)+Math.PI/2;
   a=(a%(2*Math.PI)+2*Math.PI)%(2*Math.PI);
@@ -6110,7 +6188,9 @@ function phDialHighlight(i){
   const t=DIAL.root.querySelector('.dial-lbl');
   if(t)t.textContent=i>=0?DIAL.opts[i].label:'';
 }
-function phDialMove(ev){if(DIAL)phDialHighlight(phDialIndex(ev.clientX,ev.clientY));}
+/* Junto a un borde la corona se abre desplazada y el puntero ya cae sobre un
+   sector: no cuenta como elección hasta que se mueve. */
+function phDialMove(ev){if(!DIAL)return;if(!DIAL.moved&&Math.hypot(ev.clientX-DIAL.x0,ev.clientY-DIAL.y0)<6)return;DIAL.moved=true;phDialHighlight(phDialIndex(ev.clientX,ev.clientY));}
 function phDialCommit(i){
   if(!DIAL)return;
   const d=DIAL;phDialClose();
@@ -6118,7 +6198,7 @@ function phDialCommit(i){
 }
 function phDialUp(ev){
   if(!DIAL)return;
-  const i=phDialIndex(ev.clientX,ev.clientY);
+  const i=DIAL.moved?phDialIndex(ev.clientX,ev.clientY):-1;
   if(i>=0){phDialCommit(i);return;}
   if(!DIAL.sticky&&Date.now()-DIAL.t0<220){
     DIAL.sticky=true;DIAL.root.classList.add('sticky');
@@ -6149,13 +6229,13 @@ function phCmpKey(sid,pid){return sid+'|'+pid;}
 function phCmpToggle(sid,pid){const k=phCmpKey(sid,pid);if(V.cmp.some(x=>phCmpKey(x.sid,x.pid)===k))V.cmp=V.cmp.filter(x=>phCmpKey(x.sid,x.pid)!==k);else V.cmp.push({sid,pid});renderMain();}
 function phViewCompare(){
   const picker=S.ph.samples.length?`<div class="pick-grid">${S.ph.samples.map(s=>`<div class="pick-col"><div class="pick-head">${esc(s.title)}</div>${s.populations.length?s.populations.map(p=>{const on=V.cmp.some(x=>x.sid===s.id&&x.pid===p.id);return `<button class="pick-item ${on?'on':''}" onclick="phCmpToggle('${s.id}','${p.id}')">${on?ic('check',14):'<span style="width:14px"></span>'}<span>${esc(p.title)}</span></button>`;}).join(''):'<span style="font-size:12px;color:var(--tx3);padding:4px 6px">Sin poblaciones</span>'}</div>`).join('')}</div>`:`<p class="sub">No hay fenotipos todavía.</p>`;
-  const rows=V.cmp.map(({sid,pid})=>{const sm=phSample(sid);if(!sm)return null;const p=sm.populations.find(x=>x.id===pid);if(!p)return null;const byName={};sm.markers.forEach(m=>{byName[m.name]=p.values[m.id];});return {sampleTitle:sm.title,popTitle:p.title,byName};}).filter(Boolean);
+  const rows=V.cmp.map(({sid,pid})=>{const sm=phSample(sid);if(!sm)return null;const p=sm.populations.find(x=>x.id===pid);if(!p)return null;const byName={},pct={};sm.markers.forEach(m=>{byName[m.name]=p.values[m.id];pct[m.name]=phPctTxt(p,m.id);});return {sampleTitle:sm.title,popTitle:p.title,byName,pct};}).filter(Boolean);
   let table='';
   if(rows.length){
     const names=[];rows.forEach(r=>Object.keys(r.byName).forEach(n=>{if(!names.includes(n))names.push(n);}));
     const cls={};names.forEach(n=>{cls[n]=phClassifyValues(rows.map(r=>r.byName[n]));});
     const head=`<tr><th class="corner">Muestra</th><th class="corner">Población</th>${names.map(n=>`<th class="mk-th"><div class="mk-chip ${cls[n]}"><div class="mk-chip-row"><span class="mk-in" style="cursor:default">${esc(n)}</span></div></div></th>`).join('')}</tr>`;
-    const body=rows.map(r=>`<tr><th class="pop-th"><div style="padding:10px;color:var(--tx);font-size:13px">${esc(r.sampleTitle)}</div></th><th class="pop-th"><div style="padding:10px;color:var(--tx);font-size:13px;font-weight:600">${esc(r.popTitle)}</div></th>${names.map(n=>{const o=S.ph.options.find(x=>x.id===r.byName[n]);const bg=o?o.color:'var(--sf2)';const fg=o?textColor(o.color):'var(--tx3)';return `<td class="cell ${cls[n]==='diff'?'diff':''}"><div class="cell-sel" style="background:${bg};color:${fg};cursor:default">${o?esc(o.label):'·'}</div></td>`;}).join('')}</tr>`).join('');
+    const body=rows.map(r=>`<tr><th class="pop-th"><div style="padding:10px;color:var(--tx);font-size:13px">${esc(r.sampleTitle)}</div></th><th class="pop-th"><div style="padding:10px;color:var(--tx);font-size:13px;font-weight:600">${esc(r.popTitle)}</div></th>${names.map(n=>{const o=S.ph.options.find(x=>x.id===r.byName[n]);const bg=o?o.color:'var(--sf2)';const fg=o?textColor(o.color):'var(--tx3)';return `<td class="cell ${cls[n]==='diff'?'diff':''}"><div class="cell-sel" style="background:${bg};color:${fg};cursor:default">${o?esc(o.label):'·'}</div>${r.pct[n]?`<div class="cell-pct on">${esc(r.pct[n].slice(2,-1))}</div>`:''}</td>`;}).join('')}</tr>`).join('');
     table=`<div style="display:flex;justify-content:flex-end;margin:18px 0 8px"><button class="btn btn-g" onclick="phOpenExportCompare()">${ic('download',16)} Exportar</button></div><div class="mtx-wrap"><table class="mtx"><thead>${head}</thead><tbody>${body}</tbody></table></div>${phLegend()}`;
   }
   return `<button class="back-btn" onclick="phHome()">${ic('arrow-left',15)} Fenotipos</button><div class="eyebrow">Fenotipos · Análisis</div><h1 class="title">Comparar poblaciones</h1><p class="sub">Selecciona poblaciones de cualquier fenotipo. Se alinean por nombre de marcador y se resaltan diferencias y coincidencias.</p>${picker}${table}`;
@@ -6210,7 +6290,14 @@ function phExportPops(s){
 function phSetExport(f,v){if(!S.ph.export)S.ph.export={};S.ph.export[f]=v;if(f==='order')S.ph.export.orderV2=true;save();}
 function phSetPicker(v){S.ph.picker=(v==='dial')?'dial':'list';save();settingsChanged();toast(S.ph.picker==='dial'?'Selector orbital activado':'Lista desplegable activada',{icon:'circle-check'});}
 const ZOOM_STEPS=[70,80,90,100,110,125,150,175,200];
-function applyScale(){try{document.documentElement.style.zoom=String((S.scale||100)/100);}catch(_){}try{requestAnimationFrame(()=>{dcInit(document);if(typeof fenoFloatClamp==='function')fenoFloatClamp();});}catch(_){}const zv=document.getElementById('zoomVal');if(zv)zv.textContent=(S.scale||100)+'%';}
+/* Las media queries miran el ancho real de la ventana, no el que queda tras
+   ampliar: se multiplican por la escala para que la interfaz se adapte igual. */
+let _mq=null;
+function scaleMedia(z){
+  if(!_mq){if(z===1)return;_mq=[];[...document.styleSheets].forEach(sh=>{[...sh.cssRules].forEach(r=>{if(r instanceof CSSMediaRule&&/width/.test(r.media.mediaText))_mq.push([r,r.media.mediaText]);});});}
+  _mq.forEach(([r,t])=>{r.media.mediaText=t.replace(/([\d.]+)px/g,(_,n)=>(n*z)+'px');});
+}
+function applyScale(){const z=(S.scale||100)/100,de=document.documentElement;de.style.zoom=String(z);de.style.setProperty('--z',z);de.classList.toggle('zoomed',z!==1);scaleMedia(z);applySide();try{requestAnimationFrame(()=>{dcInit(document);if(typeof fenoFloatClamp==='function')fenoFloatClamp();});}catch(_){}const zv=document.getElementById('zoomVal');if(zv)zv.textContent=(S.scale||100)+'%';}
 function phSetScale(v){S.scale=parseInt(v,10)||100;save();applyScale();settingsChanged();}
 function zoomSet(v){v=Math.max(50,Math.min(250,Math.round(v)));S.scale=v;save();applyScale();}
 function zoomStep(dir){const cur=S.scale||100;let idx=ZOOM_STEPS.findIndex(x=>x>=cur);if(idx<0)idx=ZOOM_STEPS.length-1;if(dir>0){const nxt=ZOOM_STEPS.find(x=>x>cur);zoomSet(nxt||cur);}else{const lower=[...ZOOM_STEPS].reverse().find(x=>x<cur);zoomSet(lower||cur);}toast('Escala '+(S.scale)+'%',{icon:'search'});}
@@ -6218,6 +6305,9 @@ function zoomReset(){zoomSet(100);toast('Escala 100%',{icon:'search'});}
 /* ── Espacio de trabajo (ancho/compacto/flujo) ── */
 function applyWorkspace(){const b=document.body;if(!b)return;b.classList.toggle('wide',!!S.wide);b.classList.toggle('compact',!!S.compact);b.classList.toggle('flowc',!!S.flowCompact);}
 function toggleWide(){S.wide=!S.wide;save();applyWorkspace();if(V.area==='config')refreshConfig();toast(S.wide?'Modo ancho activado':'Ancho estándar',{icon:'layers'});}
+/* Depende de la pantalla, así que se guarda en este equipo y no viaja con los datos. */
+function sinAnim(){return document.documentElement.classList.contains('sin-anim')||matchMedia('(prefers-reduced-motion: reduce)').matches;}
+function setAnim(on){document.documentElement.classList.toggle('sin-anim',!on);try{on?localStorage.removeItem('bioflow_anim'):localStorage.setItem('bioflow_anim','0');}catch(_){}}
 function toggleCompact(){S.compact=!S.compact;save();applyWorkspace();if(V.area==='config')refreshConfig();toast(S.compact?'Densidad compacta':'Densidad estándar',{icon:'layers'});}
 function toggleFlowCompact(){S.flowCompact=!S.flowCompact;save();applyWorkspace();refreshFlow();}
 function phPopMeta(p){const f=(p.freq||'').toString().trim();const c=(p.count||'').toString().trim();const parts=[];if(f)parts.push(f+'%');if(c)parts.push(c+' células/µl');return parts.length?' ('+parts.join('; ')+')':'';}
@@ -6231,7 +6321,7 @@ function phSampleAOA(s){
   const pops=phExportPops(s);
   const used=phExportMarkers(s).filter(m=>s.populations.some(p=>phHasVal(p.values[m.id])));
   const header=['Población','Identificador','Frecuencia (%)','Valor absoluto (cél/uL)',...used.map(m=>m.name),'Comentario'];
-  const rows=pops.map(p=>[p.title,p.ident||'',p.freq||'',p.count||'',...used.map(m=>phXlLabel(p.values[m.id])),p.comment||'']);
+  const rows=pops.map(p=>[p.title,p.ident||'',p.freq||'',p.count||'',...used.map(m=>phXlLabel(p.values[m.id])+phPctTxt(p,m.id)),p.comment||'']);
   const tipo=['Tipo','','','',...used.map(m=>phClsLabel(cls[m.id])),''];
   const stat=(label,key)=>[label,'','',''].concat(used.map(m=>phMarkerPct(s,m)[key])).concat(['']);
   return [['Muestra: '+s.title],s.desc?['Descripción: '+s.desc]:[],['Nº total de poblaciones: '+s.populations.length],[],header,...rows,[],tipo,[],stat('n positivo','pos'),stat('n negativo','neg'),stat('n heterogéneo','het'),[],stat('% positivo','pp'),stat('% negativo','np'),stat('% heterogéneo','hp')];
@@ -6245,7 +6335,7 @@ function phSampleTXT(s){
   out.push('');
   if(!s.populations.length)out.push('(Sin poblaciones)');
   phExportPops(s).forEach(p=>{
-    const items=markers.filter(m=>phHasVal(p.values[m.id])).map(m=>m.name+phTxtLabel(p.values[m.id]));
+    const items=markers.filter(m=>phHasVal(p.values[m.id])).map(m=>m.name+phTxtLabel(p.values[m.id])+phPctTxt(p,m.id));
     let line=p.title+((p.ident||'').trim()?' ['+p.ident.trim()+']':'')+phPopMeta(p)+': '+items.join(', ')+'.';
     if((p.comment||'').trim())line+='\n    Comentario: '+p.comment.trim();
     out.push(line);
@@ -6259,7 +6349,7 @@ function phSampleTXT(s){
   return out.join('\n');
 }
 function phExportSample(id,kind){const s=phSample(id);if(!s)return;closeModal();if(kind==='xlsx')saveExportBytes(exportBase(s.title,'Fenotipo')+'.xlsx',buildXlsx(phSampleAOA(s),s.title),'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');else saveExportText(exportBase(s.title,'Fenotipo')+'.txt',phSampleTXT(s),'text/plain;charset=utf-8');}
-function phCompareAOA(){const rows=V.cmp.map(({sid,pid})=>{const sm=phSample(sid);if(!sm)return null;const p=sm.populations.find(x=>x.id===pid);if(!p)return null;const byName={};sm.markers.forEach(m=>{byName[m.name]=p.values[m.id];});return {st:sm.title,pt:p.title,byName};}).filter(Boolean);const names=[];rows.forEach(r=>Object.keys(r.byName).forEach(n=>{if(!names.includes(n))names.push(n);}));const cls={};names.forEach(n=>{cls[n]=phClassifyValues(rows.map(r=>r.byName[n]));});const header=['Muestra','Población',...names];const body=rows.map(r=>[r.st,r.pt,...names.map(n=>phXlLabel(r.byName[n]))]);const tipo=['','Tipo',...names.map(n=>phClsLabel(cls[n]))];return [header,...body,[],tipo];}
+function phCompareAOA(){const rows=V.cmp.map(({sid,pid})=>{const sm=phSample(sid);if(!sm)return null;const p=sm.populations.find(x=>x.id===pid);if(!p)return null;const byName={},pct={};sm.markers.forEach(m=>{byName[m.name]=p.values[m.id];pct[m.name]=phPctTxt(p,m.id);});return {st:sm.title,pt:p.title,byName,pct};}).filter(Boolean);const names=[];rows.forEach(r=>Object.keys(r.byName).forEach(n=>{if(!names.includes(n))names.push(n);}));const cls={};names.forEach(n=>{cls[n]=phClassifyValues(rows.map(r=>r.byName[n]));});const header=['Muestra','Población',...names];const body=rows.map(r=>[r.st,r.pt,...names.map(n=>phXlLabel(r.byName[n])+(r.pct[n]||''))]);const tipo=['','Tipo',...names.map(n=>phClsLabel(cls[n]))];return [header,...body,[],tipo];}
 function phOpenExportCompare(){openModalHTML(`<div class="modal"><div class="mtit"><span class="mtit-ic">${ic('download',19)}</span>Exportar comparativa</div><div style="display:flex;flex-direction:column;gap:9px;margin-top:16px"><button class="btn btn-p" onclick="phCopyCompare()">${ic('copy',16)} Copiar para Excel (portapapeles)</button><button class="btn btn-g" onclick="phExportCompare('xlsx')">${ic('sheet',16)} Excel (.xlsx)</button><button class="btn btn-g" onclick="phExportCompare('txt')">${ic('file',16)} Texto (TXT)</button></div><div class="mact"><button class="btn btn-g sm" onclick="closeModal()">Cerrar</button></div></div>`);}
 function phExportCompare(kind){const aoa=phCompareAOA();closeModal();if(kind==='xlsx')saveExportBytes('comparativa_fenotipos.xlsx',buildXlsx(aoa,'Comparativa'),'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');else saveExportText('comparativa_fenotipos.txt',toTSV(aoa),'text/plain;charset=utf-8');}
 
@@ -6382,7 +6472,7 @@ function cfgOpenPanel(id){
   if(!S.cfgOpen||typeof S.cfgOpen!=='object')S.cfgOpen={};
   S.cfgOpen[id]=true;saveLocalSoon();
   if(V.area==='config')refreshConfig();else setArea('config');
-  setTimeout(()=>{const el=document.getElementById('cfgp-'+id);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});},60);
+  setTimeout(()=>{const el=document.getElementById('cfgp-'+id);if(el)el.scrollIntoView({behavior:sinAnim()?'auto':'smooth',block:'start'});},60);
 }
 /* Subtítulo dentro de un panel, para separar grupos de ajustes relacionados. */
 function cfgSub(icon,t){return `<div class="cfg-sub">${ic(icon,14)} ${t}</div>`;}
@@ -6418,6 +6508,7 @@ function cfgPanels(){
         <div class="theme-grid">${themeCards}</div>
         <label class="cfg-row"><div class="cfg-txt"><b>Modo ancho</b><span>Aprovecha más el ancho de pantalla.</span></div><input type="checkbox" ${S.wide?'checked':''} onchange="toggleWide()"></label>
         <label class="cfg-row"><div class="cfg-txt"><b>Densidad compacta</b><span>Interfaz más condensada.</span></div><input type="checkbox" ${S.compact?'checked':''} onchange="toggleCompact()"></label>
+        <label class="cfg-row"><div class="cfg-txt"><b>Animaciones de transición</b><span>Desactívalas en pantallas con baja frecuencia de refresco: los cambios serán inmediatos. Solo afecta a este equipo.</span></div><input type="checkbox" id="cfgAnim" ${document.documentElement.classList.contains('sin-anim')?'':'checked'} onchange="setAnim(this.checked)"></label>
         <div class="cfg-row cfg-block"><div class="cfg-txt"><b>Tamaño de la interfaz</b><span>Escala todo el contenido. También con Ctrl +, Ctrl − y Ctrl 0.</span></div>
           <div class="seg">${[75,100,125,150].map(v=>`<button class="seg-btn${sc===v?' on':''}" onclick="phSetScale(${v})">${v}%${v===100?' (pred.)':''}</button>`).join('')}</div>
         </div>
@@ -6589,42 +6680,25 @@ function renderSidebar(){
 
 /* ════════════════════════════════════════════════════════════
    ESTRATEGIAS DE GATING
-   Una estrategia reúne cuatro cosas: la secuencia de capturas del gating (de 1
-   a 10, con su etiqueta de eje), el mix de anticuerpos en tabla, el fenotipo de
-   la población y el porcentaje aproximado.
+   Una estrategia tiene cuatro apartados: encabezado; información de la muestra;
+   estrategia de gating (de 1 a 10 capturas con sus ejes), fenotipo y notas; y
+   marcaje (anticuerpos y volúmenes).
 
    Las capturas se reducen y se guardan en el almacén de imágenes compartido
    (una sola copia por contenido), que es lo que evita que el archivo de datos
    se dispare al pegar decenas de pantallazos.
 
-   Exportación: PNG dibujado en un lienzo y PDF generado como HTML. Ambos usan
-   la misma retícula y la misma paleta, así que salen iguales.
+   Exportación: una hoja A4 escrita en HTML, que se guarda como PDF o como PNG.
    ════════════════════════════════════════════════════════════ */
 
 const ST_MAX_STEPS=10;
 const ST_MAX_PX=2600;          // lado mayor al que se reduce cada captura
 const ST_AXIS_COLORS=['#12A793','#2E86D4','#7C5CFC','#E0962B','#D0497E','#5E9920','#E5484D','#0EA5C9','#6B7682','#C0560E'];
-/* Paleta de los archivos exportados. Fija a propósito: un PNG o un PDF no
-   deben cambiar de color según el tema que tenga puesto la app. */
-const ST_EXP={
-  papel:'#FFFFFF', panel:'#F5F8F9', panel2:'#FFFFFF',
-  filete:'#DFE7EA', filete2:'#C9D6DB',
-  tinta:'#14222B', tinta2:'#5B6B75', tinta3:'#8A99A2',
-  marca1:'#25C0A6', marca2:'#0D8676', marca3:'#0A5249',
-  cabecera:'#0B6B5F'
-};
-
-/* Calidad de exportación en ppp (puntos por pulgada). La hoja mide 1400 pt y se
-   imprime a 297 mm (A4 apaisado, el mismo ancho que usa el PDF), así que
-   px = ppp × 297/25,4 y la escala del lienzo sale de dividir por los 1400 pt. */
+/* Calidad del PNG en ppp (puntos por pulgada) sobre un A4. */
 const ST_DPI=[{v:200,n:'200 ppp',d:'Pantalla y presentaciones'},{v:300,n:'300 ppp',d:'Impresión estándar'},{v:600,n:'600 ppp',d:'Calidad de publicación'}];
-const ST_HOJA_PT=1400, ST_HOJA_IN=297/25.4;
-/* Límites prácticos de un lienzo: lado y área máximos que los navegadores aceptan. */
-const ST_CV_LADO=16000, ST_CV_AREA=170e6;
 function stDpi(){const v=parseInt(S.stDpi,10);return ST_DPI.some(x=>x.v===v)?v:300;}
 function stSetDpi(v){S.stDpi=parseInt(v,10)||300;save();renderMain();}
-function stEscalaDe(dpi){return dpi*ST_HOJA_IN/ST_HOJA_PT;}
-function stAnchoPx(dpi){return Math.round(ST_HOJA_PT*stEscalaDe(dpi));}
+function stAnchoPx(dpi){return Math.round(dpi*297/25.4);}
 function stList(){if(!Array.isArray(S.strategies))S.strategies=[];return S.strategies;}
 function stGet(id){return stList().find(x=>x.id===(id||V.stid))||null;}
 function stMigrate(){
@@ -6638,9 +6712,9 @@ function stMigrate(){
     if(typeof e.vol!=='string')e.vol='';
     if(typeof e.optM!=='string')e.optM='';
     if(typeof e.volT!=='string')e.volT='400';
-    if(typeof e.volM!=='string')e.volM='100';
     if(!['asc','desc','manual'].includes(e.mixOrder))e.mixOrder='asc';
-    if(typeof e.loss!=='string')e.loss='';
+    /* Antes se pedía la pérdida; ahora, la recuperación. Vacía contaba como 0. */
+    if(typeof e.recov!=='string'){const l=stNum(e.loss);e.recov=l!=null?String(Math.max(0,+(100-l).toFixed(4))).replace('.',','):e.optM?'100':'';}
     if(typeof e.notes!=='string')e.notes='';
     if(!Array.isArray(e.steps))e.steps=[];
     e.steps=e.steps.slice(0,ST_MAX_STEPS);
@@ -6661,10 +6735,6 @@ function stMigrate(){
     if(!e.createdAt)e.createdAt=new Date().toISOString();
   });
 }
-/* ── Recuento celular ──
-   WBC (células/µL) y volumen total (µL) son opcionales. WBC totales =
-   WBC × volumen; células de interés = % de la población × leucocitos totales.
-   Lo que no se rellena no sale en el documento ni se calcula. */
 function stNum(s){
   let t=String(s==null?'':s).replace(/[%\s ]/g,'');
   if(!t)return null;
@@ -6674,79 +6744,88 @@ function stNum(s){
   const n=Number(t);
   return isFinite(n)&&n>=0?n:null;
 }
-function stFmtN(n){
-  if(n==null||!isFinite(n))return '';
-  const r=n>=1000?Math.round(n):Math.round(n*10)/10;
-  const [ent,dec]=String(r).split('.');
-  return ent.replace(/\B(?=(\d{3})+(?!\d))/g,'.')+(dec?','+dec:'');
-}
-function stCalc(e){
-  const wbc=stNum(e.wbc),vol=stNum(e.vol),pct=stNum(e.pct);
-  const total=(wbc!=null&&vol!=null)?wbc*vol:null;
-  const interes=(total!=null&&pct!=null)?total*pct/100:null;
-  return {wbc,vol,pct,total,interes};
-}
-/* ── Título adaptado ──
-   El título estándar está optimizado para optM millones de células. Las células
-   que quedan tras el procesamiento son leucocitos totales × (1 − pérdida %), y
-   el título adaptado es: estándar × células finales / células de optimización.
-   Sin leucocitos totales o sin optM no se calcula. La pérdida vacía cuenta 0. */
+function stFmtN(n){return stFmtD(n,n>=1000?0:1);}
+/* Miles separados con un espacio (duro, para que la cifra no se parta). */
 function stFmtD(n,d){
   if(n==null||!isFinite(n))return '';
-  const f=Math.pow(10,d),r=Math.round(n*f)/f;
+  const f=Math.pow(10,d),r=Math.round((n+Number.EPSILON)*f)/f;
   const [ent,dec]=String(r).split('.');
-  return ent.replace(/\B(?=(\d{3})+(?!\d))/g,'.')+(dec?','+dec:'');
+  return ent.replace(/\B(?=(\d{3})+(?!\d))/g,'\u00A0')+(dec?','+dec:'');
 }
-function stAdapt(e){
-  const c=stCalc(e),opt=stNum(e.optM),perd=stNum(e.loss);
-  if(c.total==null||!opt||opt<=0)return null;
-  const p=Math.min(100,perd||0);
-  const finalM=c.total*(1-p/100)/1e6;
-  const factor=finalM/opt,vt=stNum(e.volT),vm=stNum(e.volM);
-  return {opt,perd:p,finalM,factor,volT:vt!=null?vt*factor:null,volM:vm!=null?vm*factor:null,volT0:vt,volM0:vm};
+/* ── Cálculos de la muestra y del marcaje ──
+   Las fórmulas son las del documento «Cálculos estrategias separación».
+   Todo es opcional: lo que no se puede calcular queda en null y no sale.
+     WBC totales            = WBC (cél/µL) × volumen total (µL)
+     WBC recuperadas        = WBC totales × recuperación (%)
+     Cél. interés totales   = WBC totales × infiltración (%)
+     Cél. interés recup.    = cél. interés totales × recuperación (%)
+     Factor de conversión   = WBC recuperadas / células del marcaje original
+     Reacción final         = reacción original × factor
+     Sangre + PBS           = reacción − total de anticuerpos */
+function stCalc(e){
+  const por=(a,b)=>a!=null&&b!=null?a*b:null,men=(a,b)=>a!=null&&b!=null?a-b:null,pc=v=>{const n=stNum(v);return n==null?null:n/100;};
+  const wbc=stNum(e.wbc),vol=stNum(e.vol),inf=pc(e.pct),rec=pc(e.recov),opt=stNum(e.optM);
+  const total=por(wbc,vol),recup=por(total,rec),interes=por(total,inf),interesRec=por(interes,rec);
+  const factor=recup!=null&&opt?recup/(opt*1e6):null;
+  const tit=e.panel.map(f=>stNum(f.titer)).filter(v=>v!=null);
+  const ab0=tit.length?tit.reduce((a,b)=>a+b,0):null,ab1=por(ab0,factor);
+  const re0=stNum(e.volT),re1=por(re0,factor);
+  return {wbc,vol,inf,rec,opt,total,recup,interes,interesRec,factor,ab0,ab1,re0,re1,pbs0:men(re0,ab0),pbs1:men(re1,ab1)};
 }
-function stTituloAdapt(e,f){
-  const a=stAdapt(e),t=stNum(f.titer);
-  return (a&&t!=null)?t*a.factor:null;
+/* Volumen de un anticuerpo para el marcaje final. */
+function stVolFinal(e,f,c){
+  const k=(c||stCalc(e)).factor,t=stNum(f.titer);
+  return k!=null&&t!=null?t*k:null;
 }
-/* Pequeña tabla de volúmenes de la reacción adaptada: anticuerpos (suma de los
-   títulos adaptados), muestra adaptada y lo que falta hasta el volumen total
-   adaptado. Cada fila sólo sale si se puede calcular. */
-function stVolFilas(e){
-  const a=stAdapt(e);if(!a)return null;
-  let ab=0,n=0;e.panel.forEach(f=>{const v=stTituloAdapt(e,f);if(v!=null){ab+=v;n++;}});
-  if(!n)return null;
-  const filas=[['Volumen total de anticuerpos',ab,0]];
-  if(a.volM!=null)filas.push(['Volumen de muestra para título adaptado',a.volM,0]);
-  if(a.volM!=null&&a.volT!=null)filas.push(['Volumen restante hasta el total',a.volT-a.volM-ab,1]);
-  if(a.volT!=null)filas.push(['Volumen total para título adaptado',a.volT,2]);
-  return filas.length>1?filas:null;
+function stVolFilas(c){
+  return [['Volumen total de anticuerpos',c.ab0,c.ab1],['Volumen de sangre + PBS',c.pbs0,c.pbs1],['Volumen de reacción',c.re0,c.re1]];
 }
-function stVolHtml(e){
-  const f=stVolFilas(e);if(!f)return '';
-  return '<table class="rp-table" style="width:auto;margin:0 0 14px"><tbody>'+f.map(r=>'<tr><td style="padding:3px 14px 3px 2px;'+(r[2]===2?'font-weight:700':'')+'">'+r[0]+'</td><td style="text-align:right;padding:3px 2px;font-weight:700'+(r[1]<0?';color:var(--dng,#D64545)':'')+'">'+stFmtD(r[1],1)+' µL</td></tr>').join('')+'</tbody></table>';
+/* Resultados del editor: concepto, valor y la fórmula de la que sale. */
+function stResHtml(filas){
+  return '<div class="st-res">'+filas.map(r=>'<div><span>'+r[0]+'</span><b>'+(r[1]||'—')+'</b><small>'+r[2]+'</small></div>').join('')+'</div>';
 }
-function stAdaptTxt(e){
-  const a=stAdapt(e);
-  if(!a)return 'Rellena «Optimizado para», WBC y volumen total para recalcular los títulos.';
-  return 'Células tras el procesamiento: <b>'+stFmtD(a.finalM,2)+'×10⁶</b> (pérdida '+stFmtD(a.perd,1)+' %). Los títulos y volúmenes se multiplican por <b>'+stFmtD(a.factor,3)+'</b>.';
-}
-function stAdaptRefresh(){
-  const e=stGet();if(!e)return;
-  document.querySelectorAll('[data-adapt]').forEach(td=>{
-    const f=e.panel[+td.dataset.adapt];const v=f?stTituloAdapt(e,f):null;
-    td.textContent=v==null?'—':stFmtD(v,1);
-  });
-  const k=document.getElementById('stAdaptInfo');if(k)k.innerHTML=stAdaptTxt(e);
-  const kv=document.getElementById('stAdaptVol');if(kv)kv.innerHTML=stVolHtml(e);
-}
-function stCalcTxt(e){
+function stMuestraHtml(e){
   const c=stCalc(e);
-  if(c.total==null)return 'Rellena WBC y volumen total para calcular los WBC totales.';
-  let t='WBC totales: <b>'+stFmtN(c.total)+'</b>';
-  if(c.interes!=null)t+=' · Células de interés: <b>'+stFmtN(c.interes)+'</b>';
-  else t+=' · Con el % aproximado se calculan también las células de interés.';
-  return t;
+  return stResHtml([
+    ['WBC totales',stFmtN(c.total),'Recuento WBC × volumen total'],
+    ['WBC recuperadas',stFmtN(c.recup),'WBC totales × recuperación'],
+    ['Células de interés totales',stFmtN(c.interes),'WBC totales × infiltración'],
+    ['Células de interés recuperadas',stFmtN(c.interesRec),'Células de interés totales × recuperación']]);
+}
+function stMarcajeHtml(e){
+  const c=stCalc(e),v=n=>'<td class="num'+(n<0?' st-neg':'')+'">'+(n==null?'—':stFmtD(n,2))+'</td>';
+  return stResHtml([['Factor de conversión',stFmtD(c.factor,3),'WBC recuperadas ÷ células para el marcaje original']])
+    +'<div style="overflow-x:auto"><table class="rp-table st-tot"><thead><tr><th>Volúmenes (<span class="no-up">µ</span>L)</th><th class="num">Marcaje original</th><th class="num">Marcaje final</th></tr></thead><tbody>'
+    +stVolFilas(c).map(r=>'<tr><td>'+r[0]+'</td>'+v(r[1])+v(r[2])+'</tr>').join('')+'</tbody></table></div>'
+    +(c.pbs0<0||c.pbs1<0?'<p class="sub st-neg" style="margin:8px 2px 0">Los anticuerpos superan el volumen de reacción: revisa los volúmenes.</p>':'');
+}
+/* ── Valores calculados dentro de las notas ──
+   En el texto se guarda {Sangre + PBS final}; al exportar sale la cifra del
+   momento, así que sigue al día si cambian los datos. */
+function stTokens(e){
+  const c=stCalc(e),cel=n=>n==null?'':stFmtN(n)+' células',ul=n=>n==null?'':stFmtD(n,2)+' µL';
+  return [['WBC totales',cel(c.total)],['WBC recuperadas',cel(c.recup)],['Células de interés totales',cel(c.interes)],['Células de interés recuperadas',cel(c.interesRec)],['Factor de conversión',stFmtD(c.factor,3)],
+    ['Anticuerpos original',ul(c.ab0)],['Anticuerpos final',ul(c.ab1)],['Sangre + PBS original',ul(c.pbs0)],['Sangre + PBS final',ul(c.pbs1)],['Reacción original',ul(c.re0)],['Reacción final',ul(c.re1)]];
+}
+function stNotaHtml(e,txt,T){
+  const n=s=>s.replace(/\s/g,'').toLowerCase(),m=new Map(stTokens(e).map(t=>[n(t[0]),t[1]]));
+  return txt.split(/(\{[^{}\n]+\})/).map(x=>{const v=x[0]==='{'?m.get(n(x.slice(1,-1))):undefined;return v===undefined?T(x):'<b>'+T(v||'—')+'</b>';}).join('');
+}
+function stTokHtml(e){
+  return '<span class="st-tok-l">Insertar un valor calculado:</span>'+stTokens(e).map(t=>'<button class="st-tok" onmousedown="event.preventDefault()" onclick="stTokPut(\''+t[0]+'\')">'+t[0]+'<b>'+(t[1]||'—')+'</b></button>').join('');
+}
+function stTokPut(n){const t=document.getElementById('stNotas');insText(t,'{'+n+'}');stNotaVer();}
+/* Vista previa: solo hace falta si hay algún valor insertado. */
+function stNotaVer(){
+  const e=stGet(),t=document.getElementById('stNotas'),v=document.getElementById('stNotaVer');if(!e||!t||!v)return;
+  v.hidden=!/\{[^{}\n]+\}/.test(t.value);v.innerHTML='Se exportará: '+stNotaHtml(e,t.value,esc);
+}
+function stCalcRefresh(){
+  const e=stGet();if(!e)return;const c=stCalc(e);
+  document.querySelectorAll('[data-adapt]').forEach(td=>{const f=e.panel[+td.dataset.adapt];td.textContent=(f&&stFmtD(stVolFinal(e,f,c),2))||'—';});
+  const a=document.getElementById('stMuestra'),b=document.getElementById('stMarcaje');
+  if(a)a.innerHTML=stMuestraHtml(e);if(b)b.innerHTML=stMarcajeHtml(e);
+  const k=document.getElementById('stToks');if(k)k.innerHTML=stTokHtml(e);stNotaVer();
 }
 function stTitle(e){return (e.name||'Sin título')+(e.population?' ('+e.population+')':'');}
 
@@ -6755,7 +6834,7 @@ function stHome(){V.area='strategies';S.area='strategies';V.stpage='home';V.stid
 function stOpen(id){if(!stGet(id))return;V.area='strategies';S.area='strategies';V.stpage='edit';V.stid=id;S.lastStid=id;save();closeDrawer();renderAll();if(isMobile()&&!S.sideOff){S.sideOff=true;applySide();}}
 function stNew(){
   const e={id:uid(),name:uniqueName('Nueva estrategia',stList().map(x=>x.name),'Nueva estrategia'),population:'',
-    steps:[],panel:[],phenotype:'',pct:'',wbc:'',vol:'',optM:'',loss:'',volT:'400',volM:'100',mixOrder:'asc',notes:'',createdAt:new Date().toISOString()};
+    steps:[],panel:[],phenotype:'',pct:'',wbc:'',vol:'',recov:'',optM:'',volT:'400',mixOrder:'asc',notes:'',createdAt:new Date().toISOString()};
   stList().unshift(e);save();stOpen(e.id);toast('Estrategia creada',{icon:'circle-check'});
 }
 function stDuplicate(id){
@@ -6783,8 +6862,7 @@ function stSet(campo,valor){
     const h=document.getElementById('stHeadTitle');if(h)h.textContent=stTitle(e);
     renderSidebar();
   }
-  if(campo==='wbc'||campo==='vol'||campo==='pct'){const k=document.getElementById('stCalc');if(k)k.innerHTML=stCalcTxt(e);}
-  if(['wbc','vol','optM','loss','volT','volM'].includes(campo))stAdaptRefresh();
+  if(['wbc','vol','pct','recov','optM','volT'].includes(campo))stCalcRefresh();
 }
 /* Repintado del editor sin animación de entrada y conservando el desplazamiento. */
 let _stQuiet=false;
@@ -6977,7 +7055,7 @@ function stStepSet(id,campo,valor){
   if(campo==='xc'||campo==='yc')stRender();
 }
 
-/* ── Mix de anticuerpos ── */
+/* ── Tabla de anticuerpos ── */
 /* Orden del mix: sólo entran las filas con fluorocromo, de menor a mayor
    «Título adaptado (µL)» tal y como se muestra (redondeado a 1 decimal). Si aún
    no se puede adaptar, se usa el título estándar. Empates: título estándar y
@@ -6985,9 +7063,9 @@ function stStepSet(id,campo,valor){
    quedan al final, en su orden. */
 function stPanelOrdenado(panel,e,desc){
   e=e||stGet();
-  const idx=panel.map((f,k)=>{
-    const t=stNum(f.titer), a=e?stTituloAdapt(e,f):null;
-    return {f,k,t,v:a!=null?Math.round(a*10)/10:t,c:!!(f.fluor||'').trim()};
+  const c=e&&stCalc(e),idx=panel.map((f,k)=>{
+    const t=stNum(f.titer), a=e?stVolFinal(e,f,c):null;
+    return {f,k,t,v:a!=null?Math.round(a*100)/100:t,c:!!(f.fluor||'').trim()};
   });
   const ord=(a,b)=>{
     if(a.c!==b.c)return a.c?-1:1;
@@ -7046,6 +7124,9 @@ function stDrop(ev,i){
   const [f]=e.panel.splice(de,1);e.panel.splice(dest,0,f);
   e.mixOrder='manual';e.updatedAt=new Date().toISOString();save();stRender();
 }
+function stPanelAdd(){const e=stGet();if(!e)return;e.panel.push({marker:'',fluor:'',titer:''});save();stRender();}
+function stPanelSet(i,campo,v){const e=stGet();if(!e||!e.panel[i])return;e.panel[i][campo]=nmu(v);e.updatedAt=new Date().toISOString();save();if(campo==='titer')stCalcRefresh();}
+function stPanelDel(i){const e=stGet();if(!e)return;e.panel.splice(i,1);e.updatedAt=new Date().toISOString();save();stRender();}
 function stPanelMove(i,dir){
   const e=stGet();if(!e)return;const j=i+dir;
   if(j<0||j>=e.panel.length)return;
@@ -7067,9 +7148,9 @@ function stClearPanel(){
   if(!e.panel.length)return;
   const antes=e.panel;e.panel=[];
   e.updatedAt=new Date().toISOString();save();stRender();
-  toast('Mix de anticuerpos vaciado',{icon:'trash',duration:6000,actionLabel:'Deshacer',onAction:()=>{e.panel=antes;save();stRender();const t=document.getElementById('stPanelPaste');if(t)t.value=texto;}});
+  toast('Tabla de anticuerpos vaciada',{icon:'trash',duration:6000,actionLabel:'Deshacer',onAction:()=>{e.panel=antes;save();stRender();const t=document.getElementById('stPanelPaste');if(t)t.value=texto;}});
 }
-/* Pegado desde Excel: Marcador · Fluorocromo · Título. */
+/* Pegado desde Excel: Marcador · Fluorocromo · Volumen. */
 function stPanelPaste(){
   const e=stGet();if(!e)return;
   const ta=document.getElementById('stPanelPaste');
@@ -7093,12 +7174,13 @@ function renderStrategies(c){
   if(V.stpage==='edit'&&stGet(V.stid))c.innerHTML=`<div class="wrap${_stQuiet?' quiet':''}">${stViewEdit(stGet(V.stid))}</div>`;
   else{V.stpage='home';V.stid=null;c.innerHTML=`<div class="wrap">${stViewHome()}</div>`;}
   c.querySelectorAll('textarea.auto').forEach(t=>{t.style.height='auto';t.style.height=t.scrollHeight+'px';});
+  stNotaVer();
 }
 function stViewHome(){
   const lista=stList();
   if(!lista.length){
     return `<div class="page-head"><div><div class="eyebrow">Estrategias</div><h1 class="title">Estrategias de gating</h1></div></div>
-      <div class="empty"><div class="empty-ic">${ic('target',38)}</div><h3>Aún no hay estrategias</h3><p>Una estrategia reúne la secuencia de capturas del gating, el mix de anticuerpos, el fenotipo de la población y el porcentaje. Se exporta en PNG o PDF.</p><button class="btn btn-p" onclick="stNew()">${ic('plus',16)} Nueva estrategia</button></div>`;
+      <div class="empty"><div class="empty-ic">${ic('target',38)}</div><h3>Aún no hay estrategias</h3><p>Una estrategia reúne la secuencia de capturas del gating, la información de la muestra, el fenotipo de la población y el marcaje con sus volúmenes calculados. Se exporta en PNG o PDF.</p><button class="btn btn-p" onclick="stNew()">${ic('plus',16)} Nueva estrategia</button></div>`;
   }
   const tarjetas=lista.map(e=>{
     const n=e.steps.length,m=e.panel.length;
@@ -7159,13 +7241,14 @@ function stViewEdit(e){
       </div>`
     : `<div class="st-drop st-drop-full">${ic('info',15)} Has llegado al máximo de ${ST_MAX_STEPS} capturas. Elimina alguna para pegar otra.</div>`;
 
-  /* ── Mix de anticuerpos ── */
+  /* ── Tabla de anticuerpos ── */
+  const calc=stCalc(e);
   const filas=e.panel.length?e.panel.map((f,i)=>`<tr ondragstart="stDragStart(event,${i})" ondragover="stDragOver(event,${i})" ondrop="stDrop(event,${i})" ondragend="stDragEnd(event)">
       <td class="st-grip" title="Arrastra para reordenar" onmousedown="stDragOn(this.parentNode,true)" onmouseup="stDragOn(this.parentNode,false)">${ic('grip',16)}</td>
       <td><input class="rp-cell" value="${esc(f.marker)}" placeholder="CD45" onchange="stPanelSet(${i},'marker',this.value)"></td>
       <td><input class="rp-cell" value="${esc(f.fluor)}" onchange="stPanelSet(${i},'fluor',this.value)"></td>
       <td class="num"><input class="rp-cell" inputmode="decimal" value="${esc(f.titer)}" onchange="stPanelSet(${i},'titer',this.value)"></td>
-      <td class="st-adapt" data-adapt="${i}">${(()=>{const v=stTituloAdapt(e,f);return v==null?'—':stFmtD(v,1);})()}</td>
+      <td class="st-adapt" data-adapt="${i}">${stFmtD(stVolFinal(e,f,calc),2)||'—'}</td>
       <td class="rp-rowacts">
         <button class="sc-ibtn" title="Subir" ${i===0?'disabled':''} onclick="stPanelMove(${i},-1)">${ic('arrow-up',15)}</button>
         <button class="sc-ibtn" title="Bajar" ${i===e.panel.length-1?'disabled':''} onclick="stPanelMove(${i},1)">${ic('arrow-down',15)}</button>
@@ -7173,7 +7256,7 @@ function stViewEdit(e){
       </td></tr>`).join('')
     :`<tr><td colspan="6" style="color:var(--tx3);font-size:12.5px;padding:10px">Sin anticuerpos todavía.</td></tr>`;
 
-  /* ── Secciones (las mismas seis de la hoja exportada) ── */
+  /* ── Los cuatro apartados, los mismos de la hoja exportada ── */
   const opc='<span style="color:var(--tx3);font-weight:400">(opcional)</span>';
   const fld=(lbl,campo,ph,extra)=>`<div class="mfld"><label class="mlbl"><span>${lbl}</span></label><input class="minp"${extra||''} value="${esc(e[campo])}" placeholder="${ph}" onchange="stSet('${campo}',this.value)"></div>`;
   const sec=(n,icono,titulo,cuerpo,cab)=>`<div class="section st-sec" id="stSec${n}"><div class="sec-hd"><div class="sec-ico">${ic(icono,19)}</div><h2><span class="st-num">${n}</span>${titulo}</h2>${cab||''}</div><div class="rp-card">${cuerpo}</div></div>`;
@@ -7181,38 +7264,40 @@ function stViewEdit(e){
       ${fld('Nombre o número de muestra','name','94029')}
       ${fld('Población '+opc,'population','P4')}
     </div><p class="sub" style="margin:2px 2px 0">La fecha se pone sola al exportar (${new Date().toLocaleDateString('es-ES')}).</p>`);
-  const S2=sec(2,'target',`Estrategia de gating <span class="cnt">${e.steps.length}/${ST_MAX_STEPS}</span>`,
-    `${zona}${e.steps.length?`<p class="sub" style="margin:16px 0 12px">Se encadenan en este orden con flechas. Las etiquetas de eje acompañan a cada gráfico con el color que elijas.</p><div class="st-steps">${pasos}</div>`:''}`,
-    e.steps.length?`<div class="sp" style="flex:1"></div><button class="btn btn-g sm" onclick="stClearSteps()" title="Quitar todas las capturas">${ic('trash',14)} Vaciar</button>`:'');
-  const S3=sec(3,'flask','Fenotipo de la población',`<div class="mfld" style="margin-bottom:0"><label class="mlbl">Marcadores que definen la población</label><textarea class="minp auto" rows="2" placeholder="CD45+, CD3−, CD16+, CD56−, CD19−, CD2+d" oninput="this.style.height='auto';this.style.height=this.scrollHeight+'px'" onchange="stSet('phenotype',this.value)">${esc(e.phenotype)}</textarea></div>`);
-  const S4=sec(4,'tube','Información de la muestra',`<div class="rp-grid st-g3">
-      ${fld('Volumen total de muestra (µL) '+opc,'vol','2720',' inputmode="decimal"')}
-      ${fld('Recuento WBC (células/µL) '+opc,'wbc','7500',' inputmode="decimal"')}
-      ${fld('% aprox. población de interés','pct','22.9',' inputmode="decimal"')}
-    </div><p class="sub" id="stCalc" style="margin:2px 2px 0">${stCalcTxt(e)}</p>`);
-  const S5=sec(5,'sheet','Mix de anticuerpos',`<label class="mlbl">${ic('paste',13)} Pegar desde Excel (columnas: Marcador, Fluorocromo, Título µL)</label>
-      <textarea id="stPanelPaste" class="minp" rows="2" placeholder="Pega aquí la tabla copiada de Excel y pulsa «Cargar pegado»…"></textarea>
-      <div style="display:flex;gap:8px;margin:10px 0 14px;flex-wrap:wrap"><button class="btn btn-p sm" onclick="stPanelPaste()">${ic('paste',14)} Cargar pegado</button><button class="btn btn-g sm${e.mixOrder==='asc'?' on':''}" onclick="stPanelSortTitulo(false)" title="Ordena las filas con fluorocromo por título adaptado, de menor a mayor">${ic('arrow-up',14)} Menor a mayor</button><button class="btn btn-g sm${e.mixOrder==='desc'?' on':''}" onclick="stPanelSortTitulo(true)" title="Ordena las filas con fluorocromo por título adaptado, de mayor a menor">${ic('arrow-down',14)} Mayor a menor</button><button class="btn btn-g sm" onclick="stPanelAdd()">${ic('plus',14)} Añadir fila</button></div>
-      <div style="overflow-x:auto"><table class="rp-table st-mix"><colgroup><col style="width:4%"><col style="width:28%"><col style="width:25%"><col style="width:16%"><col style="width:16%"><col style="width:11%"></colgroup><thead><tr><th></th><th>Marcador</th><th>Fluorocromo</th><th class="num">Título estándar (<span class="no-up">µ</span>L)</th><th class="num">Título adaptado (<span class="no-up">µ</span>L)</th><th></th></tr></thead><tbody>${filas}</tbody></table></div>`,
-    `<div class="sp" style="flex:1"></div><button class="btn btn-g sm" onclick="stClearPanel()" title="Vaciar la tabla y el texto pegado">${ic('trash',14)} Vaciar</button>`);
-  const S6=sec(6,'layers','Información adicional',`<div class="rp-grid">
-      ${fld('Título optimizado para (millones de células)','optM','15',' inputmode="decimal"')}
-      ${fld('Volumen total para los títulos estándar (µL)','volT','400',' inputmode="decimal"')}
-      ${fld('Volumen de muestra para título optimizado (µL)','volM','100',' inputmode="decimal"')}
-      ${fld('Pérdida estimada en el procesamiento (%)','loss','30',' inputmode="decimal"')}
+  const num=' inputmode="decimal"';
+  const S2=sec(2,'tube','Información de la muestra',`<div class="rp-grid st-g3">
+      ${fld('Recuento WBC (células/µL)','wbc','5100',num)}
+      ${fld('Infiltración de la población de interés (%)','pct','1,8',num)}
+      ${fld('Volumen total de muestra (µL)','vol','5000',num)}
     </div>
-    <p class="sub" id="stAdaptInfo" style="margin:0 2px 10px">${stAdaptTxt(e)}</p>
-    <div id="stAdaptVol">${stVolHtml(e)}</div>`);
-  const SN=`<div class="section st-sec"><div class="sec-hd"><div class="sec-ico">${ic('message',19)}</div><h2>Notas</h2></div><div class="rp-card"><div class="mfld" style="margin-bottom:0"><label class="mlbl">Salen en la hoja justo debajo del gating ${opc}</label><textarea class="minp auto" rows="2" oninput="this.style.height='auto';this.style.height=this.scrollHeight+'px'" onchange="stSet('notes',this.value)">${esc(e.notes)}</textarea></div></div></div>`;
+    <h3 class="st-h3">Procesamiento</h3>
+    <div class="rp-grid">${fld('Recuperación tras el procesamiento (%)','recov','50',num)}</div>
+    <div id="stMuestra">${stMuestraHtml(e)}</div>`);
+  const area=(lbl,campo,ph)=>`<div class="mfld"><label class="mlbl">${lbl}</label><textarea class="minp auto" rows="2" placeholder="${ph}" oninput="this.style.height='auto';this.style.height=this.scrollHeight+'px'" onchange="stSet('${campo}',this.value)">${esc(e[campo])}</textarea></div>`;
+  const S3=sec(3,'target',`Estrategia de gating, fenotipo y notas <span class="cnt">${e.steps.length}/${ST_MAX_STEPS}</span>`,
+    `${zona}${e.steps.length?`<p class="sub" style="margin:16px 0 12px">Salen numeradas en este orden. Las etiquetas de eje acompañan a cada gráfico con el color que elijas.</p><div class="st-steps">${pasos}</div>`:''}
+    <div class="rp-grid" style="margin-top:18px">${area('Fenotipo de la población','phenotype','CD45+, CD3−, CD16+, CD56−, CD19−, CD2+d')}<div class="mfld"><label class="mlbl" for="stNotas">Notas ${opc}</label><textarea id="stNotas" class="minp auto" rows="2" oninput="this.style.height='auto';this.style.height=this.scrollHeight+'px';stNotaVer()" onchange="stSet('notes',this.value)">${esc(e.notes)}</textarea><p class="sub st-ver" id="stNotaVer" hidden></p></div></div>
+    <div class="st-toks" id="stToks">${stTokHtml(e)}</div>`,
+    e.steps.length?`<div class="sp" style="flex:1"></div><button class="btn btn-g sm" onclick="stClearSteps()" title="Quitar todas las capturas">${ic('trash',14)} Vaciar</button>`:'');
+  const S4=sec(4,'sheet','Marcaje',`<div class="rp-grid">
+      ${fld('Células para el marcaje original (millones)','optM','15',num)}
+      ${fld('Volumen de reacción del marcaje original (µL)','volT','400',num)}
+    </div>
+    <label class="mlbl">${ic('paste',13)} Pegar desde Excel (columnas: Marcador, Fluorocromo, Volumen µL)</label>
+      <textarea id="stPanelPaste" class="minp" rows="2" placeholder="Pega aquí la tabla copiada de Excel y pulsa «Cargar pegado»…"></textarea>
+      <div style="display:flex;gap:8px;margin:10px 0 14px;flex-wrap:wrap"><button class="btn btn-p sm" onclick="stPanelPaste()">${ic('paste',14)} Cargar pegado</button><button class="btn btn-g sm${e.mixOrder==='asc'?' on':''}" onclick="stPanelSortTitulo(false)" title="Ordena las filas con fluorocromo por volumen, de menor a mayor">${ic('arrow-up',14)} Menor a mayor</button><button class="btn btn-g sm${e.mixOrder==='desc'?' on':''}" onclick="stPanelSortTitulo(true)" title="Ordena las filas con fluorocromo por volumen, de mayor a menor">${ic('arrow-down',14)} Mayor a menor</button><button class="btn btn-g sm" onclick="stPanelAdd()">${ic('plus',14)} Añadir fila</button></div>
+      <div style="overflow-x:auto"><table class="rp-table st-mix"><colgroup><col style="width:4%"><col style="width:28%"><col style="width:25%"><col style="width:16%"><col style="width:16%"><col style="width:11%"></colgroup><thead><tr><th></th><th>Marcador</th><th>Fluorocromo</th><th class="num">Vol. marcaje original (<span class="no-up">µ</span>L)</th><th class="num">Vol. marcaje final (<span class="no-up">µ</span>L)</th><th></th></tr></thead><tbody>${filas}</tbody></table></div>
+    <div id="stMarcaje" style="margin-top:16px">${stMarcajeHtml(e)}</div>`,
+    `<div class="sp" style="flex:1"></div><button class="btn btn-g sm" onclick="stClearPanel()" title="Vaciar la tabla y el texto pegado">${ic('trash',14)} Vaciar</button>`);
   const SX=`<div class="section">
       <div class="rp-card">
-        <div class="cfg-row cfg-block"><div class="cfg-txt"><b>${ic('export',15)} Exportar</b><span>El PDF incrusta exactamente la misma hoja que el PNG, así que el contenido es idéntico. La estrategia de gating ocupa el lugar principal y no depende del tema de la app.</span></div></div>
+        <div class="cfg-row cfg-block"><div class="cfg-txt"><b>${ic('export',15)} Exportar</b><span>Los cuatro apartados se escriben en una hoja A4 que se ajusta sola al contenido. En el PDF el texto se puede seleccionar, buscar y copiar.</span></div></div>
         <div class="cfg-row">
-          <div class="cfg-txt"><b>Calidad de exportación</b><span>${ST_DPI.find(x=>x.v===stDpi()).d}. Ancho resultante: ${stAnchoPx(stDpi())} px (A4 apaisado). Vale para PNG y PDF.</span></div>
+          <div class="cfg-txt"><b>Calidad del PNG</b><span>${ST_DPI.find(x=>x.v===stDpi()).d}. Tamaño: ${stAnchoPx(stDpi())} px en el lado largo del A4. El PDF guarda las capturas con su resolución original.</span></div>
           <div class="seg">${ST_DPI.map(x=>`<button class="seg-btn${stDpi()===x.v?' on':''}" onclick="stSetDpi(${x.v})">${x.n}</button>`).join('')}</div>
         </div>
         <div class="cfg-row">
-          <div class="cfg-txt"><b>Descargar</b><span>PNG para insertar en una presentación; PDF con la página ajustada a la hoja. Ambos a la calidad elegida (a 600 ppp pesan bastante).</span></div>
+          <div class="cfg-txt"><b>Descargar</b><span>PNG para insertar en una presentación; PDF para imprimir o archivar.</span></div>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
             <button class="btn btn-g" onclick="stExportPng('${e.id}')">${ic('image',16)} PNG</button>
             <button class="btn btn-p" onclick="stExportPdf('${e.id}')">${ic('pdf',16)} PDF</button>
@@ -7221,7 +7306,7 @@ function stViewEdit(e){
       </div>
     </div>`;
 
-  const cuerpo=`${S1}${S2}${SN}${S3}${S4}${S5}${S6}${SX}`;
+  const cuerpo=`${S1}${S2}${S3}${S4}${SX}`;
 
   return `<button class="back-btn" onclick="stHome()">${ic('arrow-left',15)} Estrategias</button>
     <div class="page-head">
@@ -7235,521 +7320,139 @@ function stViewEdit(e){
     </div>
     <div class="st-ed">${cuerpo}</div>`;
 }
-/* ════════ EXPORTACIÓN ════════ */
-function stLoadImg(src){return new Promise(res=>{if(!src)return res(null);const i=new Image();i.onload=()=>res(i);i.onerror=()=>res(null);i.src=src;});}
+/* ════════ EXPORTACIÓN ════════
+   La hoja se escribe como documento HTML (A4) y de ahí salen los dos archivos:
+   el PDF se imprime tal cual, con el texto seleccionable, y el PNG es esa misma
+   hoja rasterizada a la calidad elegida. */
 function stFileName(e,ext){
   const base=safeFile(stTitle(e).replace(/[()]/g,'').trim()||'estrategia');
   return 'estrategia_'+base+'.'+ext;
 }
-/* Alto que se le concede al bloque de gating: crece con el número de capturas,
-   porque es el contenido al que se le da prioridad. */
-function stAltoGating(n){return 700+Math.min(n,10)*34;}
-const ST_RATIO=1;      // alto/ancho de cada captura: cuadrada, como un dot plot
-const ST_HUECO_FILA=34; // espacio entre filas, donde cabe la flecha de bajada
-/* Elige el reparto en filas que deja la captura lo más ancha posible. */
-function stReticula(n,anchoUtil,flecha,ejeY,etiqX,extra){
-  if(n<=0)return {porFila:1,filas:0,celda:anchoUtil,anchoImg:0,altoImg:0};
-  const maxH=stAltoGating(n)+(extra||0);
-  let mejor=null;
-  for(let pf=1;pf<=Math.min(n,6);pf++){
-    const filas=Math.ceil(n/pf);
-    const celda=(anchoUtil-flecha*(pf-1))/pf;
-    const disponible=(maxH-(filas-1)*ST_HUECO_FILA)/filas-etiqX-10;
-    if(disponible<80)continue;
-    /* La captura se ciñe a la vez al ancho de la celda y al alto de la fila. */
-    const anchoImg=Math.floor(Math.min(celda-ejeY,disponible/ST_RATIO));
-    if(anchoImg<110)continue;
-    const altoImg=Math.round(anchoImg*ST_RATIO);
-    if(!mejor||anchoImg>mejor.anchoImg)mejor={porFila:pf,filas,celda,anchoImg,altoImg};
-  }
-  if(!mejor){
-    const pf=Math.min(n,5),filas=Math.ceil(n/pf),celda=(anchoUtil-flecha*(pf-1))/pf;
-    const anchoImg=Math.max(80,Math.floor(celda-ejeY));
-    mejor={porFila:pf,filas,celda,anchoImg,altoImg:Math.round(anchoImg*ST_RATIO)};
-  }
-  return mejor;
+function stHexRgb(h){const m=/^#?([0-9a-f]{6})$/i.exec(h||'');if(!m)return{r:18,g:167,b:147};const n=parseInt(m[1],16);return{r:(n>>16)&255,g:(n>>8)&255,b:n&255};}
+/* Versión más oscura del color, para que el texto de la pastilla se lea. */
+function stOscurecer(h){const c=stHexRgb(h);const f=.62;return 'rgb('+Math.round(c.r*f)+','+Math.round(c.g*f)+','+Math.round(c.b*f)+')';}
+const ST_A4=[1122.52,793.7]; /* 297 × 210 mm en px CSS */
+/* Colores fijos a propósito: la hoja no cambia con el tema de la app.
+   Un solo margen (20 px) separa los paneles entre sí y del borde. */
+const ST_CSS='*{box-sizing:border-box;margin:0;padding:0}'
++'.hoja{overflow:hidden;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}'
++'.cont{padding:20px;display:flex;flex-direction:column;gap:20px;font:400 12px/1.3 "Segoe UI",system-ui,sans-serif;color:#14222B;overflow-wrap:anywhere}'
++'.cab{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:8px 0;border-radius:8px;background:#0B7668;color:#fff}'
++'.cab>div{padding:0 12px}.cab>div+div{border-left:1px solid #5FA99F}.cab span{display:block;font-size:11px}.cab b{display:block;font-size:19px;line-height:1.25}'
++'.ret{flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}'
++'.pa{display:grid;grid-template-rows:auto minmax(0,1fr);min-width:0;border:1px solid #C6D6D9;border-radius:8px}.pa.ent{grid-column:1/-1}'
++'h2{font-size:13px;line-height:18px;padding:6px 12px;font-weight:700;color:#0A5249;background:#DDF0EC;border-radius:7px 7px 0 0}.co{min-width:0}'
++'.dat{height:100%;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}.dat>div{padding:12px;display:flex;flex-direction:column;justify-content:space-between;gap:4px}.dat>div+div{border-left:1px solid #DFE7EA}'
++'.dat span{color:#51636D}.dat p{color:#51636D}.dat b{font-size:18px;line-height:24px;color:#14222B}.dat b,.dat i{font-style:normal;white-space:nowrap}'
++'.gat{height:100%;padding:12px;display:grid;gap:12px;justify-items:center;align-content:space-evenly}'
++'.gr{display:grid;grid-template-columns:auto var(--s);gap:4px}.img{position:relative;grid-column:2;width:var(--s);height:var(--s);border:1px solid #C6D6D9;display:flex;align-items:center;justify-content:center;color:#51636D}'
++'.img img{width:100%;height:100%;object-fit:contain}.img u{position:absolute;left:0;top:0;min-width:18px;padding:0 4px;line-height:18px;border-radius:0 0 6px 0;background:#0D8676;color:#fff;font-weight:700;text-align:center;text-decoration:none}'
++'.eje{font-weight:600;line-height:18px;text-align:center;place-self:center}.ejx{grid-column:2;max-width:var(--s)}.ejy{grid-column:1;grid-row:1;writing-mode:vertical-rl;transform:rotate(180deg);max-height:var(--s)}'
++'.txt{padding:12px;font-size:14px;line-height:1.4;white-space:pre-wrap}.fen{font-weight:600;color:#0A5249}'
++'table{border-collapse:collapse;width:100%;height:100%;overflow-wrap:break-word}th,td{padding:3px 12px;text-align:left}thead th{height:26px;font-weight:600;color:#51636D;border-bottom:1px solid #C6D6D9}tbody tr:nth-child(even){background:#F4F8F8}'
++'th.n,td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}td.m{font-weight:600}td.f{font-weight:700;color:#0A5249}td.neg{color:#C0392B}.sep{border-left:1px solid #C6D6D9}';
+/* s: lado de cada captura; gr: grupos de columnas de la tabla de anticuerpos
+   (0 = media hoja, junto a los volúmenes); k: escala; h: alto que se rellena. */
+function stHojaHtml(e,o){
+  const c=stCalc(e),T=s=>xe(s).replace(/"/g,'&quot;');
+  const pan=(t,x,cl)=>x&&{t,x,cl};
+  /* Una pareja comparte fila, así que mide lo mismo; si falta una, la otra ocupa todo el ancho. */
+  const fila=(...l)=>{l=l.filter(Boolean);return l.map(p=>'<section class="pa'+(l.length<2?' ent':'')+'"><h2>'+p.t+'</h2><div class="co">'+p.x+'</div></section>').join('');};
+  const datos=l=>{const x=l.filter(r=>r[1]).map(r=>'<div><span>'+r[0]+'</span><p><b>'+r[1]+'</b> <i>'+r[2]+'</i></p></div>').join('');return x&&'<div class="dat">'+x+'</div>';};
+  const pc=v=>v==null?'':stFmtD(v*100,2);
+  const pasos=stPasos(e),ancho=o.w/o.k-66;
+  const cab=Math.max(1,Math.min(6,Math.floor((ancho+12)/(o.s+34)))),porFila=Math.ceil(pasos.length/Math.ceil(pasos.length/cab));
+  const eje=(t,col,cl)=>(t||'').trim()?'<span class="eje '+cl+'" style="color:'+stOscurecer(col)+'">'+T(t.trim())+'</span>':'';
+  const gat=pasos.map((p,i)=>'<div class="gr"><div class="img">'+(p.img?'<img src="'+T(imgSrc(p.img))+'" alt="Captura '+(i+1)+'"/>':'Sin imagen')+(pasos.length>1?'<u>'+(i+1)+'</u>':'')+'</div>'+eje(p.y,p.yc,'ejy')+eje(p.x,p.xc,'ejx')+'</div>').join('');
+  const pa=stMixOrden(e),fin=c.factor!=null,g=o.gr||1,por=Math.ceil(pa.length/g);
+  const num=(n,d,cl)=>'<td class="n'+(cl||'')+(n<0?' neg':'')+'">'+(n==null?'':stFmtD(n,d))+'</td>';
+  /* Con muchos anticuerpos la tabla se parte en grupos: es una sola tabla para
+     que las filas queden alineadas entre grupos. */
+  const grupos=f=>Array.from({length:g},(_,j)=>f(j,j?' sep':'')).join('');
+  const abs=pa.length?'<table><thead><tr>'+grupos((j,s)=>'<th class="'+s+'">Marcador</th><th>Fluorocromo</th><th class="n">Original</th>'+(fin?'<th class="n">Final</th>':''))+'</tr></thead><tbody>'
+    +Array.from({length:por},(_,i)=>'<tr>'+grupos((j,s)=>{const f=pa[j*por+i]||{marker:'',fluor:'',titer:''},t=stNum(f.titer);
+      return '<td class="m'+s+'">'+T(f.marker)+'</td><td>'+T(f.fluor)+'</td><td class="n">'+(t==null?T(f.titer):stFmtD(t,3))+'</td>'+(fin?num(stVolFinal(e,f,c),2,' f'):'');})+'</tr>').join('')+'</tbody></table>':'';
+  const vol=stVolFilas(c).filter(r=>r[1]!=null);
+  /* El volumen de reacción trae un valor por defecto: solo no dice nada. */
+  const hay=(c.ab0!=null||fin)&&vol.length;
+  const tot=!hay?'':o.gr
+    ?'<table><thead><tr><th>Marcaje</th>'+vol.map(r=>'<th class="n">'+r[0]+'</th>').join('')+(fin?'<th class="n">Factor de conversión</th>':'')+'</tr></thead><tbody><tr><td class="m">Original</td>'+vol.map(r=>num(r[1],2)).join('')+(fin?'<td></td>':'')+'</tr>'+(fin?'<tr><td class="m">Final</td>'+vol.map(r=>num(r[2],2,' f')).join('')+num(c.factor,3,' f')+'</tr>':'')+'</tbody></table>'
+    :'<table><thead><tr><th>Volumen</th><th class="n">Original</th>'+(fin?'<th class="n">Final</th>':'')+'</tr></thead><tbody>'+vol.map(r=>'<tr><td class="m">'+r[0]+'</td>'+num(r[1],2)+(fin?num(r[2],2,' f'):'')+'</tr>').join('')+(fin?'<tr><td class="m">Factor de conversión</td><td></td>'+num(c.factor,3,' f')+'</tr>':'')+'</tbody></table>';
+  const fen=(e.phenotype||'').trim(),not=(e.notes||'').trim();
+  const pAb=pan('Marcaje: anticuerpos (µL)',abs),pVol=pan('Marcaje: volúmenes (µL)',tot);
+  return '<div class="cont" style="--s:'+o.s+'px;width:'+o.w/o.k+'px;'+(o.h?'height:'+o.h/o.k+'px;':'')+'zoom:'+o.k+'">'
+    +'<div class="cab">'+[['Muestra',e.name||'Sin título'],['Población',e.population||'—'],['Fecha',new Date().toLocaleDateString('es-ES')]].map(x=>'<div><span>'+x[0]+'</span><b>'+T(x[1])+'</b></div>').join('')+'</div>'
+    +'<div class="ret"'+(o.h?'':' style="align-content:start"')+'>'
+    +fila(pan('Información de la muestra',datos([['Recuento WBC',stFmtN(c.wbc),'células/µL'],['Infiltración de la población de interés',pc(c.inf),'%'],['Volumen total de muestra',stFmtN(c.vol),'µL']])),
+      pan('Procesamiento',datos([['Recuperación tras el procesamiento',pc(c.rec),'%'],['WBC recuperadas',stFmtN(c.recup),'células'],['Células de interés recuperadas',stFmtN(c.interesRec),'células']])))
+    +fila(pan('Estrategia de gating',gat&&'<div class="gat" style="grid-template-columns:repeat('+porFila+',minmax(0,1fr))">'+gat+'</div>'))
+    +fila(pan('Fenotipo de la población',fen&&'<p class="txt fen">'+T(fen)+'</p>'),pan('Notas',not&&'<p class="txt">'+stNotaHtml(e,not,T)+'</p>'))
+    +(o.gr?fila(pAb)+fila(pVol):fila(pAb,pVol))+'</div></div>';
 }
-
-/* ── PNG: se dibuja en un lienzo, con el alto ajustado al contenido ── */
+function stPasos(e){return e.steps.filter(p=>p.img||p.x||p.y);}
+/* Busca la orientación, el reparto de la tabla y el tamaño de captura que mejor
+   llenan un A4. Si ni con las capturas pequeñas cabe, encoge la hoja entera. */
+async function stHoja(e){
+  const f=document.createElement('iframe');
+  f.style.cssText='position:fixed;left:-9999px;top:0;width:1200px;height:900px;visibility:hidden';
+  f.setAttribute('aria-hidden','true');
+  document.body.appendChild(f);
+  try{
+    const d=f.contentDocument;d.open();d.write('<!doctype html><style>'+ST_CSS+'</style><div class="hoja"></div>');d.close();
+    const hoja=d.querySelector('.hoja'),hay=stPasos(e).length>0;
+    /* Sin imágenes: el hueco de cada captura ya mide lo mismo. */
+    const ligera=Object.assign({},e,{steps:e.steps.map(p=>Object.assign({},p,{img:''}))});
+    const alto=o=>{hoja.innerHTML=stHojaHtml(ligera,o);const c=hoja.firstChild;
+      return [c,...c.querySelectorAll('.pa,.co,.cab>div,.dat>div')].some(x=>x.scrollWidth>x.clientWidth+1)?Infinity:c.getBoundingClientRect().height;};
+    let mejor=null;
+    for(const [w,H] of [ST_A4,[ST_A4[1],ST_A4[0]]])for(let gr=0;gr<=4;gr++){
+      /* Hasta 12 anticuerpos, tabla a media hoja junto a los volúmenes; con más, a
+         todo el ancho y en grupos, para no estirar el panel de al lado. */
+      if(gr===1||(gr?e.panel.length<gr*3:e.panel.length>12))continue;
+      const cabe=(s,k)=>alto({s,k,w,gr})<=H-1;
+      const busca=(a,b,paso,ok)=>{if(ok(b))return b;while(b-a>paso){const m=(a+b)/2;if(ok(m))a=m;else b=m;}return a;};
+      let s=130,k=1;
+      if(cabe(s,1))s=hay?busca(130,460,3,x=>cabe(x,1)):s;
+      else k=busca(.12,1,.01,x=>cabe(s,x));
+      /* Apaisada, salvo que en vertical se vea bastante más grande. */
+      const p=k*s*(gr?.87:1)*(H>w?.82:1);
+      if(!mejor||p>mejor.p)mejor={p,s,k,w,gr,H};
+    }
+    /* El hueco que quede se reparte entre los paneles, salvo que sea mucho. */
+    if(alto(mejor)>mejor.H*.72)mejor.h=mejor.H;
+    return {w:mejor.w,h:mejor.H,cuerpo:'<div class="hoja" style="width:'+mejor.w+'px;height:'+mejor.H+'px">'+stHojaHtml(e,mejor)+'</div>'};
+  }finally{f.remove();}
+}
 async function stExportPng(id){
   const e=stGet(id);if(!e)return;
   toast('Generando PNG a '+stDpi()+' ppp…',{icon:'image',duration:3000});
   try{
-    const lienzo=await stDibujarA4(e,stEscalaDe(stDpi()));
-    if(lienzo.limitado)toast('La hoja es muy grande: se exportó a '+lienzo.ppp+' ppp (límite del navegador).',{icon:'alert',duration:6000});
-    const blob=await new Promise(r=>lienzo.toBlob(r,'image/png'));
+    const h=await stHoja(e),z=stDpi()/96,W=Math.round(h.w*z),H=Math.round(h.h*z);
+    /* El SVG exige XML bien formado: lo escribe el propio navegador. */
+    const n=new DOMParser().parseFromString('<style>'+ST_CSS+'</style>'+h.cuerpo,'text/html');
+    const xml=[n.querySelector('style'),n.querySelector('.hoja')].map(x=>new XMLSerializer().serializeToString(x)).join('');
+    const im=new Image();
+    im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'" viewBox="0 0 '+h.w+' '+h.h+'"><foreignObject width="100%" height="100%">'+xml+'</foreignObject></svg>');
+    await im.decode();
+    const cv=document.createElement('canvas');cv.width=W;cv.height=H;
+    const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,W,H);g.drawImage(im,0,0,W,H);
+    const blob=await new Promise(r=>cv.toBlob(r,'image/png'));
     if(!blob)throw new Error('sin blob');
-    const bytes=new Uint8Array(await blob.arrayBuffer());
-    await saveExportBytes(stFileName(e,'png'),bytes,'image/png');
+    await saveExportBytes(stFileName(e,'png'),new Uint8Array(await blob.arrayBuffer()),'image/png');
   }catch(err){
     try{console.error(err);}catch(_){}
     toast('No se pudo generar el PNG',{icon:'alert'});
   }
 }
-/* Hoja A4 (relación 1:√2) con el dibujo centrado y encajado. La orientación se
-   elige sola: la que deje el dibujo más grande. El lado largo mide 1400 pt, así
-   que la escala por ppp es la misma que en stEscalaDe. */
-const ST_A4_LARGO=ST_HOJA_PT, ST_A4_CORTO=Math.round(ST_HOJA_PT/Math.SQRT2);
-async function stDibujarA4(e,escala,layout){
-  let sonda=await stDibujar(e,0.1,0,layout);
-  let W=sonda.wPt,H=sonda.hPt;
-  const orient=(W,H)=>{
-    const fH=Math.min(1,ST_A4_CORTO/H,ST_A4_LARGO/W);          // apaisada
-    const fV=Math.min(ST_A4_CORTO/W,ST_A4_LARGO/H);            // vertical
-    const apaisada=fH>=fV;return {apaisada,f:apaisada?fH:fV};
-  };
-  let {apaisada,f}=orient(W,H),extra=0;
-  /* Si sobra alto en la hoja, el gating lo aprovecha: se vuelve a repartir con
-     más altura y se queda con el resultado si no obliga a encoger el dibujo. */
-  if(e.steps.some(p=>p.img||p.x||p.y)){
-    const hoja=(apaisada?ST_A4_CORTO:ST_A4_LARGO)/f;
-    let libre=hoja-H;
-    for(let k=0;k<4&&libre>40;k++){
-      const s2=await stDibujar(e,0.1,libre,layout);
-      const o2=orient(s2.wPt,s2.hPt);
-      if(o2.apaisada===apaisada&&o2.f>=f-1e-6&&s2.hPt>H+1){sonda=s2;W=s2.wPt;H=s2.hPt;f=o2.f;extra=libre;break;}
-      libre*=0.8;
-    }
-  }
-  const pw=apaisada?ST_A4_LARGO:ST_A4_CORTO, ph=apaisada?ST_A4_CORTO:ST_A4_LARGO;
-  const pedida=escala;
-  escala=Math.min(escala,ST_CV_LADO/ST_A4_LARGO,Math.sqrt(ST_CV_AREA/(pw*ph)));
-  const cont=await stDibujar(e,escala*f,extra,layout);
-  const pag=document.createElement('canvas');
-  pag.width=Math.round(pw*escala);pag.height=Math.round(ph*escala);
-  const g=pag.getContext('2d');
-  g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
-  g.fillStyle=ST_EXP.papel;g.fillRect(0,0,pag.width,pag.height);
-  g.drawImage(cont,Math.round((pag.width-cont.width)/2),Math.round((pag.height-cont.height)/2));
-  pag.limitado=escala<pedida-1e-6;
-  pag.ppp=Math.round(escala*ST_HOJA_PT/ST_HOJA_IN);
-  pag.apaisada=apaisada;
-  return pag;
-}
-/* Diseños de la hoja exportada. Todos llevan las mismas seis secciones
-   (encabezado, gating, fenotipo, información de la muestra, mix de anticuerpos e
-   información adicional); cambia cómo se reparten. Las secciones sin datos no
-   salen y su hueco lo aprovechan las demás. */
-const ST_LAYOUTS=[
-  {id:'A',n:'Dos filas',d:'Fenotipo e información de la muestra en filas a todo el ancho; debajo, el mix junto a la información adicional.'},
-  {id:'B',n:'Tres columnas',d:'Bajo el gating, tres columnas: fenotipo y muestra, mix e información adicional.'},
-  {id:'C',n:'Lateral',d:'El gating a la izquierda con una columna lateral de datos; el mix a todo el ancho debajo.'},
-  {id:'D',n:'Informe',d:'Todo en bandas a lo ancho, como un informe: fenotipo, cifras de la muestra en tarjetas y tablas.'}
-];
-function stLayout(){return 'A';}   // diseño elegido; los demás se conservan por si se recuperan
-const ST_FUENTE='"Plus Jakarta Sans","Segoe UI",system-ui,sans-serif';
-function stF(peso,px){return peso+' '+px+'px '+ST_FUENTE;}
-
-async function stDibujar(e,escala,extra,layout){
-  layout=layout||stLayout();
-  const P=ST_EXP;
-  const W=1400;                      // ancho en puntos
-  const M=46;                        // margen
-  const AU=W-M*2;                    // ancho útil
-  const GH=24, GV=18, GF=22;         // huecos: entre columnas, entre bloques, entre filas
-  const TS=34;                       // alto del título de sección
-
-  const pasos=e.steps.filter(p=>p.img||p.x||p.y);
-  const imgs=await Promise.all(pasos.map(p=>stLoadImg(imgSrc(p.img))));
-  const med=document.createElement('canvas').getContext('2d');
-
-  /* ── Datos ── */
-  const cc=stCalc(e);
-  const pctTxt=e.pct?e.pct+(/%$/.test(e.pct)?'':' %'):'';
-  const muestra=[];
-  if(cc.vol!=null)muestra.push(['Volumen total de muestra','µL',stFmtN(cc.vol),0]);
-  if(cc.wbc!=null)muestra.push(['Recuento WBC','células/µL',stFmtN(cc.wbc),0]);
-  if(cc.total!=null)muestra.push(['WBC totales','',stFmtN(cc.total),1]);
-  if(e.pct)muestra.push(['% aprox. población de interés','',pctTxt,3]);
-  if(cc.interes!=null)muestra.push(['Células de interés totales','',stFmtN(cc.interes),2]);
-
-  const pan=stMixOrden(e);
-  const adInfo=stAdapt(e);
-  const adList=pan.map(f=>{const v=stTituloAdapt(e,f);return v==null?'':stFmtD(v,1);});
-  const adOn=!!adInfo&&adList.some(Boolean);
-
-  const adic=[];
-  const opt=stNum(e.optM);
-  if(opt!=null){
-    const vt=stNum(e.volT),vm=stNum(e.volM),perd=stNum(e.loss);
-    adic.push(['Título optimizado para',stFmtD(opt,2)+' ×10⁶ células',0]);
-    if(vt!=null)adic.push(['Volumen total para los títulos estándar',stFmtD(vt,1)+' µL',0]);
-    if(vm!=null)adic.push(['Volumen de muestra para título optimizado',stFmtD(vm,1)+' µL',0]);
-    if(adInfo){
-      if(perd!=null)adic.push(['Pérdida estimada en el procesamiento',stFmtD(adInfo.perd,1)+' %',0]);
-      adic.push(['Células tras el procesamiento',stFmtD(adInfo.finalM,2)+' ×10⁶',1]);
-      (stVolFilas(e)||[]).forEach(r=>{
-        if(r[2]===2)return;               // el total adaptado va al final
-        adic.push([r[0],stFmtD(r[1],1)+' µL',r[1]<0?-1:(r[0].startsWith('Volumen de muestra')?1:0)]);
-      });
-      if(adInfo.volT!=null)adic.push(['Volumen total para título adaptado',stFmtD(adInfo.volT,1)+' µL',2]);
-    }
-  }
-
-  /* ── Bloques: cada uno sabe su alto para un ancho dado y se dibuja en (x,y) ── */
-  function bCab(w){
-    return {h:54,draw(g,x,y){
-      const gr=g.createLinearGradient(x,0,x+w,0);gr.addColorStop(0,P.marca2);gr.addColorStop(1,P.marca1);
-      stRect(g,x,y,w,54,14);g.fillStyle=gr;g.fill();
-      g.textAlign='left';g.fillStyle='#FFFFFF';
-      g.font=stF(800,27);
-      const nom=e.name||'Sin título';
-      g.fillText(nom,x+24,y+12);
-      let xp=x+24+g.measureText(nom).width+16;
-      if(e.population){
-        g.font=stF(700,14);
-        const t='Población '+e.population, tw=g.measureText(t).width;
-        stRect(g,xp,y+15,tw+22,25,999);g.fillStyle='rgba(255,255,255,.2)';g.fill();
-        g.fillStyle='#FFFFFF';g.fillText(t,xp+11,y+20);
-      }
-      g.font=stF(600,15);g.globalAlpha=.92;g.textAlign='right';
-      g.fillText('Estrategia de gating · '+new Date().toLocaleDateString('es-ES'),x+w-24,y+19);
-      g.globalAlpha=1;g.textAlign='left';
-    }};
-  }
-  function bGating(w){
-    if(!pasos.length)return null;
-    const hayY=pasos.some(p=>(p.y||'').trim()), hayX=pasos.some(p=>(p.x||'').trim());
-    const flecha=34, ejeY=hayY?32:0, etiqX=hayX?32:0;
-    const rej=stReticula(pasos.length,w,flecha,ejeY,etiqX,extra);
-    const porFila=rej.porFila, altoImg=rej.altoImg, filas=rej.filas;
-    const celda=rej.anchoImg+ejeY, altoCelda=altoImg+etiqX+10;
-    const anchoFila=porFila*celda+flecha*(porFila-1), sangrado=Math.max(0,(w-anchoFila)/2);
-    return {h:TS+filas*altoCelda+(filas-1)*ST_HUECO_FILA,draw(g,x0,y0){
-      stTituloSeccion(g,'ESTRATEGIA DE GATING',x0,y0,w);
-      const y=y0+TS;
-      pasos.forEach((p,i)=>{
-        const fila=Math.floor(i/porFila), enEstaFila=Math.min(porFila,pasos.length-fila*porFila);
-        const izq=(fila%2)===1, orden=i%porFila, col=izq?(porFila-1-orden):orden;
-        const x=x0+sangrado+col*(celda+flecha), cy=y+fila*(altoCelda+ST_HUECO_FILA);
-        stCelda(g,p,imgs[i],x,cy,celda,altoImg,ejeY,etiqX,i+1,pasos.length);
-        if(i<pasos.length-1){
-          if(orden<enEstaFila-1)stFlecha(g,izq?(x-flecha/2):(x+celda+flecha/2),cy+altoImg/2,P.marca2,izq?-1:1);
-          else stFlechaAbajo(g,x+ejeY+(celda-ejeY)/2,cy+altoCelda+ST_HUECO_FILA/2,P.marca2);
-        }
-      });
-    }};
-  }
-  function bFeno(w){
-    if(!(e.phenotype||'').trim())return null;
-    med.font=stF(700,22);
-    const lin=stPartir(med,e.phenotype,w-40), box=Math.max(46,lin.length*29+18);
-    return {h:TS+box,draw(g,x,y){
-      stTituloSeccion(g,'FENOTIPO DE LA POBLACIÓN',x,y,w);
-      stRect(g,x,y+TS,w,box,12);g.fillStyle=P.panel;g.fill();g.strokeStyle=P.filete;g.lineWidth=1;g.stroke();
-      g.fillStyle=P.marca3;g.font=stF(700,22);g.textAlign='left';
-      lin.forEach((l,i)=>g.fillText(l,x+20,y+TS+(box-lin.length*29)/2+3+i*29));
-    }};
-  }
-  /* Información de la muestra en tarjetas (cifras grandes) */
-  function bMuestraTarjetas(w){
-    if(!muestra.length)return null;
-    const gap=10, cols=Math.max(1,Math.min(muestra.length,Math.floor((w+gap)/(210+gap))));
-    const filas=Math.ceil(muestra.length/cols), wc=(w-gap*(cols-1))/cols, hc=50;
-    return {h:TS+filas*(hc+gap)-gap,draw(g,x,y){
-      stTituloSeccion(g,'INFORMACIÓN DE LA MUESTRA',x,y,w);
-      muestra.forEach((l,i)=>{
-        const x0=x+(i%cols)*(wc+gap), y0=y+TS+Math.floor(i/cols)*(hc+gap), fuerte=l[3]>=2;
-        stRect(g,x0,y0,wc,hc,12);
-        if(fuerte){const gr=g.createLinearGradient(x0,y0,x0+wc,y0);gr.addColorStop(0,P.marca2);gr.addColorStop(1,P.marca1);g.fillStyle=gr;g.fill();}
-        else{g.fillStyle=P.panel;g.fill();g.strokeStyle=P.filete;g.lineWidth=1;g.stroke();}
-        g.textAlign='left';g.fillStyle=fuerte?'rgba(255,255,255,.92)':P.tinta2;g.font=stF(700,11.5);
-        g.fillText(stRecortar(g,l[0].toUpperCase()+(l[1]?' ('+l[1]+')':''),wc-26),x0+14,y0+8);
-        g.fillStyle=fuerte?'#FFFFFF':(l[3]===1?P.marca3:P.tinta);g.font=stF(800,23);
-        g.fillText(stRecortar(g,l[2],wc-26),x0+14,y0+22);
-      });
-    }};
-  }
-  /* Tabla de dos columnas (concepto · valor) */
-  function bKV(titulo,filas,w){
-    if(!filas.length)return null;
-    const rh=25;
-    return {h:TS+filas.length*rh+8,draw(g,x,y){
-      stTituloSeccion(g,titulo,x,y,w);
-      const y0=y+TS;
-      stRect(g,x,y0,w,filas.length*rh+8,12);g.fillStyle=P.panel2;g.fill();g.strokeStyle=P.filete;g.lineWidth=1;g.stroke();
-      filas.forEach((r,i)=>{
-        const ry=y0+4+i*rh, k=r[r.length-1], val=r.length===4?(r[2]+(r[1]?' '+r[1]:'')):r[1];
-        if(i%2===1){g.fillStyle='rgba(15,40,50,.035)';g.fillRect(x+1,ry,w-2,rh);}
-        if(k>=2){stRect(g,x+4,ry+1,w-8,rh-2,8);g.fillStyle=P.panel;g.fill();}
-        g.textAlign='right';g.font=stF(800,13.5);
-        const vw=g.measureText(val).width;
-        g.fillStyle=k<0?'#C0392B':(k>=1?P.marca3:P.tinta);
-        g.fillText(val,x+w-14,ry+6);
-        g.textAlign='left';g.font=stF(k>=2?800:600,13);g.fillStyle=k>=2?P.marca3:P.tinta2;
-        g.fillText(stRecortar(g,r[0],w-vw-42),x+14,ry+6.5);
-      });
-    }};
-  }
-  function bMix(w,dos){
-    if(!pan.length)return null;
-    const fa=25, cab=30;
-    const dosCol=dos&&pan.length>(w>=1000?6:10)&&w>=600;
-    const fpc=dosCol?Math.ceil(pan.length/2):pan.length;
-    const ad=adOn?adList:null;
-    return {h:TS+cab+fpc*fa,draw(g,x,y){
-      stTituloSeccion(g,'MIX DE ANTICUERPOS',x,y,w);
-      if(dosCol){
-        const hueco=16, sub=(w-hueco)/2, mitad=Math.ceil(pan.length/2);
-        stTabla(g,pan.slice(0,mitad),x,y+TS,sub,cab,fa,ad?ad.slice(0,mitad):null);
-        stTabla(g,pan.slice(mitad),x+sub+hueco,y+TS,sub,cab,fa,ad?ad.slice(mitad):null);
-      }else stTabla(g,pan,x,y+TS,w,cab,fa,ad);
-    }};
-  }
-  const bMuestraKV=w=>bKV('INFORMACIÓN DE LA MUESTRA',muestra.map(l=>[l[0],l[1],l[2],l[3]>=2?2:(l[3]?1:0)]),w);
-  const bAdic=w=>bKV('INFORMACIÓN ADICIONAL',adic,w);
-  function bNotas(w){
-    if(!e.notes)return null;
-    med.font=stF(400,16);
-    const lin=stPartir(med,e.notes,w);
-    return {h:lin.length*22,draw(g,x,y){g.fillStyle=P.tinta2;g.font=stF(400,16);g.textAlign='left';lin.forEach((l,i)=>g.fillText(l,x,y+i*22));}};
-  }
-
-  /* ── Reparto según el diseño: filas de columnas {f: fracción, b: bloques} ── */
-  const L={
-    A:[[{f:1,b:w=>[bCab(w)]}],[{f:1,b:w=>[bGating(w)]}],[{f:1,b:w=>[bNotas(w)]}],
-       [{f:1,b:w=>[bFeno(w)]}],
-       [{f:1,b:w=>[bMuestraTarjetas(w)]}],
-       [{f:.58,b:w=>[bMix(w,true)]},{f:.42,b:w=>[bAdic(w)]}]],
-    B:[[{f:1,b:w=>[bCab(w)]}],[{f:1,b:w=>[bGating(w)]}],
-       [{f:.29,b:w=>[bFeno(w),bMuestraKV(w)]},{f:.40,b:w=>[bMix(w,false)]},{f:.31,b:w=>[bAdic(w)]}],
-       [{f:1,b:w=>[bNotas(w)]}]],
-    C:[[{f:1,b:w=>[bCab(w)]}],
-       [{f:.68,b:w=>[bGating(w)]},{f:.32,b:w=>[bFeno(w),bMuestraKV(w),bAdic(w)]}],
-       [{f:1,b:w=>[bMix(w,true)]}],
-       [{f:1,b:w=>[bNotas(w)]}]],
-    D:[[{f:1,b:w=>[bCab(w)]}],[{f:1,b:w=>[bGating(w)]}],
-       [{f:1,b:w=>[bFeno(w)]}],
-       [{f:1,b:w=>[bMuestraTarjetas(w)]}],
-       [{f:.58,b:w=>[bMix(w,true)]},{f:.42,b:w=>[bAdic(w)]}],
-       [{f:1,b:w=>[bNotas(w)]}]]
-  }[layout]||[];
-
-  const filas=[];
-  L.forEach(spec=>{
-    const cs=spec.filter(c=>c.b(AU).some(Boolean));
-    if(!cs.length)return;
-    const tot=cs.reduce((s,c)=>s+c.f,0), disp=AU-GH*(cs.length-1);
-    const cols=cs.map(c=>{
-      const w=Math.round(disp*c.f/tot), bs=c.b(w).filter(Boolean);
-      return {w,bs,h:bs.reduce((s,b)=>s+b.h,0)+GV*(bs.length-1)};
-    });
-    filas.push({cols,h:Math.max(...cols.map(c=>c.h))});
-  });
-  const H=Math.round(M*2+filas.reduce((s,f)=>s+f.h,0)+GF*Math.max(0,filas.length-1));
-
-  /* ── Dibujo ── */
-  /* A 600 ppp la hoja puede superar lo que el navegador dibuja: si pasa, se baja
-     la escala justo lo necesario y se avisa (cv.limitado). */
-  const pedida=escala;
-  escala=Math.min(escala,ST_CV_LADO/Math.max(W,H),Math.sqrt(ST_CV_AREA/(W*H)));
-  const cv=document.createElement('canvas');
-  cv.limitado=escala<pedida-1e-6;
-  cv.ppp=Math.round(escala*ST_HOJA_PT/ST_HOJA_IN);
-  cv.width=Math.round(W*escala);cv.height=Math.round(H*escala);
-  const g=cv.getContext('2d');
-  g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
-  g.scale(escala,escala);
-  g.textBaseline='top';
-  g.fillStyle=P.papel;g.fillRect(0,0,W,H);
-  let y=M;
-  filas.forEach(f=>{
-    let x=M;
-    f.cols.forEach(c=>{let yy=y;c.bs.forEach(b=>{b.draw(g,x,yy);yy+=b.h+GV;});x+=c.w+GH;});
-    y+=f.h+GF;
-  });
-  cv.wPt=W;cv.hPt=H;
-  return cv;
-}
-function stRect(g,x,y,w,h,r){
-  g.beginPath();
-  if(g.roundRect)g.roundRect(x,y,w,h,r);
-  else{g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();}
-}
-function stTituloSeccion(g,txt,x,y,w){
-  const P=ST_EXP;
-  g.fillStyle=P.marca2;
-  g.font='800 14px "Plus Jakarta Sans","Segoe UI",system-ui,sans-serif';
-  g.fillText(txt,x,y+4);
-  const anchoTxt=g.measureText(txt).width;
-  g.strokeStyle=P.filete;g.lineWidth=1;
-  g.beginPath();g.moveTo(x+anchoTxt+12,y+11.5);g.lineTo(x+w,y+11.5);g.stroke();
-}
-function stPartir(g,texto,maxW){
-  const palabras=String(texto||'').replace(/\s+/g,' ').trim().split(' ');
-  if(!palabras[0])return [''];
-  const out=[];let linea='';
-  palabras.forEach(p=>{
-    const t=linea?linea+' '+p:p;
-    if(g.measureText(t).width>maxW&&linea){out.push(linea);linea=p;}
-    else linea=t;
-  });
-  if(linea)out.push(linea);
-  return out;
-}
-/* Una celda del gating: etiqueta del eje Y girada, la imagen y la del eje X. */
-function stCelda(g,p,img,x,y,w,hImg,ejeY,etiqX,num,total){
-  const P=ST_EXP;
-  const xImg=x+ejeY, wImg=w-ejeY;
-  stRect(g,xImg,y,wImg,hImg,12);
-  g.fillStyle=P.panel2;g.fill();
-  g.strokeStyle=P.filete;g.lineWidth=1;g.stroke();
-  if(img){
-    g.save();
-    stRect(g,xImg+1,y+1,wImg-2,hImg-2,11);g.clip();
-    /* La imagen se ajusta dentro sin deformarse. */
-    const f=Math.min((wImg-16)/img.naturalWidth,(hImg-16)/img.naturalHeight);
-    const iw=img.naturalWidth*f, ih=img.naturalHeight*f;
-    g.drawImage(img,xImg+(wImg-iw)/2,y+(hImg-ih)/2,iw,ih);
-    g.restore();
-  }else{
-    g.fillStyle=P.tinta3;
-    g.font='600 15px "Plus Jakarta Sans","Segoe UI",system-ui,sans-serif';
-    g.textAlign='center';
-    g.fillText('Sin imagen',xImg+wImg/2,y+hImg/2-8);
-    g.textAlign='left';
-  }
-  /* Número de paso: deja claro el orden aunque la secuencia ocupe varias filas */
-  if(num&&total>1){
-    const d=24;
-    stRect(g,xImg+9,y+9,d,d,8);
-    g.fillStyle=P.marca2;g.fill();
-    g.fillStyle='#FFFFFF';
-    g.font='800 13px "Plus Jakarta Sans","Segoe UI",system-ui,sans-serif';
-    g.textAlign='center';
-    g.fillText(String(num),xImg+9+d/2,y+9+5);
-    g.textAlign='left';
-  }
-  /* Eje Y: la misma pastilla, girada contra el borde izquierdo */
-  if((p.y||'').trim()&&ejeY){
-    g.save();
-    g.translate(x+ejeY/2,y+hImg/2);
-    g.rotate(-Math.PI/2);
-    stPastilla(g,p.y,p.yc,hImg-14);
-    g.restore();
-  }
-  /* Eje X: la misma pastilla, bajo la imagen */
-  if((p.x||'').trim()&&etiqX){
-    g.save();
-    g.translate(xImg+wImg/2,y+hImg+etiqX/2+2);
-    stPastilla(g,p.x,p.xc,wImg);
-    g.restore();
-  }
-}
-/* Pastilla de etiqueta, centrada en el origen del contexto. Formato único
-   para los dos ejes: sólo cambia el color que se le pase. */
-function stPastilla(g,texto,color,maxAncho){
-  g.font='700 14px "Plus Jakarta Sans","Segoe UI",system-ui,sans-serif';
-  const t=stRecortar(g,String(texto||'').trim(),Math.max(20,maxAncho-26));
-  if(!t)return;
-  const tw=g.measureText(t).width;
-  const alto=24, ancho=Math.min(maxAncho,tw+26);
-  stRect(g,-ancho/2,-alto/2,ancho,alto,999);
-  g.fillStyle=stTinte(color,0.16);g.fill();
-  g.strokeStyle=stTinte(color,0.42);g.lineWidth=1;g.stroke();
-  g.fillStyle=stOscurecer(color);
-  g.textAlign='center';g.textBaseline='middle';
-  g.fillText(t,0,0);
-  g.textAlign='left';g.textBaseline='top';
-}
-function stRecortar(g,txt,maxW){
-  let t=String(txt||'');
-  if(g.measureText(t).width<=maxW)return t;
-  while(t.length>1&&g.measureText(t+'…').width>maxW)t=t.slice(0,-1);
-  return t+'…';
-}
-function stHexRgb(h){const m=/^#?([0-9a-f]{6})$/i.exec(h||'');if(!m)return{r:18,g:167,b:147};const n=parseInt(m[1],16);return{r:(n>>16)&255,g:(n>>8)&255,b:n&255};}
-function stTinte(h,a){const c=stHexRgb(h);return 'rgba('+c.r+','+c.g+','+c.b+','+a+')';}
-/* Versión más oscura del color, para que el texto de la pastilla se lea. */
-function stOscurecer(h){const c=stHexRgb(h);const f=.62;return 'rgb('+Math.round(c.r*f)+','+Math.round(c.g*f)+','+Math.round(c.b*f)+')';}
-
-/* Punta de flecha dibujada en el origen, apuntando a la derecha. */
-function stFlechaFigura(g,color){
-  g.strokeStyle=color;g.fillStyle=color;g.lineWidth=2.4;g.lineCap='round';
-  g.beginPath();g.moveTo(-9,0);g.lineTo(3,0);g.stroke();
-  g.beginPath();g.moveTo(9,0);g.lineTo(1,-5.5);g.lineTo(1,5.5);g.closePath();g.fill();
-}
-/* dir: 1 hacia la derecha, -1 hacia la izquierda. */
-function stFlecha(g,cx,cy,color,dir){
-  g.save();g.translate(cx,cy);if(dir<0)g.scale(-1,1);
-  stFlechaFigura(g,color);
-  g.restore();
-}
-function stFlechaAbajo(g,cx,cy,color){
-  g.save();g.translate(cx,cy);g.rotate(Math.PI/2);
-  stFlechaFigura(g,color);
-  g.restore();
-}
-function stTabla(g,panel,x,y,w,hCab,hFila,ad){
-  const P=ST_EXP;
-  const filas=panel.length?panel:[{marker:'—',fluor:'',titer:''}];
-  /* En columna estrecha se baja un punto el cuerpo para que quepan los nombres
-     largos de fluorocromo sin recortarlos. */
-  const estrecha=w<420;
-  const fBase=estrecha?13.5:15, fCab=estrecha?11.5:13, pad=estrecha?14:20;
-  const alto=hCab+filas.length*hFila;
-  stRect(g,x,y,w,alto,14);
-  g.fillStyle=P.panel2;g.fill();
-  g.strokeStyle=P.filete;g.lineWidth=1;g.stroke();
-  /* Cabecera */
-  g.save();
-  stRect(g,x,y,w,alto,14);g.clip();
-  g.fillStyle=P.panel;g.fillRect(x,y,w,hCab);
-  g.strokeStyle=P.filete;g.beginPath();g.moveTo(x,y+hCab);g.lineTo(x+w,y+hCab);g.stroke();
-  const c1=x+pad, c2=x+w*(ad?(estrecha?0.27:0.32):0.50), c3=ad?x+w*(estrecha?0.66:0.68):x+w-pad, c4=x+w-pad;
-  g.fillStyle=P.tinta2;
-  g.font='800 '+fCab+'px "Plus Jakarta Sans","Segoe UI",system-ui,sans-serif';
-  g.fillText('MARCADOR',c1,y+11);
-  g.fillText(ad&&w<600?'FLUOR.':'FLUOROCROMO',c2,y+11);
-  g.textAlign='right';
-  g.fillText('TÍTULO',c3,y+5);g.fillText('ESTÁNDAR (µL)',c3,y+17);
-  if(ad){g.fillStyle=P.marca3;g.fillText('TÍTULO',c4,y+5);g.fillText('ADAPTADO (µL)',c4,y+17);}
-  g.textAlign='left';
-  /* Filas, con bandas alternas para seguir la línea con la vista */
-  filas.forEach((f,i)=>{
-    const fy=y+hCab+i*hFila;
-    if(i%2===1){g.fillStyle='rgba(15,40,50,.035)';g.fillRect(x,fy,w,hFila);}
-    g.font='650 '+fBase+'px "Plus Jakarta Sans","Segoe UI",system-ui,sans-serif';
-    g.fillStyle=P.tinta;
-    g.fillText(stRecortar(g,f.marker||'',c2-c1-10),c1,fy+5);
-    g.font='400 '+fBase+'px "Plus Jakarta Sans","Segoe UI",system-ui,sans-serif';
-    g.fillStyle=P.tinta2;
-    g.fillText(stRecortar(g,f.fluor||'',c3-c2-(ad?(estrecha?22:30):44)),c2,fy+5);
-    g.textAlign='right';
-    g.fillStyle=P.tinta;
-    g.font='650 '+fBase+'px "Plus Jakarta Sans","Segoe UI",system-ui,sans-serif';
-    g.fillText(f.titer||'',c3,fy+5);
-    if(ad&&ad[i]){g.fillStyle=P.marca3;g.font='800 '+fBase+'px "Plus Jakarta Sans","Segoe UI",system-ui,sans-serif';g.fillText(ad[i],c4,fy+5);}
-    g.textAlign='left';
-  });
-  g.restore();
-}
-
-/* ── PDF: el mismo lienzo del PNG, incrustado a página completa ── */
-/* El PDF incrusta el mismo dibujo a los ppp elegidos. */
-function stEscalaPdf(){return stEscalaDe(stDpi());}
-function stPdfHtml(dataUrl,anchoPx,altoPx,titulo){
-  /* La página se corta a la medida del lienzo para que no queden márgenes ni
-     recortes: el ancho se fija al de un A4 apaisado y el alto sale de la
-     proporción real de la hoja. */
-  const anchoMm=anchoPx>=altoPx?297:210;
-  const altoMm=anchoPx>=altoPx?210:297;
-  return '<!doctype html><html lang="es"><head><meta charset="utf-8"><title>'+xe(titulo)+'</title><style>'
-    +'@page{size:'+anchoMm+'mm '+altoMm+'mm;margin:0}'
-    +'html,body{margin:0;padding:0;background:#fff}'
-    +'img{display:block;width:100%;height:100%}'
-    +'</style></head><body><img src="'+dataUrl+'" alt="'+xe(titulo)+'">'
-    +'<scr'+'ipt>window.addEventListener("load",function(){setTimeout(function(){window.print();},250);});</scr'+'ipt>'
-    +'</body></html>';
+function stPdfHtml(h,titulo){
+  return '<!doctype html><html lang="es"><head><meta charset="utf-8"><title>'+xe(titulo)+'</title><style>@page{size:'+(h.w>h.h?'297mm 210mm':'210mm 297mm')+';margin:0}'+ST_CSS+'</style></head><body>'+h.cuerpo
+    +'<scr'+'ipt>window.addEventListener("load",function(){setTimeout(function(){window.print();},250);});</scr'+'ipt></body></html>';
 }
 async function stExportPdf(id){
   const e=stGet(id);if(!e)return;
-  toast('Generando PDF a '+stDpi()+' ppp…',{icon:'pdf',duration:3000});
+  toast('Generando PDF…',{icon:'pdf',duration:3000});
   try{
-    const cv=await stDibujarA4(e,stEscalaPdf());
-    if(cv.limitado)toast('La hoja es muy grande: se exportó a '+cv.ppp+' ppp (límite del navegador).',{icon:'alert',duration:6000});
-    const dataUrl=cv.toDataURL('image/png');
-    const html=stPdfHtml(dataUrl,cv.width,cv.height,stTitle(e));
+    const html=stPdfHtml(await stHoja(e),stTitle(e));
     const fname=stFileName(e,'pdf');
     if(DESKTOP&&window.desktop.exportPdf){
       const res=await window.desktop.exportPdf(fname,html);
@@ -8224,7 +7927,7 @@ function agTitulo(i){
 function agGridClick(ev,date){
   if(_agDragKey||_agRz||_agMade)return;
   const col=ev.currentTarget;
-  const y=ev.clientY-col.getBoundingClientRect().top;
+  const y=(ev.clientY-col.getBoundingClientRect().top)/ffZoom();
   let min=Math.round((y/AG_HOUR_H)*60/15)*15;
   min=Math.max(0,Math.min(23*60+45,min));
   agNew(date,agHHMM(min));
@@ -8241,7 +7944,7 @@ function agCreateStart(ev,date){
   document.addEventListener('mouseup',agCreateEnd);
 }
 function agMkRange(){
-  const top=_agMk.col.getBoundingClientRect().top,q=y=>(y-top)/AG_HOUR_H*4;
+  const top=_agMk.col.getBoundingClientRect().top,q=y=>(y-top)/ffZoom()/AG_HOUR_H*4;
   const a=Math.min(_agMk.y0,_agMk.y1),b=Math.max(_agMk.y0,_agMk.y1);
   const lo=Math.max(0,Math.min(95,Math.floor(q(a)))),hi=Math.max(lo+1,Math.min(96,Math.ceil(q(b))));
   return [lo*15,hi*15];
@@ -8293,7 +7996,7 @@ function agDropAllDay(ev,date){ev.preventDefault();agDragLeave(ev.currentTarget)
 /* Soltar en la rejilla horaria: cambia el día y la hora, al cuarto más próximo. */
 function agDropGrid(ev,date){
   ev.preventDefault();agDragLeave(ev.currentTarget);
-  const y=ev.clientY-ev.currentTarget.getBoundingClientRect().top;
+  const y=(ev.clientY-ev.currentTarget.getBoundingClientRect().top)/ffZoom();
   let min=Math.round((y/AG_HOUR_H)*60/15)*15;
   min=Math.max(0,Math.min(23*60+45,min));
   agMoverA(agDropKey(ev),date,agHHMM(min));
@@ -8347,7 +8050,7 @@ function agResizeStart(ev,key){
 }
 function agResizeMove(ev){
   if(!_agRz)return;
-  const alto=Math.max(AG_HOUR_H/4,_agRz.alto0+(ev.clientY-_agRz.y0));
+  const alto=Math.max(AG_HOUR_H/4,_agRz.alto0+(ev.clientY-_agRz.y0)/ffZoom());
   _agRz.caja.style.height=alto+'px';
 }
 function agResizeEnd(ev){
@@ -8369,7 +8072,7 @@ function agResizeEnd(ev){
 /* Pregunta si el cambio afecta sólo a esta repetición o a toda la serie. */
 function agPreguntarAlcance(accion,cb){
   window._agScopeCb=cb;
-  openModalHTML(`<div class="modal" style="width:min(430px,96vw)">
+  openModalHTML(`<div class="modal" style="width:min(430px,calc(96*var(--vw)))">
     <div class="mtit"><span class="mtit-ic">${ic('repeat',19)}</span>Evento que se repite</div>
     <p class="sub" style="margin-top:2px">¿A qué quieres ${esc(accion)}?</p>
     <div class="bfrom-list" style="margin-top:14px">
@@ -8573,7 +8276,7 @@ function agSetCal(id,campo,valor){
 /* Ventana de gestión de calendarios. Se repinta por dentro para no parpadear. */
 function agOpenCals(){
   if(document.getElementById('agCalList')){agPaintCalEditor();return;}
-  openModalHTML(`<div class="modal" style="width:min(560px,96vw)">
+  openModalHTML(`<div class="modal" style="width:min(560px,calc(96*var(--vw)))">
     <div class="mtit"><span class="mtit-ic">${ic('layers',19)}</span>Calendarios</div>
     <p class="sub" style="margin-top:2px">Hasta ${AG_MAX_CALS}. Cada evento pertenece a uno y hereda su color, salvo que le pongas uno propio.</p>
     <div class="opt-list" id="agCalList" style="margin-top:14px"></div>
@@ -8614,7 +8317,7 @@ function agEdit(key){
 }
 function agOpenEditor(e){
   const pos=(()=>{const {sin}=agDayEvents(e.date);const i=sin.findIndex(x=>x.key===agEd.key);return i<0?sin.length+1:i+1;})();
-  openModalHTML(`<div class="modal ag-editor" style="width:min(600px,96vw)">
+  openModalHTML(`<div class="modal ag-editor" style="width:min(600px,calc(96*var(--vw)))">
     <div class="mtit"><span class="mtit-ic">${ic('calendar',19)}</span>${agEd.nuevo?'Nuevo evento':'Editar evento'}</div>
     ${agEd.rec?`<div class="ag-scope" id="agScope"></div>`:''}
 
@@ -9141,7 +8844,7 @@ function agImportIcsFile(input){
   input.value='';
 }
 function agOpenSync(){
-  openModalHTML(`<div class="modal" style="width:min(560px,96vw)">
+  openModalHTML(`<div class="modal" style="width:min(560px,calc(96*var(--vw)))">
     <div class="mtit"><span class="mtit-ic">${ic('repeat',19)}</span>Importar y exportar eventos</div>
     <p class="sub" style="margin-top:2px">La agenda se guarda y se lee en formato iCalendar (.ics), el estándar que entienden Google Calendar, Outlook y Apple Calendario. Se conservan repeticiones, avisos, ubicación y eventos de varios días. Funciona sin conexión y sin dar permisos a nadie.</p>
     <div class="rp-card" style="margin-top:14px">
@@ -9566,7 +9269,7 @@ function notesAskOSPermission(){
   }catch(_){fin('default');}
 }
 function notifExplicarLocal(){
-  openModalHTML(`<div class="modal" style="width:min(540px,96vw)">
+  openModalHTML(`<div class="modal" style="width:min(540px,calc(96*var(--vw)))">
     <div class="mtit"><span class="mtit-ic">${ic('bell',19)}</span>Avisos del sistema</div>
     <p class="sub" style="margin-top:2px">Ahora mismo SmartFlow está abierto como <b>archivo local</b> (<code>file://</code>). Los navegadores no conceden avisos del sistema a ese origen, así que el permiso nunca llega a pedirse.</p>
     <div class="rp-card" style="margin-top:12px">
@@ -9610,7 +9313,7 @@ function openFeedback(){openNotes();}
 function openNotes(){
   ntEditId=null;ntQuery='';ntCatFormOpen=false;
   if(!noteCats().some(c=>c.id===ntNewCat))ntNewCat='note';
-  openModalHTML(`<div class="modal nt-modal" style="width:min(620px,96vw)">
+  openModalHTML(`<div class="modal nt-modal" style="width:min(620px,calc(96*var(--vw)))">
     <div class="mtit"><span class="mtit-ic">${ic('message',19)}</span>Notas</div>
     <p class="sub" style="margin-top:2px">Bugs, mejoras, anotaciones de experimentos y recordatorios. Se guardan en tu archivo de datos.</p>
 
@@ -9938,6 +9641,8 @@ function reportMigrate(){
   if(!Array.isArray(S.reports))S.reports=[];
   if(!S.reportPresets||typeof S.reportPresets!=='object')S.reportPresets={};
   ['header','info','celularidad','estudios','comentario'].forEach(k=>{if(!Array.isArray(S.reportPresets[k]))S.reportPresets[k]=[];});
+  S.reportPresets.frases=(Array.isArray(S.reportPresets.frases)?S.reportPresets.frases:[]).filter(f=>f&&typeof f.text==='string');
+  S.reportPresets.frases.forEach(f=>{f.id=/^\w+$/.test(f.id)?f.id:uid();});
   S.reports.forEach(r=>{
     if(!r.header||typeof r.header!=='object')r.header={};
     if(typeof r.header.logoW!=='number')r.header.logoW=95;
@@ -10179,8 +9884,9 @@ function fenoFloatToggle(){V.fenoFloat=!V.fenoFloat;FF.min=false;refreshReportEd
 /* Con la escala de la app (zoom en <html>) las medidas de pantalla van
    multiplicadas por z y los estilos no: todo se calcula en unidades de estilo. */
 function ffZoom(){return parseFloat(document.documentElement.style.zoom)||1;}
+function zRect(el){const b=el.getBoundingClientRect(),z=ffZoom();return new DOMRect(b.x/z,b.y/z,b.width/z,b.height/z);}
 function fenoFloatClamp(){
-  const p=document.getElementById('fenoFloat');if(!p||innerWidth<=640)return;
+  const p=document.getElementById('fenoFloat');if(!p||innerWidth/ffZoom()<=640)return;
   const z=ffZoom(),W=innerWidth/z,H=innerHeight/z;
   const bar=document.querySelector('.bar'),top=(bar?bar.getBoundingClientRect().bottom/z:0)+4;
   p.style.maxWidth=(W-8)+'px';p.style.maxHeight=(H-top-4)+'px';
@@ -10203,20 +9909,20 @@ function fenoFloatSync(){
     p.innerHTML=`<div class="ff-head" id="ffHead"><span class="ff-title">${ic('flask',15)} Inmunofenotipo</span><button class="sc-ibtn" id="ffMin" title="Minimizar" aria-label="Minimizar">${ic('minus',16)}</button><button class="sc-ibtn" id="ffDock" title="Acoplar de nuevo al informe" aria-label="Acoplar">${ic('x',16)}</button></div><div class="ff-body"><div id="fenoCard"></div></div>`;
     document.body.appendChild(p);
     const h=p.querySelector('#ffHead');let d=null;
-    h.addEventListener('pointerdown',e=>{if(e.target.closest('button')||innerWidth<=640)return;const b=p.getBoundingClientRect();d={dx:e.clientX-b.left,dy:e.clientY-b.top};h.setPointerCapture(e.pointerId);});
+    h.addEventListener('pointerdown',e=>{if(e.target.closest('button')||innerWidth/ffZoom()<=640)return;const b=p.getBoundingClientRect();d={dx:e.clientX-b.left,dy:e.clientY-b.top};h.setPointerCapture(e.pointerId);});
     h.addEventListener('pointermove',e=>{if(!d)return;const z=ffZoom();FF.x=(e.clientX-d.dx)/z;FF.y=(e.clientY-d.dy)/z;fenoFloatClamp();});
     h.addEventListener('pointerup',()=>{d=null;});h.addEventListener('pointercancel',()=>{d=null;});
     const mn=()=>{FF.min=!FF.min;p.classList.toggle('min',FF.min);if(!FF.min){p.style.height=FF.h?FF.h+'px':'';fenoFloatClamp();}else p.style.height='';};
     p.querySelector('#ffMin').onclick=mn;
     h.addEventListener('dblclick',e=>{if(!e.target.closest('button'))mn();});
     p.querySelector('#ffDock').onclick=fenoFloatToggle;
-    new ResizeObserver(()=>{if(!d&&!FF.min&&innerWidth>640){const z=ffZoom(),b=p.getBoundingClientRect();if(b.width>0){FF.w=b.width/z;FF.h=b.height/z;fenoFloatClamp();}}}).observe(p);
+    new ResizeObserver(()=>{if(!d&&!FF.min&&innerWidth/ffZoom()>640){const z=ffZoom(),b=p.getBoundingClientRect();if(b.width>0){FF.w=b.width/z;FF.h=b.height/z;fenoFloatClamp();}}}).observe(p);
   }
   p.classList.toggle('min',FF.min);
   const card=p.querySelector('#fenoCard');card.className='';card.innerHTML=fenoCardInner(r);
   card.querySelectorAll('textarea.auto').forEach(t=>{t.style.height='auto';t.style.height=t.scrollHeight+'px';});
   dcInit(card);p.querySelector('.ff-body').scrollTop=st;
-  if(!p.style.height&&!FF.min&&innerWidth>640)p.style.height=FF.h?FF.h+'px':'min(60vh,520px)';
+  if(!p.style.height&&!FF.min&&innerWidth/ffZoom()>640)p.style.height=FF.h?FF.h+'px':'min(calc(60*var(--vh)),520px)';
   fenoFloatClamp();
 }
 addEventListener('resize',()=>fenoFloatClamp());
@@ -10496,7 +10202,7 @@ function phReportClones(s,hidden,markers){
   markers=markers||phExportMarkers(s);
   const hide=hidden instanceof Set?hidden:new Set(hidden||[]);
   return s.populations.map(p=>{
-    const items=markers.filter(m=>!hide.has(m.id)&&phHasVal(p.values[m.id])).map(m=>m.name+phTxtLabel(p.values[m.id]));
+    const items=markers.filter(m=>!hide.has(m.id)&&phHasVal(p.values[m.id])).map(m=>m.name+phTxtLabel(p.values[m.id])+phPctTxt(p,m.id));
     return {head:p.title+phPopMeta(p)+':', body:' '+items.join(', ')+'.'};
   });
 }
@@ -10604,6 +10310,88 @@ function rtBoldHead(segs){
 }
 function wRtRuns(segs,o){o=o||{};return segs.map(sg=>wRun(sg.t,Object.assign({},o,{b:o.b||sg.b,i:o.i||sg.i,u:o.u||sg.u,sup:sg.sup})));}
 function wRich(text,o){return wRtRuns(rtSegs(text),o).join('');}
+/* ════════ INSERTAR TEXTO EN EL CAMPO ACTIVO ════════
+   Lo usan las letras griegas (en toda la app) y las frases del informe. Se
+   recuerda el último campo de texto en el que se ha escrito y su cursor. */
+let _insEl=null;
+function insOk(el){return !!(el&&el.matches&&el.matches('textarea,input:not([type]),input[type=text],input[type=search]')&&!el.readOnly&&!el.disabled&&!el.closest('.fr'));}
+document.addEventListener('focusin',e=>{if(insOk(e.target)){_insEl=e.target;frDest();}});
+function insText(el,t){
+  if(document.activeElement!==el)el.focus();
+  const v=el.value;let ok=false;
+  try{ok=document.execCommand('insertText',false,t);}catch(_){}
+  if(!ok||el.value===v){el.setRangeText(t,el.selectionStart,el.selectionEnd,'end');el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));}
+}
+const GK=['αalfa βbeta γgamma δdelta εépsilon ζdseta ηeta θtheta ιiota κkappa λlambda µmi νni ξxi οómicron πpi ρro σsigma τtau υípsilon φfi χji ψpsi ωomega','ΓGamma ΔDelta ΘTheta ΛLambda ΞXi ΠPi ΣSigma ΦFi ΨPsi ΩOmega'];
+function gkToggle(){
+  const a=document.getElementById('gk');if(a){a.remove();return;}
+  const p=document.createElement('div');p.id='gk';p.className='gk';p.setAttribute('role','dialog');p.setAttribute('aria-label','Letras griegas');
+  p.innerHTML='<div class="gk-hd"><span>Letras griegas · se insertan donde esté el cursor</span><button class="sc-ibtn" title="Cerrar (Alt+G)" aria-label="Cerrar" onclick="gkToggle()">'+ic('x',15)+'</button></div>'
+    +GK.map(g=>'<div class="gk-g">'+g.split(' ').map(x=>'<button title="'+x.slice(1)+'" aria-label="'+x.slice(1)+'" onclick="gkPut(this.textContent)">'+x[0]+'</button>').join('')+'</div>').join('');
+  p.addEventListener('mousedown',e=>e.preventDefault()); /* el campo no pierde el foco */
+  document.body.appendChild(p);
+}
+function gkPut(c){
+  if(!_insEl||!_insEl.isConnected){toast('Haz clic primero en el campo donde quieras escribir',{icon:'info'});return;}
+  insText(_insEl,c);
+}
+document.addEventListener('keydown',e=>{
+  if(e.altKey&&!e.ctrlKey&&!e.metaKey&&e.code==='KeyG'){e.preventDefault();gkToggle();}
+  else if(e.key==='Escape'&&document.getElementById('gk')){e.preventDefault();e.stopPropagation();gkToggle();}
+},true);
+
+/* ════════ INFORMES · FRASES PREDETERMINADAS ════════
+   S.reportPresets.frases = [{id,text}]: viajan con los datos, las copias y la
+   nube como el resto de presets del informe. */
+let _frEdit=null,_frQ='';
+function frList(){return S.reportPresets.frases;}
+function frTarget(){return (_insEl&&_insEl.isConnected&&_insEl.closest('.rp-card,#fenoCard'))?_insEl:null;}
+function frDestTxt(){
+  const el=frTarget();if(!el)return 'Haz clic en el campo del informe donde quieras insertar la frase.';
+  const f=el.closest('.mfld'),l=f&&f.querySelector('.mlbl'),s=el.closest('.section'),t=s&&s.querySelector('h2');
+  return 'Se insertará en: '+((l||t)?(l||t).textContent.trim():'Inmunofenotipo');
+}
+function frDest(){const d=document.getElementById('frDest');if(d)d.textContent=frDestTxt();}
+function frHtml(){
+  return '<div class="fr-row"><input class="minp" type="search" placeholder="Buscar frase…" aria-label="Buscar frase" value="'+esc(_frQ)+'" oninput="_frQ=this.value;frDraw()">'
+    +'<label class="btn btn-g sm" title="Archivo de texto con una frase por línea">'+ic('upload',14)+' Importar archivo<input type="file" accept=".txt,.csv,text/plain" style="display:none" onchange="frImport(this)"></label></div>'
+    +'<div class="fr-dest" id="frDest">'+esc(frDestTxt())+'</div><div id="frItems" style="display:flex;flex-direction:column;gap:6px">'+frItems()+'</div>'
+    +'<div class="fr-row"><textarea class="minp" id="frNew" rows="2" aria-label="Frases nuevas" placeholder="Escribe o pega frases, una por línea. P. ej.: Considerar el diagnóstico de leucemia de linfocitos grandes granulares T…"></textarea><button class="btn btn-p sm" onclick="frAddNew()">'+ic('plus',14)+' Añadir</button></div>';
+}
+function frItems(){
+  const q=_frQ.trim().toLowerCase(),l=frList().filter(f=>!q||f.text.toLowerCase().includes(q));
+  if(!l.length)return '<div class="dl-empty">'+(q?'Ninguna frase coincide.':'Aún no hay frases. Añádelas abajo o importa un archivo de texto.')+'</div>';
+  return l.map(f=>_frEdit===f.id
+    ?'<div class="fr-it"><textarea class="fr-tx" id="frEd" rows="3" aria-label="Editar frase">'+esc(f.text)+'</textarea><button class="sc-ibtn" title="Guardar" aria-label="Guardar" onclick="frSave(\''+f.id+'\')">'+ic('check',15)+'</button><button class="sc-ibtn" title="Cancelar" aria-label="Cancelar" onclick="_frEdit=null;frDraw()">'+ic('x',15)+'</button></div>'
+    :'<div class="fr-it"><button class="fr-tx" title="Insertar en el campo" onmousedown="event.preventDefault()" onclick="frPut(\''+f.id+'\')">'+esc(f.text)+'</button><button class="sc-ibtn" title="Editar" aria-label="Editar" onclick="_frEdit=\''+f.id+'\';frDraw()">'+ic('edit',15)+'</button><button class="sc-ibtn" title="Eliminar" aria-label="Eliminar" onclick="frDel(\''+f.id+'\')">'+ic('trash',15)+'</button></div>').join('');
+}
+function frDraw(){const el=document.getElementById('frItems');if(el)el.innerHTML=frItems();}
+function frToggle(){V.frOpen=!V.frOpen;const p=document.getElementById('frPanel');if(!p)return;p.hidden=!V.frOpen;p.innerHTML=V.frOpen?frHtml():'';document.getElementById('frBtn').setAttribute('aria-expanded',V.frOpen);}
+function frPut(id){
+  const f=frList().find(x=>x.id===id),el=frTarget();if(!f)return;
+  if(!el){toast('Haz clic primero en el campo del informe donde quieras insertar la frase',{icon:'info'});return;}
+  const a=el.value.slice(0,el.selectionStart);
+  insText(el,(a&&!/\s$/.test(a)?' ':'')+(el.tagName==='INPUT'?f.text.replace(/\s*\n\s*/g,' '):f.text));
+}
+function frAdd(txt){
+  const l=frList(),ya=new Set(l.map(f=>f.text));let n=0;
+  nmu(txt).split(/\r?\n/).forEach(x=>{const t=x.trim();if(t&&!ya.has(t)){ya.add(t);l.push({id:uid(),text:t});n++;}});
+  if(n){save();frDraw();}
+  toast(n?(n===1?'1 frase añadida':n+' frases añadidas'):'No hay frases nuevas que añadir',{icon:n?'circle-check':'info'});
+}
+function frAddNew(){const t=document.getElementById('frNew');frAdd(t.value);t.value='';}
+async function frImport(input){
+  const f=input.files&&input.files[0];input.value='';if(!f)return;
+  const b=await f.arrayBuffer();let t;
+  try{t=new TextDecoder('utf-8',{fatal:true}).decode(b);}catch(_){t=new TextDecoder('windows-1252').decode(b);} /* Bloc de notas antiguo */
+  frAdd(t);
+}
+function frSave(id){const f=frList().find(x=>x.id===id),t=nmu(document.getElementById('frEd').value).trim();if(f&&t)f.text=t;_frEdit=null;save();frDraw();}
+function frDel(id){
+  const l=frList(),i=l.findIndex(x=>x.id===id);if(i<0)return;
+  const [f]=l.splice(i,1);save();frDraw();
+  toast('Frase eliminada',{icon:'trash',actionLabel:'Deshacer',onAction:()=>{frList().splice(i,0,f);save();frDraw();}});
+}
 let _rtLast=null;
 function rtEligible(el){return !!(el&&el.matches&&el.matches('input[data-rt],textarea[data-rt]'));}
 document.addEventListener('focusin',e=>{if(rtEligible(e.target))_rtLast=e.target;});
@@ -10636,7 +10424,8 @@ function rtBarHtml(){
   const b=(tag,label,title,extra)=>'<button type="button" class="rt-btn" data-rt-tag="'+tag+'" title="'+title+'" aria-label="'+title+'" onmousedown="event.preventDefault()" onclick="rtApply(\''+tag+'\')"'+(extra||'')+'>'+label+'</button>';
   return '<div class="rt-bar" role="toolbar" aria-label="Formato del texto"><span class="rt-lbl">Formato</span>'
     +b('b','<b>N</b>','Negrita (Ctrl+B)')+b('i','<i>K</i>','Cursiva (Ctrl+I)')+b('u','<u>S</u>','Subrayado (Ctrl+U)')+b('sup','x<sup>2</sup>','Superíndice (Ctrl+Mayús+=)')
-    +'<span class="rt-hint">Selecciona texto en cualquier campo del informe y pulsa un botón. Se guarda como &lt;b&gt;, &lt;i&gt;, &lt;u&gt; o &lt;sup&gt; y se aplica en Word y PDF.</span></div>';
+    +'<button type="button" class="btn btn-g sm" id="frBtn" aria-expanded="'+!!V.frOpen+'" onmousedown="event.preventDefault()" onclick="frToggle()">'+ic('message',14)+' Frases</button>'
+    +'<span class="rt-hint">Selecciona texto en cualquier campo del informe y pulsa un botón. Se guarda como &lt;b&gt;, &lt;i&gt;, &lt;u&gt; o &lt;sup&gt; y se aplica en Word y PDF.</span><div class="fr" id="frPanel"'+(V.frOpen?'>'+frHtml():' hidden>')+'</div></div>';
 }
 
 /* ════════ INFORMES — VISTAS ════════ */
@@ -11219,7 +11008,7 @@ function bkPeso(n){return n<1024?n+' B':n<1048576?(n/1024).toFixed(0)+' KB':(n/1
 
 async function openBackups(){
   if(GUEST){toast('En modo invitado no se hacen copias de seguridad. Exporta tus datos para conservarlos.',{icon:'info',duration:7000});return;}
-  openModalHTML(`<div class="modal" style="width:min(640px,96vw)">
+  openModalHTML(`<div class="modal" style="width:min(640px,calc(96*var(--vw)))">
     <div class="mtit"><span class="mtit-ic">${ic('history',19)}</span>Copias de seguridad</div>
     <p class="sub" style="margin-top:2px">Instantáneas automáticas guardadas en este equipo. Restaurar reemplaza los datos actuales; antes de hacerlo se guarda una copia del estado presente, así que siempre se puede volver atrás.</p>
     <div class="bk-info" id="bkInfo"></div>
@@ -11403,10 +11192,10 @@ function openShortcuts(){
     ['Guardar en archivo',['Ctrl','S']],['Nuevo (según contexto)',['N']],
     ['Cambiar tema',['T']],['Aumentar zoom',['Ctrl','+']],
     ['Reducir zoom',['Ctrl','−']],['Restablecer zoom',['Ctrl','0']],
-    ['Pegar evento en la Agenda',['Ctrl','V']],
+    ['Pegar evento en la Agenda',['Ctrl','V']],['Letras griegas',['Alt','G']],
     ['Esta ayuda',['?']],['Cerrar / cancelar',['Esc']]
   ];
-  openModalHTML(`<div class="modal" style="width:min(620px,96vw)">
+  openModalHTML(`<div class="modal" style="width:min(620px,calc(96*var(--vw)))">
     <div class="mtit"><span class="mtit-ic">${ic('info',19)}</span>Atajos de teclado</div>
     <div class="ks-grid">${rows.map(r=>`<div class="ks-row"><span>${r[0]}</span><span class="ks-keys">${r[1].map(k=>`<kbd>${k}</kbd>`).join('')}</span></div>`).join('')}</div>
     <div class="mact"><button class="btn btn-g sm" onclick="closeModal()">Cerrar</button></div>
@@ -11528,7 +11317,7 @@ function phPrintMatrix(sid){
   const body=pops.length?pops.map(p=>{
     const meta=phPopMeta(p).trim();
     const id=(p.ident||'').trim();
-    return `<tr><td class="pop"><b>${esc(p.title)}</b>${id?`<span class="meta">[${esc(id)}]</span>`:''}${meta?`<span class="meta">${esc(meta.replace(/^\(|\)$/g,''))}</span>`:''}</td>${markers.map(m=>{const o=S.ph.options.find(x=>x.id===p.values[m.id]);return `<td${o?` style="background:${o.color};color:${textColor(o.color)}"`:''}>${o?esc(o.label):'·'}</td>`;}).join('')}</tr>`;
+    return `<tr><td class="pop"><b>${esc(p.title)}</b>${id?`<span class="meta">[${esc(id)}]</span>`:''}${meta?`<span class="meta">${esc(meta.replace(/^\(|\)$/g,''))}</span>`:''}</td>${markers.map(m=>{const o=S.ph.options.find(x=>x.id===p.values[m.id]);return `<td${o?` style="background:${o.color};color:${textColor(o.color)}"`:''}>${o?esc(o.label)+(phPct(p,m.id)?'<br>'+esc(phPct(p,m.id))+'%':''):'·'}</td>`;}).join('')}</tr>`;
   }).join(''):`<tr><td class="pop" colspan="${markers.length+1}">Sin poblaciones.</td></tr>`;
   const leyenda=S.ph.options.map(o=>`<span class="lg"><i style="background:${o.color}"></i>${esc(o.label)}</span>`).join('');
   const css=`@page{size:A4 ${land?'landscape':'portrait'};margin:11mm}
