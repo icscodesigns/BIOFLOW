@@ -904,19 +904,32 @@ body.compact .section{margin-bottom:20px}
 body.compact .dsc-ic{width:33px;height:33px}
 body.compact .dsc-v{font-size:22px}
 
-/* Tarjetas de proyecto / fenotipo / informe */
-.home-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(268px,1fr));gap:14px;min-width:0}
-.pcard{padding:16px;cursor:pointer;min-width:0;display:flex;flex-direction:column;position:relative}
-.pcard-hd{display:flex;align-items:center;gap:9px;margin-bottom:13px;min-width:0}
-.pcard-dot{width:11px;height:11px;border-radius:4px;flex-shrink:0}
-.pcard-name{font-size:15px;font-weight:650;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.016em}
-.pcard-body{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;flex:1 1 auto}
-.pcard-stats{display:flex;flex-direction:column;gap:6px;min-width:0}
-.pcard-stats span{font-size:12.5px;color:var(--tx2);display:flex;align-items:center;gap:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pcard-stats .ic{color:var(--ac);flex-shrink:0}
-.pcard-stats b{color:var(--tx);font-weight:650;font-variant-numeric:tabular-nums}
-.pcard-foot{margin-top:12px;padding-top:9px;border-top:1px solid var(--bd);font-size:11.5px;color:var(--tx2);font-weight:550;display:flex;align-items:center;gap:5px;flex-shrink:0}
-.pcard-foot .ic{color:var(--tx3)}
+/* Panel estándar de Proyectos, Fenotipos, Informes y Estrategias (gCard): icono,
+   título, tres datos y pie, centrados. gEqual reserva para cada elemento el
+   mismo hueco en todos los paneles, el del texto más alto, así nada se recorta. */
+.home-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,252px),1fr));gap:14px;min-width:0}
+.pcard{--k:var(--ac);container-type:inline-size;padding:16px;cursor:pointer;min-width:0;display:flex;flex-direction:column;align-items:center;gap:12px;position:relative;text-align:center}
+.pcard>*{flex:none;min-width:0}
+.pc-ic{width:52px;height:52px;border-radius:15px;display:grid;place-items:center;color:color-mix(in srgb,var(--k) 80%,var(--tx));background:color-mix(in srgb,var(--k) 14%,transparent)}
+.pc-ttl{width:100%;height:var(--ttl-h,auto);display:grid;align-items:center}
+.pc-ttl h3{min-width:0;font-size:15px;font-weight:650;line-height:1.3;letter-spacing:-.012em;overflow-wrap:anywhere;text-wrap:balance}
+.pc-ttl h3.long{font-size:13px;letter-spacing:0}
+.pc-stats{width:100%;height:var(--stats-h,auto);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:12px 0;border:solid var(--bd);border-width:1px 0}
+.pc-stats div{min-width:0;padding:0 4px;overflow-wrap:anywhere}
+.pc-stats div+div{border-left:1px solid var(--bd)}
+.pc-stats b{display:block;font-size:17px;font-weight:680;line-height:1.25;font-variant-numeric:tabular-nums}
+.pc-stats span{display:block;font-size:11px;line-height:1.4;color:var(--tx2)}
+.pc-foot{width:100%;height:var(--foot-h,auto);display:flex;flex-wrap:wrap;align-items:center;align-content:center;justify-content:center;gap:2px 10px;font-size:11.5px;font-weight:550;color:var(--tx2)}
+.pc-foot span{display:inline-flex;align-items:center;gap:5px;min-width:0;overflow-wrap:anywhere}
+.pc-foot .ic{flex-shrink:0}
+.pc-foot .bad{color:var(--dg);font-weight:650}
+.pc-acts{position:absolute;top:8px;right:8px;display:flex;border-radius:var(--r-s);opacity:0;transition:opacity .14s var(--ease)}
+.pcard:hover .pc-acts,.pcard:focus-within .pc-acts{opacity:1}
+@media(hover:none){.pc-acts{opacity:1}}
+@container (max-width:190px){
+  .pc-stats{grid-template-columns:minmax(0,1fr);gap:6px}
+  .pc-stats div+div{border-left:0}
+}
 body.compact .home-grid{gap:10px}
 
 .scards{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px;min-width:0}
@@ -1280,15 +1293,6 @@ body.flowc .fbranch-col,body.flowc .fbnode,body.flowc .fadd-branch{width:126px}
 
 /* ════════ ESTRATEGIAS DE GATING ════════ */
 .st-acts{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-
-/* Tarjeta del listado, con miniatura de la primera captura */
-.st-card-thumb{
-  height:118px;margin:0 0 12px;border-radius:var(--r-s);overflow:hidden;
-  background:var(--sf2);border:1px solid var(--bd);
-  display:flex;align-items:center;justify-content:center;
-}
-.st-card-thumb img{width:100%;height:100%;object-fit:cover;object-position:top left}
-.st-card-empty{color:var(--tx3)}
 
 /* Zona de pegado: es la vía principal, así que manda visualmente */
 .st-drop{
@@ -1873,18 +1877,6 @@ h1.title.ag-anim-r,h1.title.ag-anim-l,h1.title.ag-anim-f{animation-duration:.2s}
 .mtx-sort .ms-item{display:inline-flex;align-items:center;gap:6px;font-weight:550}
 .mtx-sort .ms-hint{color:var(--tx3);font-weight:500;font-size:11.5px}
 
-/* Tarjetas de fenotipo */
-.ph-area .scards{grid-template-columns:repeat(auto-fill,minmax(272px,1fr));gap:14px}
-.ph-area .scard{padding:0;display:flex;flex-direction:column;gap:0;overflow:hidden;position:relative;min-height:0}
-.ph-area .ph-card .phc-top{display:flex;align-items:center;gap:10px;padding:14px 15px 8px;min-width:0}
-.ph-area .ph-card .phc-avatar{width:30px;height:30px;border-radius:8px;flex-shrink:0;display:flex;align-items:center;justify-content:center;color:#fff;background:linear-gradient(160deg,var(--violet),#5B3FD1);box-shadow:0 1px 3px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.25)}
-.ph-area .ph-card .phc-avatar .ic{width:16px;height:16px}
-.ph-area .ph-card h3{flex:1;min-width:0;font-size:14.5px;font-weight:650;line-height:1.3;overflow-wrap:anywhere;letter-spacing:-.016em}
-.ph-area .ph-card .desc{padding:0 15px;font-size:12.5px;color:var(--tx2);line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.ph-area .ph-card .meta{padding:10px 15px 0;display:flex;gap:5px;flex-wrap:wrap;flex:1 1 auto;align-content:flex-start}
-.ph-area .ph-card .phc-foot{margin-top:12px;padding:9px 15px;border-top:1px solid var(--bd);font-size:11.5px;color:var(--tx2);font-weight:550;display:flex;align-items:center;gap:5px;background:var(--sf-hi);flex-shrink:0}
-.ph-area .ph-card .phc-foot .ic{color:var(--tx3)}
-.ph-area .ph-card .ic-x{width:26px;height:26px}
 .ph-area .chip-diff{background:var(--diff-bg);border-color:var(--diff-bd);color:var(--diff-tx)}
 .ph-area .chip-diff .ic{color:var(--diff-tx)}
 .ph-area .chip-ac{background:var(--acl);border-color:var(--dn-bd);color:var(--act)}
@@ -4085,7 +4077,7 @@ function ic(n,s,cls){s=s||20;cls=cls?' '+cls:'';return `<svg class="ic${cls}" wi
 /* Versión de la app: el único sitio donde vive. Formato X.Y.Z: cada commit
    sube Z en 1; Y y Z van de 0 a 10, y al pasar de 10 vuelven a 0 y suben la
    cifra de su izquierda (3.2.10 → 3.3.0; 3.10.10 → 4.0.0). */
-const APP_VERSION='4.0.8';
+const APP_VERSION='4.0.9';
 const SK='bioflow_merged1';
 /* Las imágenes (S.assets, la mayor parte del peso: logos y capturas de los
    informes) se guardan en su propia clave. Así cada guardado escribe sólo el
@@ -4482,10 +4474,36 @@ function renderMain(){
   else if(V.area==='reports')renderReports(c);
   else if(V.area==='config')renderConfig(c);
   else{ if(V.page==='proj')renderProj(c); else if(V.page==='all')renderAllSamples(c); else renderHome(c); }
+  gInit(c);
   /* En la misma pantalla se conserva la posición: antes saltaba al principio. */
   c.scrollTop=quietIfSame(c)?top:0;updateBarShadow();renderAgendaRail();fenoFloatSync();
 }
 function goHome(){V.area='projects';S.area='projects';V.page='home';V.pid=null;V.sid=null;V.filter='all';V.sort='recent';V.q='';S.lastPid=null;save();closeDrawer();if(isMobile()&&!S.sideOff){S.sideOff=true;applySide();}renderAll();}
+
+/* ════════ PANELES DE LAS REJILLAS ════════ */
+/* o: {open,k,icon,title,stats:[[valor,nombre]×3],foot,dup,del}. open, dup y del son
+   llamadas en texto; foot es HTML ya escapado. */
+function gCard(o){
+  const act=(fn,t,i,c)=>`<button class="ic-x${c}" title="${t}" aria-label="${t}: ${esc(o.title)}" onclick="event.stopPropagation();${fn}">${ic(i,16)}</button>`;
+  return `<div class="pcard" style="--k:${esc(o.k)}" onclick="${o.open}">
+    <span class="pc-ic">${ic(o.icon,26)}</span>
+    <div class="pc-ttl"><h3${o.title.length>44?' class="long"':''}>${esc(o.title)}</h3></div>
+    <div class="pc-stats">${o.stats.map(x=>`<div><b>${esc(x[0])}</b><span>${x[1]}</span></div>`).join('')}</div>
+    <div class="pc-foot">${o.foot}</div>
+    <div class="pc-acts">${act(o.dup,'Duplicar','copy',' ic-dup')}${act(o.del,'Eliminar','trash','')}</div>
+  </div>`;
+}
+function gDate(iso){return `<span>${ic('clock',13)} ${fmtDay(iso)}</span>`;}
+/* El mínimo del título (tres líneas) mantiene el hueco igual de una pestaña a otra. */
+function gEqual(g){
+  const v=[['.pc-ttl','--ttl-h',51],['.pc-stats','--stats-h',0],['.pc-foot','--foot-h',18]];
+  v.forEach(x=>g.style.removeProperty(x[1]));
+  const h=v.map(x=>Math.max(x[2],...[...g.querySelectorAll(x[0])].map(e=>e.offsetHeight+1)));
+  v.forEach((x,i)=>g.style.setProperty(x[1],h[i]+'px'));
+}
+/* Sólo se vuelve a medir si cambia el ancho (ventana, panel lateral o escala). */
+var _gRO=new ResizeObserver(es=>es.forEach(e=>{const g=e.target,w=e.contentRect.width;if(!g.isConnected){_gRO.unobserve(g);return;}if(w&&Math.abs(w-(g._w||0))>.5){g._w=w;gEqual(g);}}));
+function gInit(c){const g=c.querySelector('.home-grid');if(g){gEqual(g);_gRO.observe(g);}}
 
 /* ════════ HOME ════════ */
 function renderHome(c){
@@ -4508,17 +4526,9 @@ function renderHome(c){
     const tot=totalSt(p),sm=p.samples||[];
     const comp=sm.filter(s=>tot>0&&progress(s,p)===tot).length;
     const avg=sm.length?Math.round(sm.reduce((a,s)=>a+(tot>0?progress(s,p)/tot:0),0)/sm.length*100):0;
-    return`<div class="pcard" onclick="openProj('${p.id}')">
-      <div class="pcard-hd"><span class="pcard-dot" style="background:${p.color}"></span><span class="pcard-name">${esc(p.name)}</span></div>
-      <div class="pcard-body">
-        <div class="pcard-stats">
-          <span>${ic('tube',17)}<b>${sm.length}</b> muestras</span>
-          <span>${ic('branch',17)}<b>${p.steps.length}</b> etapas</span>
-          <span>${ic('circle-check',17)}<b>${comp}</b> completas</span>
-        </div>
-        ${ring(avg,80,8)}
-      </div>
-    </div>`;
+    return gCard({open:`openProj('${p.id}')`,k:p.color||'var(--ac)',icon:'tube',title:p.name||'Sin título',
+      stats:[[sm.length,'muestras'],[p.steps.length,'etapas'],[comp,'completas']],
+      foot:`<span>${ic('circle-check',13)} ${avg}% de avance</span>`,dup:`dupProj('${p.id}')`,del:`delProj('${p.id}')`});
   }).join('');
 
   c.innerHTML=`<div class="wrap">
@@ -5885,22 +5895,14 @@ function phViewHome(){
   if(!S.ph.samples.length){
     body=`<div class="empty"><div class="empty-ic">${ic('layers',38)}</div><h3>Aún no hay fenotipos</h3><p>Crea un fenotipo para empezar a anotar poblaciones y marcadores.</p><button class="btn btn-p" onclick="phCreateSample()">${ic('plus',16)} Nuevo fenotipo</button></div>`;
   }else{
-    body=`<div class="scards">${S.ph.samples.map(s=>{
+    body=`<div class="home-grid">${S.ph.samples.map(s=>{
       const nMk=s.markers.length,nPop=s.populations.length;
       const cls=phClassifySample(s);const nDiff=s.markers.filter(m=>cls[m.id]==='diff').length;
       const r=resolveLink(s.link);
-      const linkChip=s.link?(r.missing?`<span class="chip chip-dg">${ic('alert',13)} vínculo roto</span>`:`<span class="chip chip-ac">${ic('tube',13)} ${esc(r.sample.code)}</span>`):'';
-      return `<div class="scard ph-card" onclick="phOpenSample('${s.id}')">
-        <div class="phc-top"><span class="phc-avatar">${ic('flask',19)}</span><h3>${esc(s.title||'Sin título')}</h3><button class="ic-x ic-dup" title="Duplicar fenotipo" onclick="event.stopPropagation();phDuplicateSample('${s.id}')">${ic('copy',16)}</button><button class="ic-x" title="Eliminar" onclick="event.stopPropagation();phDeleteSample('${s.id}')">${ic('trash',16)}</button></div>
-        ${(s.desc||'').trim()?`<div class="desc">${esc(s.desc)}</div>`:''}
-        <div class="meta">
-          <span class="chip">${ic('tag',13)} ${nMk} marcadores</span>
-          <span class="chip">${ic('layers',13)} ${nPop} poblaciones</span>
-          ${nDiff?`<span class="chip chip-diff">${ic('arrow-up-down',13)} ${nDiff} distinguen</span>`:''}
-          ${linkChip}
-        </div>
-        <div class="phc-foot">${ic('clock',12)} ${fmtDay(s.createdAt)}</div>
-      </div>`;}).join('')}</div>`;
+      const link=!s.link?'':r.missing?`<span class="bad">${ic('alert',13)} Vínculo roto</span>`:`<span>${ic('tube',13)} ${esc(r.sample.code)}</span>`;
+      return gCard({open:`phOpenSample('${s.id}')`,k:'var(--violet)',icon:'flask',title:s.title||'Sin título',
+        stats:[[nMk,'marcadores'],[nPop,'poblaciones'],[nDiff,'distinguen']],
+        foot:gDate(s.createdAt)+link,dup:`phDuplicateSample('${s.id}')`,del:`phDeleteSample('${s.id}')`});}).join('')}</div>`;
   }
   const nS=S.ph.samples.length;let totPop=0;S.ph.samples.forEach(s=>{totPop+=s.populations.length;});
   const subtitle=nS?`<p class="sub">${nS} fenotipo(s) · ${totPop} poblaciones</p>`:'';
@@ -7281,20 +7283,9 @@ function stViewHome(){
     return `<div class="page-head"><div><div class="eyebrow">Estrategias</div><h1 class="title">Estrategias de gating</h1></div></div>
       <div class="empty"><div class="empty-ic">${ic('target',38)}</div><h3>Aún no hay estrategias</h3><p>Una estrategia reúne la secuencia de capturas del gating, la información de la muestra, el fenotipo de la población y el marcaje con sus volúmenes calculados. Se exporta en PNG o PDF.</p><button class="btn btn-p" onclick="stNew()">${ic('plus',16)} Nueva estrategia</button></div>`;
   }
-  const tarjetas=lista.map(e=>{
-    const n=e.steps.length,m=e.panel.length;
-    const port=e.steps.find(p=>p.img);
-    return `<div class="pcard st-card" onclick="stOpen('${e.id}')">
-      <div class="pcard-hd"><span class="pcard-dot" style="background:${esc(e.steps[0]?e.steps[0].xc:'#12A793')}"></span><span class="pcard-name">${esc(stTitle(e))}</span></div>
-      ${port?`<div class="st-card-thumb"><img src="${esc(imgSrc(port.img))}" alt="" loading="lazy"></div>`:'<div class="st-card-thumb st-card-empty">'+ic('image',24)+'</div>'}
-      <div class="pcard-body"><div class="pcard-stats">
-        <span>${ic('image',17)}<b>${n}</b> captura(s)</span>
-        <span>${ic('sheet',17)}<b>${m}</b> anticuerpo(s)</span>
-        ${e.pct?`<span>${ic('target',17)}<b>${esc(e.pct)}</b>%</span>`:''}
-      </div></div>
-      <div class="pcard-foot">${ic('clock',12)} ${fmtDay(e.createdAt)}</div>
-    </div>`;
-  }).join('');
+  const tarjetas=lista.map(e=>gCard({open:`stOpen('${e.id}')`,k:'#D58A1E',icon:'target',title:stTitle(e),
+    stats:[[e.steps.length,'capturas'],[e.panel.length,'anticuerpos'],[e.pct||'–','% población']],
+    foot:gDate(e.createdAt),dup:`stDuplicate('${e.id}')`,del:`stDelete('${e.id}')`})).join('');
   return `<div class="page-head"><div><div class="eyebrow">Estrategias</div><h1 class="title">Estrategias de gating</h1><p class="sub">${lista.length} estrategia(s)</p></div><button class="btn btn-p" onclick="stNew()">${ic('plus',16)} Nueva estrategia</button></div>
     <div class="home-grid">${tarjetas}</div>`;
 }
@@ -10641,7 +10632,9 @@ function renderReports(c){
     V.rpage='home';
   }
   const body=S.reports.length
-    ? `<div class="home-grid">${S.reports.map(r=>`<div class="pcard" onclick="rOpen('${r.id}')"><div class="pcard-hd"><span class="pcard-dot" style="background:var(--violet)"></span><span class="pcard-name">${esc(r.name||'Sin título')}</span></div><div class="pcard-body"><div class="pcard-stats"><span>${ic('list-check',17)}<b>${r.celRows.length}</b> filas</span><span>${ic('layers',17)}<b>${r.estudios.length}</b> estudios</span><span>${ic('flask',17)}${r.fenoId&&phSample(r.fenoId)?'fenotipo ✓':'sin fenotipo'}</span></div></div><div class="pcard-foot">${ic('clock',12)} ${fmtDay(r.createdAt)}</div></div>`).join('')}</div>`
+    ? `<div class="home-grid">${S.reports.map(r=>gCard({open:`rOpen('${r.id}')`,k:'#2F6BD8',icon:'report',title:r.name||'Sin título',
+        stats:[[r.celRows.length,'filas'],[r.estudios.length,'estudios'],[r.fenoId&&phSample(r.fenoId)?'Sí':'No','fenotipo']],
+        foot:gDate(r.createdAt),dup:`dupReport('${r.id}')`,del:`rDelete('${r.id}')`})).join('')}</div>`
     : `<div class="empty"><div class="empty-ic">${ic('report',40)}</div><h3>Aún no hay informes</h3><p>Crea un informe para generarlo en Word o PDF.</p><button class="btn btn-p" onclick="rNew()">${ic('plus',16)} Nuevo informe</button></div>`;
   c.innerHTML=`<div class="wrap"><div class="hero"><div><div class="eyebrow">Informes</div><h1 class="title">Informes</h1><p class="sub">Genera informes de resultados en Word (.docx) y PDF.</p></div><button class="btn btn-p" onclick="rNew()">${ic('plus',16)} Nuevo informe</button></div>${body}</div>`;
 }

@@ -1,7 +1,7 @@
 {
   "name": "bioflow",
   "productName": "SmartFlow",
-  "version": "4.0.8",
+  "version": "4.0.9",
   "description": "SmartFlow — seguimiento de muestras de laboratorio y caracterización de fenotipos celulares (app de escritorio instalable)",
   "main": "main.js",
   "author": "icscodesings",
@@ -18,7 +18,7 @@
     "prepare": "git config core.hooksPath .githooks || exit 0",
     "dist": "npm run version:sync && electron-builder --win nsis --publish never",
     "release": "npm run version:sync && electron-builder --win nsis --publish always",
-    "test": "npm run check:secrets && npm run test:rules && npm run test:e2e && npm run test:flashes && npm run test:guest && npm run test:flashes-app && npm run test:config && npm run test:features && npm run test:celularidad",
+    "test": "npm run check:secrets && npm run test:rules && npm run test:e2e && npm run test:flashes && npm run test:guest && npm run test:flashes-app && npm run test:config && npm run test:features && npm run test:celularidad && npm run test:paneles",
     "test:rules": "firebase emulators:exec --only firestore,auth --project demo-bioflow \"node --test tests/rules/*.test.mjs\"",
     "test:e2e": "firebase emulators:exec --only firestore,auth --project demo-bioflow \"node tests/e2e/run.mjs\"",
     "test:flashes": "firebase emulators:exec --only firestore,auth --project demo-bioflow \"node tests/e2e/flashes.mjs\"",
@@ -28,6 +28,7 @@
     "test:config": "node tests/e2e/config.mjs",
     "test:features": "node tests/e2e/features.mjs",
     "test:celularidad": "node tests/e2e/celularidad.mjs",
+    "test:paneles": "node tests/e2e/paneles.mjs",
     "test:regression": "node tests/e2e/regression.mjs"
   },
   "dependencies": {
