@@ -48,6 +48,8 @@ jobs:
         run: npm run test:config
       - name: Escala, fenotipos, frases y estrategias
         run: npm run test:features
+      - name: Celularidad desde .cyt y editor de informes
+        run: npm run test:celularidad
       - name: App de escritorio (Electron)
         run: xvfb-run -a npm run test:electron
       - uses: actions/upload-artifact@v4

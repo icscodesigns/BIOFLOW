@@ -2251,8 +2251,69 @@ body.dnd-active,body.dnd-active *{cursor:grabbing!important;user-select:none;-we
 .rp-feno-line{position:relative;padding-right:30px}
 .rp-feno-line>.sc-ibtn{position:absolute;right:0;top:3px}
 .rp-feno-reset{flex-shrink:0}
+/* El desplegable nativo ocupa el icono entero, invisible: se abre al pulsarlo. */
+.rp-feno-lk{position:relative;display:flex;align-items:center;justify-content:center;height:22px;border-radius:var(--r-xs);color:var(--tx3)}
+.rp-feno-lk:hover{background:var(--sf3)}
+.rp-feno-lk.on{color:var(--act)}
+.rp-feno-lk.off{color:var(--amber-tx)}
+.rp-feno-lk:focus-within{box-shadow:0 0 0 2px var(--ac)}
+.rp-feno-lk select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:13px}
 .rp-clear{color:var(--tx2)}
 .rp-clear:hover{color:var(--dg);background:var(--dg-bg)}
+
+/* Editor del informe: una tarjeta por apartado, con las acciones secundarias en segundo plano */
+.rp-top{position:sticky;top:0;z-index:20;display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;margin:-10px 0 16px;padding:8px 12px;background:var(--sf);border:1px solid var(--bd);border-radius:var(--r-m);box-shadow:var(--shadow-card);min-width:0}
+.rp-top .t-edit{flex:1 1 170px;min-width:0;font-size:16px}
+.rp-slash{color:var(--tx3)}
+/* Sin caja propia: sus botones (y lo que despliegue, a todo el ancho) se colocan en la barra del informe. */
+.rp-top .rt-bar{display:contents}
+.rp-top .fr{order:9;flex:1 0 100%}
+.rp-top .rt-btn{background:none;border-color:transparent;min-width:30px}
+.btn.rp-act{background:none;border-color:transparent;color:var(--tx2)}
+.btn.rp-act:hover,.btn.rp-act[aria-expanded=true]{background:var(--sf3);color:var(--tx)}
+.btn.rp-cfm{display:none;color:var(--violet)}
+body:has(.rp-unconf) .btn.rp-cfm{display:inline-flex}
+.rp-sec{padding:16px 18px;margin-bottom:16px}
+.rp-sec.over{outline:2px dashed var(--ac);outline-offset:-2px}
+.rp-sec>.sec-hd{gap:6px 10px}
+.rp-sec>.sec-hd h2{font-size:17px;flex:1 1 auto}
+.rp-acts{display:flex;align-items:center;flex-wrap:wrap;gap:4px;min-width:0}
+.rp-ed .rp-grid{gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.rp-ed .rp-grid>.mfld{margin:0}
+.rp-ed .rp-logo{padding:9px}
+.rp-paste{margin-bottom:14px;padding:12px;background:var(--sf2);border-radius:var(--r-s)}
+.rp-celtit{display:flex;align-items:center;flex-wrap:wrap;gap:2px 8px;margin-bottom:6px;font-size:12.5px;color:var(--tx2)}
+.rp-celtit .t-edit{flex:1 1 200px;min-width:0;font-size:13.5px;font-weight:600;letter-spacing:0}
+.rp-ed .rp-table{font-size:13.5px}
+.rp-ed .rp-table th{font-size:12.5px;text-transform:none;letter-spacing:0;font-weight:600;color:var(--tx2)}
+.rp-ed .rp-cell{font-size:13.5px}
+.rp-ed .rp-table tbody tr:last-child td{border-bottom-color:transparent}
+#celTable th:first-child{width:46%}
+#celTable th:not(:first-child),#celTable .rp-cell:not([data-f=poblacion]){text-align:right;font-variant-numeric:tabular-nums}
+.rp-ed .rp-table td:first-child>.rp-cell{field-sizing:content;min-width:100%}
+#celTable .rp-cell[data-f=poblacion]{flex:1 0 auto;width:auto;field-sizing:content}
+#celTable tr.lk td{background:var(--acl)}
+/* El nivel se lee por la sangría y la negrita; el distintivo solo lo guarda. */
+#celTable .lvl-chip{display:none}
+#celTable .lvl-0+.rp-cell{font-weight:650}
+.rp-ed .rp-rowacts{text-align:right;width:1%}
+.rp-ed .cel-verify.cv-ok.collapsed{background:none;border-color:transparent;box-shadow:none;padding:4px 8px;margin-top:8px}
+.rp-ed .cv-title{text-transform:none;letter-spacing:0;font-size:12.5px}
+.rp-fbar{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.rp-fbar .sel{flex:0 1 340px;min-width:0}
+.rp-fopts{margin-bottom:12px;padding:12px;background:var(--sf2);border-radius:var(--r-s)}
+#fenoCard .rp-feno{background:none;border:0;padding:0;max-height:none;overflow:visible}
+#fenoCard .rp-feno-ta,#fenoCard .rp-feno-cm{background:none;border-style:solid}
+#fenoCard .rp-feno-ta{font-size:13.5px}
+#fenoCard .rp-feno-ta:not(:hover):not(:focus):not(.rp-unconf),#fenoCard .rp-feno-cm:not(:hover):not(:focus):not(.rp-unconf){border-color:transparent}
+.rp-sec .mfld:last-child{margin-bottom:0}
+/* Con ratón, mover, anidar y borrar aparecen al pasar por la fila o al llegar con el teclado. */
+@media(hover:hover){
+  .rp-ed .rp-rowacts .sc-ibtn,#fenoCard .rp-feno-mv .sc-ibtn{opacity:0}
+  .rp-ed tr:is(:hover,:focus-within) .rp-rowacts .sc-ibtn:not([disabled]),#fenoCard .rp-feno-line:is(:hover,:focus-within) .rp-feno-mv .sc-ibtn:not([disabled]){opacity:1}
+}
+@media(max-height:560px){.rp-top{position:static}}
+@media(max-width:640px){.rp-top .t-edit{flex-basis:calc(100% - 96px)}}
 
 /* Inmunofenotipo flotante: panel a demanda que se arrastra y redimensiona sin perder el sitio en el informe */
 .feno-stub{display:flex;align-items:center;gap:10px;flex-wrap:wrap;color:var(--tx2);font-size:12.5px}
@@ -2565,6 +2626,18 @@ html.sin-anim .av-pop::before{display:none}
 .cy-drop.over{border-color:var(--ac);background:var(--acl)}
 .cy-drop-ic{width:64px;height:64px;border-radius:18px;background:var(--acl);color:var(--act);display:flex;align-items:center;justify-content:center;margin-bottom:6px}
 .cy-drop h3{font-size:17px;color:var(--tx)}
+.cel-drop{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:4px 10px;padding:16px;margin-bottom:14px;border-radius:var(--r-l);font-size:13px}
+.cel-drop b{color:var(--tx);font-weight:600}
+.cel-drop .ic{color:var(--act)}
+.modal.cel-cyt{width:820px;display:flex;flex-direction:column}
+.cel-cyt>*{flex-shrink:0}
+.cel-cyt .cy-tree-wrap{flex:0 1 auto;max-height:none;min-height:140px;border:1px solid var(--bd);border-radius:var(--r-s);margin-top:10px}
+.cel-cyt .cy-cell{padding-top:3px;padding-bottom:3px}
+.cel-cyt .cy-nm{flex:1;min-width:0}
+.cel-cyt textarea{display:block;width:100%;field-sizing:content;resize:none;overflow:hidden;padding:1px 6px;margin-left:-6px;border:1px solid transparent;border-radius:6px;background:none;color:inherit;font:inherit;overflow-wrap:anywhere}
+.cel-cyt textarea:hover{border-color:var(--bd2)}
+.cel-cyt textarea:focus{outline:none;border-color:var(--ac);background:var(--sf);box-shadow:0 0 0 3px var(--foc)}
+.cel-cyt .cy-nm small:not([hidden]){display:block;color:var(--tx3);font-size:11.5px}
 .cy-fine{font-size:12.5px;color:var(--tx3);margin-top:10px;max-width:420px}
 
 /* ficha del archivo */
@@ -3006,6 +3079,43 @@ async function unzipWanted(buf,want){
   }
 }
 
+/* Árbol de poblaciones, eventos/µL y población de referencia guardados en el .cyt. */
+function readPopTree(z,n){
+  const pr=z["data.pr"];
+  let rootEl=null, epulFile=null, refId=null;
+  if(z["data.prmx"]){
+    const doc=new DOMParser().parseFromString(decodeText(z["data.prmx"]),"application/xml");
+    rootEl=doc.getElementsByTagName("rootPopulation")[0]||null;
+    const ep=doc.getElementsByTagName("eventsPerMicroliter")[0]; if(ep) epulFile=parseFloat(ep.textContent);
+    const rp=doc.getElementsByTagName("referencePopulation")[0]; if(rp) refId=parseInt(rp.textContent);
+  }
+  if(!rootEl){
+    const tail=pr.subarray(6+4*n); const k=latin1(tail).indexOf("<?xml");
+    if(k>=0){ const doc=new DOMParser().parseFromString(decodeText(tail.subarray(k)),"application/xml"); const ro=doc.getElementsByTagName("resultOptions")[0]; rootEl=ro?childEl(ro,"population"):null; }
+  }
+  if(!rootEl) throw new Error("No se encontró el árbol de poblaciones.");
+  const root=parsePopEl(rootEl,null,0);
+  return {root,epulFile,refId};
+}
+/* Recuento de cada población para la celularidad de los informes. No hace falta
+   data.fcs: basta la asignación de eventos. Cuentan todos los eventos asignados,
+   también los eliminados (NaN), que es lo que da el mismo resultado que Infinicyt. */
+async function readCel(file){
+  try{
+    busy(true,"Leyendo "+file.name,"Leyendo poblaciones…"); await tick();
+    const buf=new Uint8Array(await file.arrayBuffer());
+    if(!(buf[0]===0x50 && buf[1]===0x4B)) throw new Error("No parece un archivo .cyt (no es un contenedor ZIP).");
+    const z=await unzipWanted(buf,new Set(["data.pr","data.prmx"])), pr=z["data.pr"];
+    if(!pr||pr.length<6) throw new Error("El archivo no contiene data.pr (asignación de eventos).");
+    const dv=new DataView(pr.buffer,pr.byteOffset,pr.byteLength), n=dv.getUint32(2,false);
+    if(pr.length<6+4*n) throw new Error("La asignación de eventos está incompleta.");
+    const {root,epulFile,refId}=readPopTree(z,n), byId=new Map(), own=new Map();
+    for(let i=0;i<n;i++){ const id=dv.getInt32(6+4*i,false); own.set(id,(own.get(id)||0)+1); }
+    (function agg(nd){ byId.set(nd.id,nd); nd.n=own.get(nd.id)||0; for(const c of nd.children){ agg(c); nd.n+=c.n; } })(root);
+    return {file:file.name, root, byId, epul:Number.isFinite(epulFile)?epulFile:null, ref:byId.get(refId)||null};
+  }finally{ busy(false); }
+}
+
 /* ---------- carga del .cyt ---------- */
 async function loadCyt(file){
   try{
@@ -3029,19 +3139,7 @@ async function loadCyt(file){
     const pop=new Int32Array(n);
     for(let i=0;i<n;i++){ pop[i]=dv.getInt32(6+4*i,false); if((i&32767)===0) await yieldSoon(); }
 
-    let rootEl=null, epulFile=null, refId=null;
-    if(z["data.prmx"]){
-      const doc=new DOMParser().parseFromString(decodeText(z["data.prmx"]),"application/xml");
-      rootEl=doc.getElementsByTagName("rootPopulation")[0]||null;
-      const ep=doc.getElementsByTagName("eventsPerMicroliter")[0]; if(ep) epulFile=parseFloat(ep.textContent);
-      const rp=doc.getElementsByTagName("referencePopulation")[0]; if(rp) refId=parseInt(rp.textContent);
-    }
-    if(!rootEl){
-      const tail=pr.subarray(6+4*n); const k=latin1(tail).indexOf("<?xml");
-      if(k>=0){ const doc=new DOMParser().parseFromString(decodeText(tail.subarray(k)),"application/xml"); const ro=doc.getElementsByTagName("resultOptions")[0]; rootEl=ro?childEl(ro,"population"):null; }
-    }
-    if(!rootEl) throw new Error("No se encontró el árbol de poblaciones.");
-    const root=parsePopEl(rootEl,null,0);
+    const {root,epulFile,refId}=readPopTree(z,n);
 
     // eventos eliminados (todos los valores NaN)
     const P=fcs.P, F=fcs.F, nan=new Uint8Array(n); let nanCount=0;
@@ -3892,7 +3990,7 @@ function sideInfo(){
 }
 
 window.renderCyt=renderCyt;
-window.CY={openFile:()=>fileInput().click(), sideInfo, loaded:()=>!!Y.root};
+window.CY={readCel, openFile:()=>fileInput().click(), sideInfo, loaded:()=>!!Y.root};
 })();
 </script>
 <script src="report-assets.js"></script>
@@ -3936,6 +4034,7 @@ const ICONS={
   'progress':'<circle cx="12" cy="12" r="9"/><path d="M12 12 V3 A9 9 0 0 1 21 12 Z" fill="currentColor" stroke="none"/>',
   'clock':'<circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 16 14"/>',
   'activity':'<path d="M3 12h4l3-8 4 16 3-8h4"/>',
+  'more':'<circle cx="5" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="19" cy="12" r="1.4" fill="currentColor"/>',
   'chevron-right':'<polyline points="9 6 15 12 9 18"/>',
   'x':'<line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/>',
   'arrow-left':'<line x1="20" y1="12" x2="4" y2="12"/><polyline points="10 6 4 12 10 18"/>',
@@ -3986,7 +4085,7 @@ function ic(n,s,cls){s=s||20;cls=cls?' '+cls:'';return `<svg class="ic${cls}" wi
 /* Versión de la app: el único sitio donde vive. Formato X.Y.Z: cada commit
    sube Z en 1; Y y Z van de 0 a 10, y al pasar de 10 vuelven a 0 y suben la
    cifra de su izquierda (3.2.10 → 3.3.0; 3.10.10 → 4.0.0). */
-const APP_VERSION='4.0.7';
+const APP_VERSION='4.0.8';
 const SK='bioflow_merged1';
 /* Las imágenes (S.assets, la mayor parte del peso: logos y capturas de los
    informes) se guardan en su propia clave. Así cada guardado escribe sólo el
@@ -4851,7 +4950,7 @@ function download(name,content,mime){const blob=new Blob([content],{type:mime||'
 /* Preferencias que viajan con el archivo de datos: al importar la copia en otro
    equipo se recupera la app tal y como estaba (tema, escala, densidad, sistema
    de relleno de celda, modo de pegado…), no sólo el contenido. */
-const SETTING_KEYS=['theme','lastLightTheme','lastDarkTheme','scale','wide','compact','flowCompact','sideOff','showLoader','loaderStyle','syncReminder','celPasteMode','agView','agShowDue','stScale','stDpi'];
+const SETTING_KEYS=['theme','lastLightTheme','lastDarkTheme','scale','wide','compact','flowCompact','sideOff','showLoader','loaderStyle','syncReminder','celPasteMode','celNames','agView','agShowDue','stScale','stDpi'];
 function settingsPayload(){
   const o={};
   SETTING_KEYS.forEach(k=>{if(S[k]!==undefined)o[k]=S[k];});
@@ -9634,7 +9733,7 @@ function newReportObj(){
     id:uid(), name:'Informe', nameManual:false, createdAt:new Date().toISOString(),
     header:{ logo:assetRef(window.REPORT_LOGO_DEFAULT||''), logo2:'', logoW:95, logoW2:45, servicio:'SERVICIO DE CITOMETRÍA', localizacion:'Edificio I+D+i. C/ Espejo nº 2\n37007 Salamanca', web:'http://www.usal.es/citometria' },
     info:{ titulo:'Informe de resultados', nInforme:'', fechaEmision:'', solicitante:'', fechaSolicitud:'', cif:'', nEstudio:'', idPaciente:'', fechaToma:'', tipoMuestra:'' },
-    celTitle:'CELULARIDAD', celRows:[], estudios:[], fenoId:'', fenoEdits:{}, fenoExtra:[], fenoHidden:[], fenoComments:{}, fenoSort:'custom', fenoMarkSort:'view', fenoOrder:[], comentario:'', conclusion:'', cfm:{comentario:'',conclusion:'',feno:{},extra:[],cm:{}}
+    celTitle:'CELULARIDAD', celRows:[], estudios:[], fenoId:'', fenoEdits:{}, fenoLinks:{}, fenoExtra:[], fenoHidden:[], fenoComments:{}, fenoSort:'custom', fenoMarkSort:'view', fenoOrder:[], comentario:'', conclusion:'', cfm:{comentario:'',conclusion:'',feno:{},extra:[],cm:{}}
   };
 }
 function reportMigrate(){
@@ -9657,6 +9756,7 @@ function reportMigrate(){
     if(typeof r.fenoId!=='string')r.fenoId='';
     if(!r.fenoEdits||typeof r.fenoEdits!=='object')r.fenoEdits={};
     if(!Array.isArray(r.fenoExtra))r.fenoExtra=[];
+    if(!r.fenoLinks||typeof r.fenoLinks!=='object')r.fenoLinks={};
     if(!Array.isArray(r.fenoHidden))r.fenoHidden=[];
     if(!r.fenoComments||typeof r.fenoComments!=='object')r.fenoComments={};
     if(typeof r.createdAt!=='string')r.createdAt=new Date().toISOString();
@@ -9830,7 +9930,7 @@ function rFenoOrderedPops(r,fs){
    La usan el editor y las dos exportaciones para que el orden sea siempre el mismo. */
 function rFenoLines(r,fs){
   if(!fs)return [];
-  const clones=phReportClones(fs,new Set(r.fenoHidden||[]),rFenoMarkers(r,fs));
+  const clones=phReportClones(rFenoLinked(r,fs),new Set(r.fenoHidden||[]),rFenoMarkers(r,fs));
   const byId={};fs.populations.forEach((p,i)=>{byId[p.id]=clones[i];});
   return rFenoOrderedPops(r,fs).map(p=>{
     const c=byId[p.id]||{head:'',body:''};
@@ -9839,6 +9939,32 @@ function rFenoLines(r,fs){
     const cm=((r.fenoComments||{})[p.id]||'').trim();
     return {p:p,auto:auto,val:(ov!==undefined)?ov:auto,edited:ov!==undefined,comment:cm};
   });
+}
+/* Vínculo de una población del inmunofenotipo con una fila de celularidad: su línea toma de ella el % y las
+   células/µL. Se busca por id y, si la tabla se ha vuelto a cargar, por el nombre de la población. */
+function rFenoLinkedRow(r,popId){
+  const l=(r.fenoLinks||{})[popId];if(!l)return null;
+  const key=n=>String(n||'').trim().toLowerCase(),name=key(l.name);
+  return r.celRows.find(x=>x.id&&x.id===l.id)||(name&&r.celRows.find(x=>key(x.poblacion)===name))||null;
+}
+function rCelLinked(r){const fs=r.fenoId?phSample(r.fenoId):null;return new Set(fs?fs.populations.map(p=>rFenoLinkedRow(r,p.id)):[]);}
+function rFenoLinked(r,fs){
+  if(!r||!fs||!r.fenoLinks)return fs;
+  return Object.assign({},fs,{populations:fs.populations.map(p=>{const w=rFenoLinkedRow(r,p.id);return w?Object.assign({},p,{freq:String(w.freq||'').replace(/%/g,'').trim(),count:w.cel}):p;})});
+}
+function rFenoLink(popId,rowId){
+  const r=rGet();if(!r)return;const row=r.celRows.find(x=>x.id===rowId);
+  if(row)r.fenoLinks[popId]={id:row.id,name:row.poblacion};else delete r.fenoLinks[popId];
+  save();refreshFenoCard();
+  const on=rCelLinked(r);document.querySelectorAll('#celTable tbody tr').forEach((tr,i)=>tr.classList.toggle('lk',on.has(r.celRows[i])));
+  const s=document.querySelector('.rp-feno-line[data-pop="'+popId+'"] select');if(s)s.focus({preventScroll:true});
+}
+function rFenoLinkHtml(r,p,edited){
+  if(!r.celRows.length)return '';
+  const row=rFenoLinkedRow(r,p.id);
+  const name=x=>esc(String(x.poblacion||'(sin nombre)').replace(/<\/?(b|i|u|sup)>/gi,''));
+  const tip=!row?'Vincular con una población de celularidad':'Vinculada a '+name(row)+(edited?': la línea está editada a mano, restáurala para que muestre sus valores':': toma de ella el % y las células/µL');
+  return `<div class="rp-feno-lk${row?(edited?' off':' on'):''}" title="${tip}">${ic('link',15)}<select aria-label="Población de celularidad vinculada a ${esc(p.title)}" aria-description="${tip}" onchange="rFenoLink('${p.id}',this.value)"><option value="">Sin vincular a celularidad</option>${r.celRows.map(x=>`<option value="${x.id}"${x===row?' selected':''}>${'\u00a0\u00a0'.repeat(x.level||0)}${name(x)}</option>`).join('')}</select></div>`;
 }
 /* Texto exportado de una población: su información y, justo a continuación, el
    comentario que se le haya escrito en el informe. */
@@ -9863,7 +9989,7 @@ function rFenoMove(popId,dir){
   ids.splice(j,0,ids.splice(i,1)[0]);
   r.fenoOrder=ids;r.fenoSort='custom';save();refreshFenoCard();
 }
-function phCloneAuto(s,popId,hidden,r){if(!s)return '';const idx=s.populations.findIndex(p=>p.id===popId);if(idx<0)return '';const c=phReportClones(s,hidden,rFenoMarkers(r||rGet(),s))[idx];return c.head+c.body;}
+function phCloneAuto(s,popId,hidden,r){if(!s)return '';const idx=s.populations.findIndex(p=>p.id===popId);if(idx<0)return '';const c=phReportClones(rFenoLinked(r||rGet(),s),hidden,rFenoMarkers(r||rGet(),s))[idx];return c.head+c.body;}
 function rSetFenoEdit(popId,value,el){const r=rGet();if(!r)return;const s=phSample(r.fenoId);const auto=phCloneAuto(s,popId,rHiddenSet());if(!r.fenoEdits)r.fenoEdits={};const v=nmu(value);const edited=(v||'').trim()!==(auto||'').trim();if(!edited)delete r.fenoEdits[popId];else r.fenoEdits[popId]=v;save();
   const unconf=rFenoUnconf(r,popId,edited?v:auto);
   if(el){el.classList.toggle('rp-unconf',unconf);dcPaint(el);const line=el.closest('.rp-feno-line');if(line){let btn=line.querySelector('.rp-feno-reset');if(edited&&!btn){line.insertAdjacentHTML('beforeend',`<button class="sc-ibtn rp-feno-reset" title="Restaurar original" onclick="rFenoReset('${popId}')">${ic('rotate',15)}</button>`);}else if(!edited&&btn){btn.remove();}}}else refreshFenoCard();}
@@ -9872,7 +9998,7 @@ function rFenoAdd(){const r=rGet();if(!r)return;if(!Array.isArray(r.fenoExtra))r
 function rFenoExtraSet(i,v,el){const r=rGet();if(r&&r.fenoExtra&&i<r.fenoExtra.length){r.fenoExtra[i]=nmu(v);save();if(el){const cfm=(r.cfm&&r.cfm.extra&&r.cfm.extra[i])||'';el.classList.toggle('rp-unconf',r.fenoExtra[i]!==cfm);dcPaint(el);}}}
 function rFenoExtraDel(i){const r=rGet();if(!r||!r.fenoExtra)return;r.fenoExtra.splice(i,1);save();refreshFenoCard();}
 function rFenoToggleMarker(mid){const r=rGet();if(!r)return;if(!Array.isArray(r.fenoHidden))r.fenoHidden=[];const i=r.fenoHidden.indexOf(mid);if(i>=0)r.fenoHidden.splice(i,1);else r.fenoHidden.push(mid);save();refreshFenoCard();}
-function refreshFenoCard(){const el=document.getElementById('fenoCard');const r=rGet();if(!el||!r){refreshReportEditor();return;}el.innerHTML=fenoCardInner(r);el.querySelectorAll('textarea.auto').forEach(t=>{t.style.height='auto';t.style.height=t.scrollHeight+'px';});dcInit(el);}
+function refreshFenoCard(){const el=document.getElementById('fenoCard');const r=rGet();if(!el||!r){refreshReportEditor();return;}const sc=el.querySelector('.rp-feno'),top=sc?sc.scrollTop:0;el.innerHTML=fenoCardInner(r);el.querySelectorAll('textarea.auto').forEach(t=>{t.style.height='auto';t.style.height=t.scrollHeight+'px';});dcInit(el);el.querySelector('.rp-feno').scrollTo({top,behavior:'instant'});}
 
 /* ════════ INFORME · INMUNOFENOTIPO FLOTANTE ════════
    El mismo contenido (#fenoCard) vive en la sección o en un panel fijo sobre la
@@ -9935,23 +10061,23 @@ function fenoCardInner(r){
   else{
     const hidden=new Set(r.fenoHidden||[]);
     const markers=rFenoMarkers(r,fs);
-    markerChips=`<div class="mlbl" style="margin-top:8px">${ic('tag',13)} Marcadores a mostrar <span style="font-weight:500;color:var(--tx3)">· pulsa para ocultar/mostrar</span></div><div class="rp-mk-toggles">`+markers.map(m=>`<button class="rp-mk-tog${hidden.has(m.id)?' off':''}" onclick="rFenoToggleMarker('${m.id}')" title="${hidden.has(m.id)?'Mostrar':'Ocultar'} ${esc(m.name)}">${esc(m.name)}</button>`).join('')+`</div>`;
+    markerChips=`<div class="mlbl">${ic('tag',13)} Marcadores a mostrar <span style="font-weight:500;color:var(--tx3)">· pulsa para ocultar/mostrar</span></div><div class="rp-mk-toggles">`+markers.map(m=>`<button class="rp-mk-tog${hidden.has(m.id)?' off':''}" onclick="rFenoToggleMarker('${m.id}')" title="${hidden.has(m.id)?'Mostrar':'Ocultar'} ${esc(m.name)}">${esc(m.name)}</button>`).join('')+`</div>`;
     const cfmE=(r.cfm&&r.cfm.extra)||[];
-    const lines=rFenoLines(r,fs);
+    const lines=rFenoLines(r,fs);r.celRows.forEach(x=>{if(!x.id)x.id=uid();});
     fenoBlock=lines.map((ln,idx)=>{
       const p=ln.p,val=ln.val,edited=ln.edited;const unconf=rFenoUnconf(r,p.id,val);
       const mv=`<button class="sc-ibtn" title="Subir" ${idx===0?'disabled':''} onclick="rFenoMove('${p.id}',-1)">${ic('arrow-up',15)}</button><button class="sc-ibtn" title="Bajar" ${idx===lines.length-1?'disabled':''} onclick="rFenoMove('${p.id}',1)">${ic('arrow-down',15)}</button>`;
-      return `<div class="rp-feno-line" data-pop="${p.id}"><div class="rp-feno-mv">${mv}</div><div class="rp-feno-body"><div class="dc-wrap"><div class="dc-back" aria-hidden="true"></div><textarea data-rt class="rp-feno-ta auto dc-ta${unconf?' rp-unconf':''}" data-dc="feno:${p.id}" rows="2" oninput="dcPaint(this)" onscroll="dcOnScroll(this)" onchange="rSetFenoEdit('${p.id}',this.value,this)">${esc(val)}</textarea></div><div class="dc-wrap"><div class="dc-back" aria-hidden="true"></div><textarea class="rp-feno-cm auto dc-ta${((r.fenoComments||{})[p.id]||'')!==(((r.cfm&&r.cfm.cm)||{})[p.id]||'')?' rp-unconf':''}" data-rt data-dc="cm:${p.id}" rows="1" placeholder="Comentario de esta población (se añade a continuación en el documento)…" oninput="dcPaint(this)" onscroll="dcOnScroll(this)" onkeydown="if(event.key==='Enter'){event.preventDefault();}" onchange="rSetFenoComment('${p.id}',this.value,this)">${esc(ln.comment||'')}</textarea></div></div>${edited?`<button class="sc-ibtn rp-feno-reset" title="Restaurar original" onclick="rFenoReset('${p.id}')">${ic('rotate',15)}</button>`:''}</div>`;
+      return `<div class="rp-feno-line" data-pop="${p.id}"><div class="rp-feno-mv">${rFenoLinkHtml(r,p,edited)}${mv}</div><div class="rp-feno-body"><div class="dc-wrap"><div class="dc-back" aria-hidden="true"></div><textarea data-rt class="rp-feno-ta auto dc-ta${unconf?' rp-unconf':''}" data-dc="feno:${p.id}" rows="1" oninput="dcPaint(this)" onscroll="dcOnScroll(this)" onchange="rSetFenoEdit('${p.id}',this.value,this)">${esc(val)}</textarea></div><div class="dc-wrap"><div class="dc-back" aria-hidden="true"></div><textarea class="rp-feno-cm auto dc-ta${((r.fenoComments||{})[p.id]||'')!==(((r.cfm&&r.cfm.cm)||{})[p.id]||'')?' rp-unconf':''}" data-rt data-dc="cm:${p.id}" rows="1" title="Comentario de esta población: se añade a continuación en el documento" placeholder="Añadir comentario…" oninput="dcPaint(this)" onscroll="dcOnScroll(this)" onkeydown="if(event.key==='Enter'){event.preventDefault();}" onchange="rSetFenoComment('${p.id}',this.value,this)">${esc(ln.comment||'')}</textarea></div></div>${edited?`<button class="sc-ibtn rp-feno-reset" title="Restaurar original" onclick="rFenoReset('${p.id}')">${ic('rotate',15)}</button>`:''}</div>`;
     }).join('');
     (r.fenoExtra||[]).forEach((t,i)=>{const unconf=(t||'')!==((cfmE[i])||'');fenoBlock+=`<div class="rp-feno-line"><div class="rp-feno-mv"></div><div class="dc-wrap"><div class="dc-back" aria-hidden="true"></div><textarea data-rt class="rp-feno-ta auto dc-ta${unconf?' rp-unconf':''}" data-dc="extra:${i}" rows="2" oninput="dcPaint(this)" onscroll="dcOnScroll(this)" onchange="rFenoExtraSet(${i},this.value,this)" placeholder="Línea añadida…">${esc(t)}</textarea></div><button class="sc-ibtn" title="Eliminar línea" onclick="rFenoExtraDel(${i})">${ic('trash',15)}</button></div>`;});
   }
   const sortMode=r.fenoSort||'custom';
   const sortSel=fs&&fs.populations.length?`<div class="mfld"><label class="mlbl">Orden de las poblaciones</label><select class="sel" style="width:100%" onchange="rSetFenoSort(this.value)"><option value="custom"${sortMode==='custom'?' selected':''}>Personalizado</option><option value="alpha"${sortMode==='alpha'?' selected':''}>Alfanumérico</option><option value="created"${sortMode==='created'?' selected':''}>Creación</option></select></div><div class="mfld"><label class="mlbl">Orden de los marcadores</label><select class="sel" style="width:100%" title="Las líneas editadas a mano no cambian" onchange="rSetFenoMarkSort(this.value)"><option value="view"${r.fenoMarkSort!=='alpha'?' selected':''}>Como en el fenotipo</option><option value="alpha"${r.fenoMarkSort==='alpha'?' selected':''}>Alfabético</option></select></div>`:'';
-  return `<div class="rp-grid"><div class="mfld"><label class="mlbl">Fenotipo (módulo Fenotipos)</label><select class="sel" style="width:100%" onchange="rSetFeno(this.value)">${fenoOpts}</select></div>${sortSel}</div>
-    ${markerChips}
-    <label class="mlbl" style="margin-top:8px">Contenido (editable) · lo modificado/añadido se muestra en violeta; ese color no se exporta</label>
+  const off=(r.fenoHidden||[]).length;
+  return `<div class="rp-fbar"><select class="sel" aria-label="Fenotipo (módulo Fenotipos)" onchange="rSetFeno(this.value)">${fenoOpts}</select>${sortSel?`<button class="btn rp-act sm" aria-expanded="${!!V.fenoOpts}" onclick="V.fenoOpts=!V.fenoOpts;refreshFenoCard()">${ic('tag',15)} Marcadores y orden${off?` · ${off} ${off===1?'oculto':'ocultos'}`:''}</button>`:''}</div>
+    ${V.fenoOpts&&sortSel?`<div class="rp-fopts"><div class="rp-grid">${sortSel}</div>${markerChips}</div>`:''}
     <div class="rp-feno">${fenoBlock}</div>
-    ${fs?`<div style="margin-top:10px"><button class="btn btn-g sm" onclick="rFenoAdd()">${ic('plus',14)} Añadir línea</button></div>`:''}`;
+    ${fs?`<div style="margin-top:6px"><button class="btn rp-act sm" onclick="rFenoAdd()">${ic('plus',14)} Añadir línea</button></div>`:''}`;
 }
 
 /* celularidad */
@@ -10057,11 +10183,97 @@ function rCelPaste(){
   const mode=celPasteMode();
   const {rows,refs}=celParseRows(txt,mode);
   if(!rows.length){toast('No se reconocieron filas. Pega desde Excel (columnas separadas por tabulador).',{icon:'alert'});return;}
-  r.celRows=rows;save();refreshReportEditor();
+  r.celRows=rows;V.celPaste=false;save();refreshReportEditor();
   toast(rows.length+' filas cargadas ('+(refs?'con referencias':'sin referencias')+(mode==='auto'?', detectado automáticamente':'')+')',{icon:'sheet'});
 }
+/* ── Celularidad desde un .cyt de Infinicyt ── */
+let CELCYT=null;
+/* Nombre de la población en el informe: el que haya puesto el usuario (S.celNames, por nombre de Infinicyt),
+   la traducción o, si no hay, el de Infinicyt. */
+const CEL_NAMES={'lymphocytes':'Linfocitos','t-cells':'Células T','b-cells':'Células B','nk cells':'Células NK','eosinophils':'Eosinófilos','neutrophils':'Neutrófilos','basophils':'Basófilos','monocytes (mo)':'Monocitos','monocytes':'Monocitos','abnormal/expanded':'Células totales aberrantes/expandidas'};
+function celCytName(n){const own=(S.celNames||{})[n];return typeof own==='string'&&own?own:celCytDefName(n);}
+function celCytDefName(n){
+  n=n.replace(/\s+/g,' ').trim();
+  return CEL_NAMES[n.toLowerCase()]||n
+    .replace(/^Abnormal\/Expanded (T|B|NK) cells/i,'Células $1 aberrantes/expandidas')
+    .replace(/^Abnormal\/Expanded (?=CD|TCR)/i,'Clon ').replace(/^Clon CD4- ?CD8\+/,'Clon CD8+').replace(/^Clon CD4\+ ?CD8-/,'Clon CD4+')
+    .replace(/^(T|B|NK)[- ]Cells_ ?/i,'Células $1 ');
+}
+function rCelPick(){const i=document.createElement('input');i.type='file';i.accept='.cyt';i.onchange=()=>{if(i.files[0])rCelCyt(i.files[0]);};i.click();}
+async function rCelCyt(file){
+  const r=rGet();if(!r)return;
+  if(!/\.cyt$/i.test(file.name)){toast('Eso no es un archivo .cyt de Infinicyt.',{icon:'alert'});return;}
+  let d;
+  try{d=await CY.readCel(file);}
+  catch(err){console.error(err);toast('No se pudo leer el archivo: '+err.message,{icon:'alert',duration:9000});return;}
+  /* Rama principal: la población de referencia del .cyt; si no hay, «Nucleated cells» o la rama con más eventos. */
+  const kids=d.root.children.filter(x=>x.n>0).sort((a,b)=>b.n-a.n);
+  const main=d.ref&&d.ref.n?d.ref:kids.find(x=>/nucleated|nucleada/i.test(x.name))||kids[0];
+  if(!main){toast('El archivo no tiene eventos asignados a poblaciones.',{icon:'alert'});return;}
+  if(!d.ref)d.ref=main;
+  CELCYT=Object.assign(d,{rid:r.id,hide:true,branches:[...new Set([main,...kids])]});
+  celCytBranch(main.id);
+}
+/* «Normal» sólo agrupa: de entrada no se marca, para que sus poblaciones queden como generales. */
+function celCytBranch(id){const d=CELCYT;d.main=d.byId.get(+id);d.sel=new Set();celCytWalk((nd,dep)=>{if(dep&&nd.n&&!/^normal$/i.test(nd.name))d.sel.add(nd.id);});celCytRender();}
+function celCytWalk(fn){(function w(nd,dep){fn(nd,dep);nd.children.forEach(c=>w(c,dep+1));})(CELCYT.main,0);}
+function celCytVals(nd){const d=CELCYT,f=n=>isFinite(n)?n.toFixed(2).replace('.',','):'';return {freq:f(nd.n/d.main.n*100),cel:d.epul==null?'':f(nd.n/d.ref.n*d.epul)};}
+function celCytRender(){
+  const d=CELCYT;let html='';
+  celCytWalk((nd,dep)=>{
+    if(d.hide&&!nd.n&&!d.sel.has(nd.id))return;
+    const v=celCytVals(nd),name=celCytName(nd.name),on=d.sel.has(nd.id);
+    html+=`<tr class="${on?'cy-on':''}"><td><div class="cy-cell" style="padding-left:min(${dep*14}px,${dep*1.5}vw)"><input type="checkbox" data-id="${nd.id}"${on?' checked':''} onclick="celCytToggle(${nd.id},this.checked,event.shiftKey)" aria-label="Cargar ${esc(name)}"><span class="cy-dot" style="background:${esc(nd.color)}"></span><span class="cy-nm"><textarea rows="1" spellcheck="false" title="Nombre en el informe" aria-label="Nombre en el informe de ${esc(nd.name)}" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}" onchange="celCytRename(this)">${esc(name)}</textarea><small${name===nd.name?' hidden':''}>${esc(nd.name)}</small></span></div></td><td>${v.freq}</td><td>${v.cel||'—'}</td></tr>`;
+  });
+  const old=document.querySelector('.cel-cyt .cy-tree-wrap'),top=old?old.scrollTop:0;
+  const head=`<div class="mtit"><span class="mtit-ic">${ic('sheet',20)}</span>Celularidad desde .cyt</div>
+    <div class="cy-note" style="margin:-8px 0 12px;overflow-wrap:anywhere">${esc(d.file)}${d.epul==null?' · El archivo no trae eventos/µL: sólo se cargará la frecuencia.':''}</div>
+    <div class="mfld"><label class="mlbl" for="celCytBr">Rama principal (100 %)</label><select class="sel" id="celCytBr" style="width:100%" onchange="celCytBranch(this.value)">${d.branches.map(b=>`<option value="${b.id}"${b===d.main?' selected':''}>${esc(b.name)}</option>`).join('')}</select></div>
+    <div class="cy-btnrow" style="align-items:center"><button class="btn btn-g sm" onclick="celCytAll(true)">Marcar todas</button><button class="btn btn-g sm" onclick="celCytAll(false)">Quitar selección</button><label class="cy-chk"><input type="checkbox"${d.hide?' checked':''} onchange="CELCYT.hide=this.checked;celCytRender()"> Ocultar vacías</label></div>`;
+  const body=`<div class="modal cel-cyt" role="dialog" aria-modal="true" aria-label="Celularidad desde .cyt">${head}
+    <div class="cy-tree-wrap"><table class="cy-tree"><thead><tr><th>Población</th><th title="% sobre la rama principal">% vis.</th><th title="Eventos por microlitro">Ev/µL</th></tr></thead><tbody>${html}</tbody></table></div>
+    <div class="cy-note"><kbd>Mayús</kbd> + clic en la casilla marca o desmarca también sus subpoblaciones. Pulsa un nombre para cambiarlo: se recuerda para los siguientes archivos (vacío = el original). El orden y los niveles se ajustan después en la tabla.</div>
+    <div class="mact"><button class="btn btn-g" onclick="closeModal()">Cancelar</button><button class="btn btn-p" id="celCytGo" onclick="celCytLoad()"></button></div></div>`;
+  /* Con el diálogo ya abierto se cambia sólo su contenido, para que no repita la animación de entrada. */
+  const m=document.querySelector('.modal.cel-cyt');
+  if(m){const t=document.createElement('div');t.innerHTML=body;m.replaceChildren(...t.firstChild.childNodes);m.querySelector('.cy-tree-wrap').scrollTop=top;}
+  else openModalHTML(body);
+  celCytCount();
+}
+function celCytRename(el){
+  const id=+el.closest('tr').querySelector('[data-id]').dataset.id,o=CELCYT.byId.get(id).name,v=nmu(el.value).replace(/\s+/g,' ').trim();
+  if(!S.celNames||typeof S.celNames!=='object')S.celNames={};
+  if(v&&v!==celCytDefName(o))S.celNames[o]=v;else delete S.celNames[o];
+  save();el.value=celCytName(o);el.nextElementSibling.hidden=el.value===o;
+}
+function celCytCount(){const n=CELCYT.sel.size,b=document.getElementById('celCytGo');b.disabled=!n;b.innerHTML=ic('check',16)+' Cargar '+n+(n===1?' población':' poblaciones');}
+function celCytToggle(id,on,deep){
+  const d=CELCYT;
+  (function w(nd,first){if(first||nd.n||!on||!d.hide)d.sel[on?'add':'delete'](nd.id);if(deep)nd.children.forEach(c=>w(c,false));})(d.byId.get(id),true);
+  document.querySelectorAll('.cel-cyt [data-id]').forEach(c=>{c.checked=d.sel.has(+c.dataset.id);c.closest('tr').classList.toggle('cy-on',c.checked);});
+  celCytCount();
+}
+function celCytAll(on){const d=CELCYT;d.sel=new Set();if(on)celCytWalk(nd=>{if(nd.n||!d.hide)d.sel.add(nd.id);});celCytRender();}
+function celCytLoad(){
+  const d=CELCYT,find=()=>S.reports.find(x=>x.id===d.rid),r=find();if(!r||!d.sel.size)return;
+  /* Los intervalos de referencia ya escritos se conservan en las poblaciones con el mismo nombre. */
+  const prev=r.celRows,key=n=>String(n||'').trim().toLowerCase(),refs=new Map(prev.map(x=>[key(x.poblacion),x])),rows=[];
+  (function w(nd,level){
+    const on=d.sel.has(nd.id);
+    if(on){const v=celCytVals(nd),poblacion=celCytName(nd.name),o=refs.get(key(poblacion))||{};rows.push({poblacion,freq:v.freq,refFreq:o.refFreq||'',cel:v.cel,refCel:o.refCel||'',level});}
+    nd.children.forEach(c=>w(c,level+(on?1:0)));
+  })(d.main,0);
+  r.celRows=rows;save();closeModal();refreshReportEditor();
+  toast(rows.length+(rows.length===1?' población cargada':' poblaciones cargadas'),Object.assign({icon:'sheet'},prev.length?{duration:8000,actionLabel:'Deshacer',onAction:()=>{const q=find();if(q){q.celRows=prev;save();refreshReportEditor();}}}:{}));
+}
+/* El .cyt se puede soltar en cualquier punto del informe abierto. */
+const celDragOk=e=>V.area==='reports'&&V.rpage==='edit'&&e.dataTransfer&&[...(e.dataTransfer.types||[])].includes('Files');
+const celDragOver=on=>{const z=document.getElementById('celDrop');if(z)z.classList.toggle('over',on);};
+['dragenter','dragover'].forEach(t=>document.addEventListener(t,e=>{if(celDragOk(e)){e.preventDefault();celDragOver(true);}}));
+document.addEventListener('dragleave',e=>{if(!e.relatedTarget)celDragOver(false);});
+document.addEventListener('drop',e=>{if(!celDragOk(e))return;e.preventDefault();celDragOver(false);const f=e.dataTransfer.files[0];if(f)rCelCyt(f);});
 function rCelAdd(){const r=rGet();if(!r)return;r.celRows.push({poblacion:'',freq:'',refFreq:'',cel:'',refCel:'',level:0});save();refreshReportEditor();}
-function rCelSet(i,f,v){const r=rGet();if(r&&r.celRows[i]){r.celRows[i][f]=nmu(v);save();updateCelVerify();updateCelColors();}}
+function rCelSet(i,f,v){const r=rGet();if(r&&r.celRows[i]){const row=r.celRows[i];row[f]=nmu(v);if(f==='poblacion')Object.values(r.fenoLinks||{}).forEach(l=>{if(l.id&&l.id===row.id)l.name=row.poblacion;});save();updateCelVerify();updateCelColors();if(r.fenoId)refreshFenoCard();}}
 function updateCelColors(){const r=rGet();const tb=document.querySelector('#celTable tbody');if(!r||!tb)return;tb.querySelectorAll('tr').forEach((tr,i)=>{const row=r.celRows[i];if(!row)return;const fi=tr.querySelector('.rp-cell[data-f="freq"]'),ci=tr.querySelector('.rp-cell[data-f="cel"]');if(fi)fi.classList.toggle('oor',celOOR(row.freq,row.refFreq));if(ci)ci.classList.toggle('oor',celOOR(row.cel,row.refCel));});}
 function rCelDel(i){const r=rGet();if(!r)return;r.celRows.splice(i,1);save();refreshReportEditor();}
 /* Tras mover filas, ningún nivel puede saltar más de uno respecto de la fila anterior. */
@@ -10152,7 +10364,7 @@ function celVerifyHtml(r){
     ? '<div class="cv-warns">'+warn.map(w=>'<div class="cv-warn">'+ic('alert',13)+' '+esc(w)+'</div>').join('')+'</div>'
     : '<div class="cv-warns ok-all"><div class="cv-warn ok">'+ic('circle-check',13)+' Sin avisos: nombres únicos, valores válidos y dentro de referencia.</div></div>';
   const issues=(hasF&&!fOk?1:0)+badChecks+warn.length;
-  const collapsed=!!S.cvCollapsed;
+  const collapsed=S.cvCollapsed===undefined?!issues:!!S.cvCollapsed;
   const summary=issues?'<span class="cv-sum bad">'+ic('alert',12)+' '+issues+(issues===1?' por revisar':' por revisar')+'</span>':'<span class="cv-sum ok">'+ic('circle-check',12)+' Todo correcto</span>';
   return '<div class="cel-verify cv-'+(issues?'bad':'ok')+(collapsed?' collapsed':'')+'"><button type="button" class="cv-title cv-toggle" aria-expanded="'+(!collapsed)+'" onclick="cvToggle()">'+ic('chevron-down',14)+ic('list-check',14)+' Comprobaciones <span class="cv-hint">no se exportan</span>'+summary+'</button><div class="cv-body">'
     +'<div class="cv-totals">'+totals+'</div>'
@@ -10160,7 +10372,7 @@ function celVerifyHtml(r){
     +(checks?'<div class="cv-checks">'+checks+'</div>':'<div class="cv-empty">Anida subpoblaciones (flechas) para comprobar que suman su población padre.</div>')
     +'</div></div>';
 }
-function cvToggle(){S.cvCollapsed=!S.cvCollapsed;save();updateCelVerify();}
+function cvToggle(){S.cvCollapsed=!document.querySelector('.cel-verify').classList.contains('collapsed');save();updateCelVerify();}
 function updateCelVerify(){const el=document.querySelector('.cel-verify');const r=rGet();if(!el||!r)return;const tmp=document.createElement('div');tmp.innerHTML=celVerifyHtml(r).trim();if(tmp.firstChild)el.replaceWith(tmp.firstChild);}
 /* estudios */
 /* Máscara de fecha dd/mm/aaaa: al escribir los números se insertan solas las barras.
@@ -10253,7 +10465,7 @@ const RP_CLEAR={
   info:{label:'Información principal',keys:['info'],run(r){Object.keys(r.info||{}).forEach(k=>{r.info[k]='';});}},
   celularidad:{label:'Celularidad',keys:['celTitle','celRows'],run(r){r.celTitle='';r.celRows=[];}},
   estudios:{label:'Estudios realizados',keys:['estudios'],run(r){r.estudios=[];}},
-  feno:{label:'Inmunofenotipo',keys:['fenoId','fenoEdits','fenoExtra','fenoHidden','fenoComments','fenoOrder'],run(r){r.fenoId='';r.fenoEdits={};r.fenoExtra=[];r.fenoHidden=[];r.fenoComments={};r.fenoOrder=[];if(r.cfm){r.cfm.feno={};r.cfm.extra=[];}}},
+  feno:{label:'Inmunofenotipo',keys:['fenoId','fenoEdits','fenoExtra','fenoHidden','fenoComments','fenoOrder','fenoLinks'],run(r){r.fenoLinks={};r.fenoId='';r.fenoEdits={};r.fenoExtra=[];r.fenoHidden=[];r.fenoComments={};r.fenoOrder=[];if(r.cfm){r.cfm.feno={};r.cfm.extra=[];}}},
   comentario:{label:'Comentario y conclusión',keys:['comentario','conclusion'],run(r){r.comentario='';r.conclusion='';if(r.cfm){r.cfm.comentario='';r.cfm.conclusion='';}}}
 };
 function rClearSection(section){
@@ -10265,13 +10477,6 @@ function rClearSection(section){
     const rr=S.reports.find(x=>x.id===rid);if(!rr)return;
     def.keys.forEach((k,i)=>{rr[k]=snap.k[i];});rr.cfm=snap.cfm;save();if(V.rid===rid)refreshReportEditor();}});
 }
-function clearBtn(section){return '<button class="btn btn-g sm rp-clear" title="Vaciar todo el contenido de este apartado" onclick="rClearSection(\''+section+'\')">'+ic('trash',13)+' Limpiar</button>';}
-function presetBar(section){
-  const list=(S.reportPresets[section]||[]);
-  const opts='<option value="">Aplicar preset…</option>'+list.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('');
-  return `<div class="rp-presets"><select class="sel sm" onchange="rApplyPreset('${section}',this.value);this.value=''">${opts}</select><button class="btn btn-g sm" onclick="rSavePreset('${section}')">${ic('tag',13)} Guardar</button>${list.length?`<button class="btn btn-g sm" title="Gestionar presets" onclick="rManagePresets('${section}')">${ic('edit',13)}</button>`:''}${clearBtn(section)}</div>`;
-}
-
 /* ════════ TEXTO ENRIQUECIDO DEL INFORME ════════
    Los campos del informe son texto plano; el formato se guarda con etiquetas
    <b> <i> <u> <sup> dentro del propio texto. La barra de formato (y Ctrl+B,
@@ -10422,10 +10627,10 @@ document.addEventListener('keydown',e=>{
 });
 function rtBarHtml(){
   const b=(tag,label,title,extra)=>'<button type="button" class="rt-btn" data-rt-tag="'+tag+'" title="'+title+'" aria-label="'+title+'" onmousedown="event.preventDefault()" onclick="rtApply(\''+tag+'\')"'+(extra||'')+'>'+label+'</button>';
-  return '<div class="rt-bar" role="toolbar" aria-label="Formato del texto"><span class="rt-lbl">Formato</span>'
+  return '<div class="rt-bar" role="toolbar" aria-label="Formato del texto seleccionado">'
     +b('b','<b>N</b>','Negrita (Ctrl+B)')+b('i','<i>K</i>','Cursiva (Ctrl+I)')+b('u','<u>S</u>','Subrayado (Ctrl+U)')+b('sup','x<sup>2</sup>','Superíndice (Ctrl+Mayús+=)')
     +'<button type="button" class="btn btn-g sm" id="frBtn" aria-expanded="'+!!V.frOpen+'" onmousedown="event.preventDefault()" onclick="frToggle()">'+ic('message',14)+' Frases</button>'
-    +'<span class="rt-hint">Selecciona texto en cualquier campo del informe y pulsa un botón. Se guarda como &lt;b&gt;, &lt;i&gt;, &lt;u&gt; o &lt;sup&gt; y se aplica en Word y PDF.</span><div class="fr" id="frPanel"'+(V.frOpen?'>'+frHtml():' hidden>')+'</div></div>';
+    +'<div class="fr" id="frPanel"'+(V.frOpen?'>'+frHtml():' hidden>')+'</div></div>';
 }
 
 /* ════════ INFORMES — VISTAS ════════ */
@@ -10454,6 +10659,7 @@ function reportEditor(r){
       ? '(columnas: Población, Frecuencia %, Referencia %, Células/µl, Referencia células/µl)'
       : '(con o sin columnas de referencia: se detecta solo)';
   const celFields=showRefs?['poblacion','freq','refFreq','cel','refCel']:['poblacion','freq','cel'];
+  const linked=rCelLinked(r);
   const celRowsHtml=r.celRows.length?r.celRows.map((row,i)=>{
     const lvl=row.level||0;const lc=Math.min(lvl,5);
     const cells=celFields.map((f,ci)=>{
@@ -10462,37 +10668,48 @@ function reportEditor(r){
       if(ci===0)return `<td><div class="rp-pob" style="padding-left:${lvl*16}px"><span class="lvl-chip lvl-${lc}" title="Nivel ${lvl}">${lvl===0?'GRAL':'N'+lvl}</span>${inp}</div></td>`;
       return `<td>${inp}</td>`;
     }).join('');
-    return `<tr>${cells}<td class="rp-rowacts"><button class="sc-ibtn" title="Subir fila" ${i===0?'disabled':''} onclick="rCelMove(${i},-1)">${ic('arrow-up',15)}</button><button class="sc-ibtn" title="Bajar fila" ${i===r.celRows.length-1?'disabled':''} onclick="rCelMove(${i},1)">${ic('arrow-down',15)}</button><button class="sc-ibtn" title="Menos nivel" onclick="rCelIndent(${i},-1)">${ic('arrow-left',15)}</button><button class="sc-ibtn" title="Más nivel (subpoblación)" onclick="rCelIndent(${i},1)">${ic('arrow-right',15)}</button><button class="sc-ibtn" title="Eliminar fila" onclick="rCelDel(${i})">${ic('trash',16)}</button></td></tr>`;
-  }).join(''):`<tr><td colspan="${celHead.length+1}" class="empty-row">Sin filas. Pega la tabla desde Excel o añade filas, y usa las flechas para reordenarlas y anidar subpoblaciones.</td></tr>`;
+    return `<tr${linked.has(row)?' class="lk"':''}>${cells}<td class="rp-rowacts"><button class="sc-ibtn" title="Subir fila" ${i===0?'disabled':''} onclick="rCelMove(${i},-1)">${ic('arrow-up',15)}</button><button class="sc-ibtn" title="Bajar fila" ${i===r.celRows.length-1?'disabled':''} onclick="rCelMove(${i},1)">${ic('arrow-down',15)}</button><button class="sc-ibtn" title="Menos nivel" onclick="rCelIndent(${i},-1)">${ic('arrow-left',15)}</button><button class="sc-ibtn" title="Más nivel (subpoblación)" onclick="rCelIndent(${i},1)">${ic('arrow-right',15)}</button><button class="sc-ibtn" title="Eliminar fila" onclick="rCelDel(${i})">${ic('trash',16)}</button></td></tr>`;
+  }).join(''):`<tr><td colspan="${celHead.length+1}" class="empty-row">Sin filas. Arrastra el archivo .cyt, pega la tabla desde Excel o añade filas, y usa las flechas para reordenarlas y anidar subpoblaciones.</td></tr>`;
 
   // estudios
   const estRowsHtml=r.estudios.length?r.estudios.map((row,i)=>`<tr><td><input class="rp-cell" data-rt value="${esc(row.estudio||'')}" placeholder="Estudio realizado" onchange="rEstSet(${i},'estudio',this.value)"></td><td style="width:160px"><input class="rp-cell" value="${esc(row.fecha||'')}" placeholder="dd/mm/aaaa" inputmode="numeric" oninput="dateMask(this,event)" onchange="rEstSet(${i},'fecha',this.value)"></td><td><button class="sc-ibtn" title="Eliminar" onclick="rEstDel(${i})">${ic('trash',16)}</button></td></tr>`).join(''):`<tr><td colspan="3" class="empty-row">Sin estudios. Añade filas.</td></tr>`;
 
-  return `<div class="crumb" style="margin-bottom:14px"><button class="crumb-link" onclick="rHome()">${ic('report',18)} Informes</button><span style="color:var(--tx3)">/</span><span style="color:var(--tx2)">Editar</span></div>
-    <div class="phead"><span class="phead-dot" style="background:var(--violet)"></span>
-      <input class="t-edit" style="flex:1" value="${esc(r.name)}" placeholder="Nombre del informe" onchange="rSetTop('name',this.value,this)">
-    </div>
-    <div class="controls" style="margin-bottom:24px">
-      <button class="btn btn-p sm" onclick="rExportDocx('${r.id}')">${ic('word',15)} Exportar Word</button>
-      <button class="btn btn-g sm" onclick="rExportPdf('${r.id}')">${ic('pdf',15)} Exportar PDF</button>
-      <div class="sp" style="flex:1"></div>
-      <button class="btn btn-dng sm" onclick="rDelete('${r.id}')">${ic('trash',15)} Eliminar</button>
-    </div>
-    ${rtBarHtml()}
+  /* Cada apartado es una tarjeta con sus acciones en la cabecera; presets y vaciar van en su menú «⋯». */
+  const act=(icon,label,fn,extra)=>`<button class="btn rp-act sm" onclick="${fn}"${extra||''}>${ic(icon,15)} ${label}</button>`;
+  const more=(sec,label)=>`<button class="sc-ibtn" title="${label}" aria-label="${label}" aria-haspopup="menu" onclick="rSecMenu(this,'${sec}')">${ic('more',18)}</button>`;
+  const sec=(key,title,acts,body,id)=>`<section class="rp-card rp-sec"${id?` id="${id}"`:''}><div class="sec-hd"><h2>${title}</h2><div class="rp-acts">${acts}${more(key,(S.reportPresets[key]?'Presets y limpiar: ':'Limpiar: ')+title)}</div></div>${body}</section>`;
+  const paste=V.celPaste?`<div class="rp-paste">
+        <label class="mlbl" for="celPaste">Pegar desde Excel ${pasteCols}</label>
+        <textarea id="celPaste" class="minp" rows="3" onpaste="celOnPaste(event)" placeholder="Pega aquí la tabla copiada de Excel y pulsa «Cargar pegado»…"></textarea>
+        <div class="cel-paste-mode">
+          <div class="seg">
+            <button class="seg-btn${pasteMode==='auto'?' on':''}" onclick="rSetCelPasteMode('auto')" title="Deduce si la tabla trae columnas de referencia">${ic('activity',13)} Automático</button>
+            <button class="seg-btn${pasteMode==='refs'?' on':''}" onclick="rSetCelPasteMode('refs')" title="Población, Frecuencia %, Referencia %, Células/µL, Referencia células/µL">${ic('sheet',13)} Con referencias</button>
+            <button class="seg-btn${pasteMode==='norefs'?' on':''}" onclick="rSetCelPasteMode('norefs')" title="Población, Frecuencia %, Células/µL">${ic('list-check',13)} Sin referencias</button>
+          </div>
+          <button class="btn btn-p sm" onclick="rCelPaste()">${ic('paste',14)} Cargar pegado</button>
+        </div></div>`:'';
+  const drop=r.celRows.length?'':`<div class="cy-drop cel-drop" role="button" tabindex="0" onclick="rCelPick()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();rCelPick();}">${ic('upload',18)}<b>Arrastra aquí el archivo de análisis (.cyt)</b><span>o haz clic para elegirlo</span></div>`;
+  const cm=(f,label,rows)=>`<div class="mfld"><label class="mlbl">${label}</label><div class="dc-wrap"><div class="dc-back" aria-hidden="true"></div><textarea data-rt aria-label="${label}" class="minp auto dc-ta${(r[f]||'')!==((r.cfm&&r.cfm[f])||'')?' rp-unconf':''}" data-dc="${f}" rows="${rows}" oninput="dcPaint(this)" onscroll="dcOnScroll(this)" onchange="rSetTop('${f}',this.value,this)">${esc(r[f]||'')}</textarea></div></div>`;
 
-    <div class="section"><div class="sec-hd"><div class="sec-ico">${ic('report',19)}</div><h2>Cabecera</h2><div class="sp" style="flex:1"></div>${presetBar('header')}</div>
-      <div class="rp-card">
-        <div class="rp-logos">${logoBox(1)}${logoBox(2)}</div>
+  return `<div class="rp-ed"><div class="phead rp-top">
+      <button class="crumb-link" onclick="rHome()">Informes</button><span class="rp-slash">/</span>
+      <input class="t-edit" aria-label="Nombre del informe" value="${esc(r.name)}" placeholder="Nombre del informe" onchange="rSetTop('name',this.value,this)">
+      ${rtBarHtml()}
+      <button class="btn rp-act rp-cfm sm" title="El texto en violeta está sin confirmar; al confirmar pasa a negro. Ese color no se exporta." onclick="rConfirmChanges('${r.id}')">${ic('check',15)} Confirmar cambios</button>
+      <button class="btn btn-g sm" title="Exportar PDF" onclick="rExportPdf('${r.id}')">${ic('pdf',15)} PDF</button>
+      <button class="btn btn-p sm" title="Exportar Word" onclick="rExportDocx('${r.id}')">${ic('word',15)} Word</button>
+      ${more('','Más acciones del informe')}
+    </div>
+
+    ${sec('header','Cabecera','',`<div class="rp-logos">${logoBox(1)}${logoBox(2)}</div>
         <div class="rp-grid">
           <div class="mfld"><label class="mlbl">Nombre del servicio</label><input class="minp" data-rt value="${esc(r.header.servicio||'')}" onchange="rSetHeader('servicio',this.value)"></div>
           <div class="mfld"><label class="mlbl">Web</label><input class="minp" value="${esc(r.header.web||'')}" onchange="rSetHeader('web',this.value)"></div>
-          <div class="mfld" style="grid-column:1/-1"><label class="mlbl">Localización</label><textarea class="minp auto" data-rt rows="2" oninput="this.style.height='auto';this.style.height=this.scrollHeight+'px'" onchange="rSetHeader('localizacion',this.value)">${esc(r.header.localizacion||'')}</textarea></div>
-        </div>
-      </div>
-    </div>
+          <div class="mfld"><label class="mlbl">Localización</label><textarea class="minp auto" data-rt rows="1" oninput="this.style.height='auto';this.style.height=this.scrollHeight+'px'" onchange="rSetHeader('localizacion',this.value)">${esc(r.header.localizacion||'')}</textarea></div>
+        </div>`)}
 
-    <div class="section"><div class="sec-hd"><div class="sec-ico">${ic('info',19)}</div><h2>Información principal</h2><div class="sp" style="flex:1"></div>${presetBar('info')}</div>
-      <div class="rp-card"><div class="rp-grid">
+    ${sec('info','Información principal','',`<div class="rp-grid">
         ${finfo('Título del documento','titulo','Informe de resultados')}
         ${finfo('Nº de informe','nInforme')}
         ${finfo('Fecha de emisión','fechaEmision','dd/mm/aaaa',1)}
@@ -10503,50 +10720,32 @@ function reportEditor(r){
         ${finfo('Identificación del paciente','idPaciente')}
         ${finfo('Fecha de toma de muestra','fechaToma','dd/mm/aaaa',1)}
         ${finfo('Tipo de muestra/s','tipoMuestra')}
-      </div></div>
-    </div>
+      </div>`)}
 
-    <div class="section"><div class="sec-hd"><div class="sec-ico">${ic('list-check',19)}</div><h2>Estudios realizados</h2><div class="sp" style="flex:1"></div>${presetBar('estudios')}</div>
-      <div class="rp-card">
-        <div style="overflow-x:auto"><table class="rp-table"><thead><tr><th>Estudios realizados</th><th>Fecha</th><th></th></tr></thead><tbody>${estRowsHtml}</tbody></table></div>
-        <div style="margin-top:12px"><button class="btn btn-g sm" onclick="rEstAdd()">${ic('plus',14)} Añadir estudio</button></div>
-      </div>
-    </div>
+    ${sec('estudios','Estudios realizados',act('plus','Añadir estudio','rEstAdd()'),`<div style="overflow-x:auto"><table class="rp-table"><thead><tr><th>Estudio</th><th>Fecha</th><th></th></tr></thead><tbody>${estRowsHtml}</tbody></table></div>`)}
 
-    <div class="section"><div class="sec-hd"><div class="sec-ico">${ic('sheet',19)}</div><h2>Celularidad</h2><div class="sp" style="flex:1"></div>${presetBar('celularidad')}</div>
-      <div class="rp-card">
-        <div class="mfld"><label class="mlbl">Título del apartado</label><input class="minp" value="${esc(r.celTitle||'')}" onchange="rSetTop('celTitle',this.value)"></div>
-        <label class="mlbl">${ic('paste',13)} Pegar desde Excel ${pasteCols}</label>
-        <textarea id="celPaste" class="minp" rows="3" onpaste="celOnPaste(event)" placeholder="Pega aquí la tabla copiada de Excel y pulsa «Cargar pegado»…"></textarea>
-        <div class="cel-paste-mode">
-          <span class="cpm-lbl">Columnas del pegado</span>
-          <div class="seg">
-            <button class="seg-btn${pasteMode==='auto'?' on':''}" onclick="rSetCelPasteMode('auto')" title="Deduce si la tabla trae columnas de referencia">${ic('activity',13)} Automático</button>
-            <button class="seg-btn${pasteMode==='refs'?' on':''}" onclick="rSetCelPasteMode('refs')" title="Población, Frecuencia %, Referencia %, Células/µL, Referencia células/µL">${ic('sheet',13)} Con referencias</button>
-            <button class="seg-btn${pasteMode==='norefs'?' on':''}" onclick="rSetCelPasteMode('norefs')" title="Población, Frecuencia %, Células/µL">${ic('list-check',13)} Sin referencias</button>
-          </div>
-        </div>
-        <div style="display:flex;gap:8px;margin:10px 0 14px;flex-wrap:wrap"><button class="btn btn-p sm" onclick="rCelPaste()">${ic('paste',14)} Cargar pegado</button><button class="btn btn-g sm" onclick="rCelAdd()">${ic('plus',14)} Añadir fila</button></div>
+    ${sec('celularidad','Celularidad',`<button class="btn btn-g sm" onclick="rCelPick()" title="También puedes arrastrar el archivo a la ventana">${ic('upload',15)} Cargar .cyt</button>${act('paste','Pegar','rCelPasteToggle()',` aria-expanded="${!!V.celPaste}" title="Pegar la tabla desde Excel"`)}${act('plus','Añadir fila','rCelAdd()')}`,`${paste}${drop}
+        <label class="rp-celtit"><span>Título en el documento</span><input class="t-edit" value="${esc(r.celTitle||'')}" onchange="rSetTop('celTitle',this.value)"></label>
         <div style="overflow-x:auto"><table class="rp-table" id="celTable"><thead><tr>${celHead.map(h=>`<th>${h}</th>`).join('')}<th></th></tr></thead><tbody>${celRowsHtml}</tbody></table></div>
-        ${celVerifyHtml(r)}
-      </div>
-    </div>
+        ${celVerifyHtml(r)}`,'celDrop')}
 
-    <div class="section"><div class="sec-hd"><div class="sec-ico">${ic('flask',19)}</div><h2>Inmunofenotipo de las células aberrantes</h2><div class="sp" style="flex:1"></div><div class="rp-presets"><button class="btn btn-g sm" title="Sacar el inmunofenotipo a un panel flotante que puedes mover mientras recorres el informe" onclick="fenoFloatToggle()">${ic('pip',14)} ${V.fenoFloat?'Acoplar':'Flotar'}</button>${clearBtn('feno')}</div></div>
-      ${V.fenoFloat?`<div class="rp-card feno-stub">El inmunofenotipo está en el panel flotante. <button class="btn btn-g sm" onclick="fenoFloatToggle()">${ic('pip',14)} Acoplar aquí</button></div>`:`<div class="rp-card" id="fenoCard">${fenoCardInner(r)}</div>`}
-    </div>
+    ${sec('feno','Inmunofenotipo de las células aberrantes',act('pip',V.fenoFloat?'Acoplar':'Flotar','fenoFloatToggle()',' title="Sacar el inmunofenotipo a un panel flotante que puedes mover mientras recorres el informe"'),V.fenoFloat?'<div class="feno-stub">El inmunofenotipo está en el panel flotante.</div>':`<div id="fenoCard">${fenoCardInner(r)}</div>`)}
 
-    <div class="section"><div class="sec-hd"><div class="sec-ico">${ic('edit',19)}</div><h2>Comentario y conclusión</h2><div class="sp" style="flex:1"></div>${presetBar('comentario')}</div>
-      <div class="rp-card">
-        <div class="mfld"><label class="mlbl">Comentario</label><div class="dc-wrap"><div class="dc-back" aria-hidden="true"></div><textarea data-rt class="minp auto dc-ta${(r.comentario||'')!==((r.cfm&&r.cfm.comentario)||'')?' rp-unconf':''}" data-dc="comentario" rows="4" oninput="dcPaint(this)" onscroll="dcOnScroll(this)" onchange="rSetTop('comentario',this.value,this)">${esc(r.comentario||'')}</textarea></div></div>
-        <div class="mfld"><label class="mlbl">Conclusión</label><div class="dc-wrap"><div class="dc-back" aria-hidden="true"></div><textarea data-rt class="minp auto dc-ta${(r.conclusion||'')!==((r.cfm&&r.cfm.conclusion)||'')?' rp-unconf':''}" data-dc="conclusion" rows="3" oninput="dcPaint(this)" onscroll="dcOnScroll(this)" onchange="rSetTop('conclusion',this.value,this)">${esc(r.conclusion||'')}</textarea></div></div>
-      </div>
-    </div>
-
-    <div class="section">
-      <div class="rp-card rp-confirm"><div class="cfg-txt" style="flex:1"><b>${ic('check',15)} Control de cambios</b><span>El texto en violeta está sin confirmar. Pasará a negro (confirmado) al pulsar «Confirmar cambios».</span></div><button class="btn btn-p" onclick="rConfirmChanges('${r.id}')">${ic('check',16)} Confirmar cambios</button></div>
+    ${sec('comentario','Comentario y conclusión','',cm('comentario','Comentario',3)+cm('conclusion','Conclusión',2))}
     </div>`;
 }
+
+/* Menú «⋯» de un apartado (presets y vaciar) o, sin apartado, del informe. */
+function rSecMenu(el,section){
+  const list=S.reportPresets[section]||[];
+  const items=!section?[{value:'del',label:'Eliminar informe'}]
+    :list.map(p=>({value:'p'+p.id,label:'Aplicar «'+p.name+'»'}))
+      .concat(S.reportPresets[section]?[{value:'save',label:'Guardar como preset'}]:[],list.length?[{value:'man',label:'Gestionar presets'}]:[],[{value:'clr',label:'Limpiar apartado'}]);
+  menuOpen(el,{items,align:'right',minWidth:200,onPick:v=>{
+    if(v==='del')rDelete(V.rid);else if(v==='save')rSavePreset(section);else if(v==='man')rManagePresets(section);else if(v==='clr')rClearSection(section);else rApplyPreset(section,v.slice(1));
+  }});
+}
+function rCelPasteToggle(){V.celPaste=!V.celPaste;refreshReportEditor();const t=document.getElementById('celPaste');if(t)t.focus();}
 
 /* ════════ INFORMES — EXPORTACIÓN (.docx a medida + PDF) ════════ */
 const _crcTab=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=(c&1)?(0xEDB88320^(c>>>1)):(c>>>1);t[n]=c>>>0;}return t;})();
