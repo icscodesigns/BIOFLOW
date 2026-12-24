@@ -1,4 +1,4 @@
-/* Rejillas de Proyectos, Fenotipos, Informes y Estrategias: mismo hueco para cada
+/* Menú lateral, Dashboard y rejillas de Proyectos, Fenotipos, Informes y Estrategias: mismo hueco para cada
    elemento en todos los paneles, contenido centrado, margen constante y ningún
    texto cortado con cualquier ventana, escala y densidad.
    node tests/e2e/paneles.mjs   (PW_CHANNEL=chrome para usar el Chrome instalado) */
@@ -42,8 +42,8 @@ await p.evaluate(() => {
     rNew(); S.reports[0].name = n; S.reports[0].nameManual = true;
     stNew(); closeModal(); const e = stList()[0]; e.name = n; e.population = ''; e.pct = i ? '' : '12,34567';
   });
-  S.ph.samples[0].link = { projectId: 'p0', sampleId: 'm0' };
-  S.ph.samples[1].link = { projectId: 'zz', sampleId: 'zz' };
+  S.ph.samples[0].link = { pid: 'p0', sid: 'm0' };
+  S.ph.samples[1].link = { pid: 'zz', sid: 'zz' };
   V.fpage = V.rpage = V.stpage = V.page = 'home'; document.querySelectorAll('.toast').forEach(t => t.remove());
 });
 
@@ -58,7 +58,7 @@ const medir = area => p.evaluate(area => {
     if (m.some(x => Math.abs(x[0] - m[0][0]) > 1 || Math.abs(x[1] - m[0][1]) > 1)) o.push(s + ' desigual ' + JSON.stringify(m));
   }
   cs.forEach((c, i) => {
-    const a = R(c), M = 16;
+    const a = R(c), M = 12;
     if (Math.abs(R(c.querySelector('.pc-ic')).t - a.t - M - 1) > 1) o.push(i + ' margen superior');
     if (Math.abs(a.b - R(c.querySelector('.pc-foot')).b - M - 1) > 1) o.push(i + ' margen inferior');
     c.querySelectorAll('.pc-ic,.pc-ttl,.pc-stats,.pc-foot').forEach(e => { const b = R(e); if (Math.abs((b.l + b.r) - (a.l + a.r)) > 2) o.push(i + ' descentrado ' + e.className); });
@@ -106,6 +106,55 @@ await step('abrir, duplicar y eliminar desde el panel', async () => {
     await p.locator('.pcard .pc-ttl').first().click();
     assert.equal(await p.locator('.pcard').count(), 0, 'abrir ' + a);
   }
+});
+/* Todo texto visible debe caber en su caja y en la pantalla. */
+const cortes = raiz => p.evaluate(raiz => {
+  const o = [], c = document.querySelector(raiz), R = c.getBoundingClientRect();
+  if (c.scrollWidth > c.clientWidth + 1) o.push(raiz + " desborda " + c.scrollWidth + "/" + c.clientWidth);
+  const w = document.createTreeWalker(c, NodeFilter.SHOW_TEXT);
+  while (w.nextNode()) {
+    const n = w.currentNode, e = n.parentElement; if (!n.data.trim() || !e.offsetParent) continue;
+    const q = document.createRange(); q.selectNodeContents(n);
+    for (const t of q.getClientRects()) {
+      if (t.left < R.left - 1 || t.right > R.right + 1) { o.push("fuera: " + n.data.trim().slice(0, 30)); break; }
+      const b = e.closest("button,.sitem,.db-card,.side-hd,.side-hint,.side-empty,p,h1"); if (!b) continue; const k = b.getBoundingClientRect();
+      if (t.left < k.left - 1.5 || t.right > k.right + 1.5 || t.top < k.top - 3 || t.bottom > k.bottom + 3) { o.push("se sale: " + n.data.trim().slice(0, 30)); break; }
+    }
+  }
+  return o;
+}, raiz);
+await step("menú lateral y Dashboard sin cortes con cualquier ventana y escala", async () => {
+  const bad = [];
+  await p.evaluate(() => {
+    const hoy = todayYmd(); agEvents().length = 0;
+    [["Reunión de grupo y revisión de resultados del trimestre con el servicio", 0], ["Adquisición_en_el_citómetro_LSRFortessa_X20", 1], ["Calibrar", 5]].forEach(([t, n], i) => agEvents().push({ id: "ev" + i, title: t, date: agAddDays(hoy, n), time: i ? "" : "10:00" }));
+    agMigrate(); S.projects.forEach((q, i) => { q.samples[0].due = agAddDays(hoy, i - 1); }); S.projects[0].samples[0].validations = { e0: new Date().toISOString() };
+  });
+  for (const [w, h] of [[1366, 768], [1920, 1080], [1000, 600], [700, 900], [360, 640]]) for (const z of [70, 100, 150, 200, 250]) {
+    await p.setViewportSize({ width: w, height: h }); await p.evaluate(z => zoomSet(z), z);
+    for (const a of ["dashboard", "agenda", ...AREAS, "cyt", "config"]) {
+      await p.evaluate(a => { setArea(a); S.sideOff = false; applySide(); }, a);
+      const r = await cortes("#sideIn"); if (a === "dashboard") { await p.evaluate(() => { S.sideOff = true; applySide(); }); r.push(...await cortes(".wrap")); await p.evaluate(() => { S.sideOff = false; applySide(); }); if (w >= 1000 && z <= 100) r.push(...await cortes(".wrap")); }
+      if (r.length) bad.push([w, h, z, a, ...r.slice(0, 4)].join(" | "));
+    }
+  }
+  await p.evaluate(() => zoomSet(100)); await p.setViewportSize({ width: 1366, height: 800 });
+  assert.deepEqual(bad.slice(0, 12), [], bad.length + " casos\n" + bad.slice(0, 12).join("\n"));
+});
+await step("duplicar y eliminar desde el menú lateral en todas las áreas", async () => {
+  const n = () => p.evaluate(() => [S.projects.length, S.ph.samples.length, S.reports.length, stList().length, agEvents().length]);
+  await p.evaluate(() => document.querySelectorAll(".toast").forEach(t => t.remove()));
+  for (const [i, a] of [...AREAS, "agenda"].entries()) {
+    await p.evaluate(a => { setArea(a); S.sideOff = false; applySide(); }, a); const antes = await n();
+    const f = p.locator("#sideIn .sitem").first();
+    assert.ok(await f.locator(".pact").first().isVisible(), "iconos a la vista en " + a);
+    await f.locator(".pact:not(.dng)").click(); assert.equal((await n())[i], antes[i] + 1, "duplicar " + a);
+    await p.locator("#sideIn .sitem").first().locator(".pact.dng").click(); assert.deepEqual(await n(), antes, "eliminar " + a);
+  }
+});
+await step("el Dashboard cuenta lo que hay en cada área", async () => {
+  const r = await p.evaluate(() => { setArea("dashboard"); return [[...document.querySelectorAll(".db-kpi b")].map(b => +b.textContent), [S.projects.length, allSamplesN(), S.ph.samples.length, S.reports.length, stList().length, 3]]; function allSamplesN() { return S.projects.reduce((n, q) => n + q.samples.length, 0); } });
+  assert.deepEqual(r[0], r[1]);
 });
 await step('capturas en varios temas', async () => {
   for (const [t, a] of [['light', 'phenotype'], ['dark', 'strategies'], ['smartflow', 'reports'], ['contrast', 'projects'], ['midnight', 'projects']]) {
